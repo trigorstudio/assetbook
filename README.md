@@ -172,8 +172,8 @@ entirely from that block, with a reroll button.
 
 The **Composer** button (next to Animation) mixes several blocks into one biome. Each block gets a
 *Presence* slider (how much of it appears) and a *Low / High* slider that pushes it toward the
-bottom layers or the top of the terrain. The terrain itself is an **additive stack of Perlin noise
-layers** (amp / scale per layer, drag rows to reorder). The mix is saved in localStorage.
+bottom layers or the top of the terrain. The first row builds the terrain, the rows below **add
+patches on top of it** (drag rows to restack). The mix is saved in localStorage.
 
 Each block is one folder:
 

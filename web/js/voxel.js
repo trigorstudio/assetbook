@@ -1044,106 +1044,69 @@
     try { localStorage.setItem(COMP_KEY, JSON.stringify(compEntries)); } catch (err) {}
   }
 
-  var NOISE_KEY = 'assetbook:composer:noise';
-  var ndrag = null;
+  var cdrag = null;
 
-  function defaultNoise() {
-    return [
-      { amp: 6, scale: 3, seed: 11 },
-      { amp: 4, scale: 7, seed: 29 }
-    ];
-  }
-
-  var compNoise = defaultNoise();
-
-  function loadNoise() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(NOISE_KEY) || 'null');
-      if (!Array.isArray(raw) || !raw.length) return;
-      var keep = [];
-      for (var i = 0; i < raw.length; i++) {
-        var n = raw[i];
-        keep.push({
-          amp: Math.max(0, Math.min(10, Math.round(Number(n.amp) || 0))),
-          scale: Math.max(1, Math.min(10, Math.round(Number(n.scale) || 5))),
-          seed: Math.round(Number(n.seed) || (11 + i * 13))
-        });
-      }
-      if (keep.length) compNoise = keep;
-    } catch (err) {}
-  }
-
-  function saveNoise() {
-    try { localStorage.setItem(NOISE_KEY, JSON.stringify(compNoise)); } catch (err) {}
-  }
-
-  function ComposeScene(canvas, entries, seed, noise) {
+  function ComposeScene(canvas, entries, seed) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.scale = canvas.width / W;
     this.time = 0;
     this.seed = seed;
     this.entries = entries;
-    this.noise = noise;
     this.n = 13;
     this.build();
   }
 
   ComposeScene.prototype.build = function () {
     var n = this.n;
-    var wrnd = rng(this.seed + 991);
-
-    var noiseLayers = [];
-    var noiseDefs = (this.noise && this.noise.length) ? this.noise : defaultNoise();
-    for (var ni = 0; ni < noiseDefs.length; ni++) {
-      noiseLayers.push({
-        fn: perlin(this.seed + noiseDefs[ni].seed * 97 + ni * 13),
-        amp: noiseDefs[ni].amp / 10 * 3.2,
-        freq: noiseDefs[ni].scale / 10
-      });
-    }
+    var noise = perlin(this.seed);
 
     var mats = [];
     for (var q = 0; q < this.entries.length; q++) {
       var entry = this.entries[q];
       var meta = blockById(entry.id);
       if (!meta || entry.presence <= 0) continue;
-      mats.push({ meta: meta, w: entry.presence / 10, pref: entry.height / 10, off: wrnd() * 10 });
+      mats.push({
+        meta: meta,
+        w: entry.presence / 10,
+        pref: entry.height / 10,
+        fn: perlin(this.seed + hash(meta.id) + q * 31)
+      });
     }
-    if (!mats.length) mats.push({ meta: blockById('stone'), w: 1, pref: 0, off: 0 });
+    if (!mats.length) {
+      var stoneMeta = blockById('stone');
+      mats.push({ meta: stoneMeta, w: 1, pref: 0, fn: perlin(this.seed) });
+    }
+
+    // first row is the terrain; every other row adds patches on top of it
+    var base = mats[0];
+    var extras = mats.slice(1);
 
     this.cells = [];
     for (var gy = 0; gy < n; gy++) {
       var row = [];
       for (var gx = 0; gx < n; gx++) {
+        var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
+        var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
         var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
-        // additive noise stack: each layer adds on top of the previous one
-        var acc = 0;
-        for (var li = 0; li < noiseLayers.length; li++) {
-          var L = noiseLayers[li];
-          var vv = fbm(L.fn, gx * L.freq + 3, gy * L.freq + 3) * 0.5 + 0.5;
-          acc += vv * L.amp * (1 - Math.min(0.85, acc / 5.5));
-          if (acc > 4.4) acc = 4.4;
-        }
-        var h = 1 + Math.round(acc * edge);
-        h = Math.max(1, Math.min(5, h));
+        var h = 1 + Math.round(((v * 0.5 + 0.5) * 2.2 + ridge * 1.6) * edge);
+        h = Math.max(1, Math.min(4, h));
 
         var layers = [];
-        for (var l = 0; l < h; l++) {
-          var hn = h > 1 ? l / (h - 1) : 0.5;
+        for (var l = 0; l < h; l++) layers.push(base.meta.id);
 
-          var chosen = mats[0];
-          var best = -1;
-          for (var m = 0; m < mats.length; m++) {
-            var mat = mats[m];
-            var affinity = 1 - Math.abs(hn - mat.pref);
-            var grain = 0.85 + 0.3 * Math.sin(gx * 0.9 + gy * 1.3 + mat.off + l);
-            var score = mat.w * (0.12 + affinity * affinity) * grain;
-            if (score > best) { best = score; chosen = mat; }
+        var hn = h / 4;
+        for (var m = 0; m < extras.length; m++) {
+          var mat = extras[m];
+          var mask = fbm(mat.fn, gx * 0.55 + 4, gy * 0.55 + 4) * 0.5 + 0.5;
+          var affinity = 1 - Math.abs(hn - mat.pref);
+          var chance = mat.w * (0.2 + 0.8 * affinity);
+          if (mask < chance) {
+            layers.push(mat.meta.id);
+            if (mask < chance * 0.45 && layers.length < 6) layers.push(mat.meta.id);
           }
-          layers.push(chosen.meta.id);
         }
-        row.push({ h: h, layers: layers });
+        row.push({ h: layers.length, layers: layers });
       }
       this.cells.push(row);
     }
@@ -1239,7 +1202,6 @@
   function refreshComp() {
     if (!cscene) return;
     cscene.entries = compEntries;
-    cscene.noise = compNoise;
     cscene.seed = compSeed;
     cscene.build();
     cscene.render();
@@ -1255,7 +1217,9 @@
       if (!meta) return;
       var row = document.createElement('div');
       row.className = 'crow';
+      row.draggable = true;
       row.innerHTML = '<div class="crow__head">' +
+        '<span class="crow__grip" title="Drag to restack">⠿</span>' +
         '<span class="crow__swatch" style="background:' + meta.palette.base + '"></span>' +
         '<span class="crow__name">' + meta.name + '</span>' +
         '<button class="crow__del" type="button" title="Remove">✕</button>' +
@@ -1283,57 +1247,26 @@
         fillCompSelect();
         refreshComp();
       });
-    });
-  }
-
-  function renderNoiseList() {
-    var wrap = document.getElementById('c-noise');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    var count = document.getElementById('c-noise-count');
-    if (count) count.textContent = compNoise.length + ' layer' + (compNoise.length > 1 ? 's' : '');
-    compNoise.forEach(function (n, idx) {
-      var row = document.createElement('div');
-      row.className = 'nrow';
-      row.draggable = true;
-      row.innerHTML = '<span class="nrow__grip">⠿</span>' +
-        '<span class="nrow__name">Noise ' + (idx + 1) + '</span>' +
-        '<input type="range" min="0" max="10" step="1" value="' + n.amp + '" aria-label="Amplitude" title="Amplitude">' +
-        '<input type="range" min="1" max="10" step="1" value="' + n.scale + '" aria-label="Scale" title="Scale">' +
-        '<button class="nrow__del" type="button" title="Remove">✕</button>';
-      wrap.appendChild(row);
-      var inputs = row.querySelectorAll('input');
-      inputs[0].addEventListener('input', function () {
-        n.amp = Number(this.value);
-        saveNoise();
-        refreshComp();
-      });
-      inputs[1].addEventListener('input', function () {
-        n.scale = Number(this.value);
-        saveNoise();
-        refreshComp();
-      });
-      row.querySelector('.nrow__del').addEventListener('click', function () {
-        if (compNoise.length <= 1) return;
-        compNoise.splice(idx, 1);
-        saveNoise();
-        renderNoiseList();
-        refreshComp();
-      });
+      // dragging a slider must never start a row drag
+      sliders[0].addEventListener('pointerdown', function () { row.draggable = false; });
+      sliders[1].addEventListener('pointerdown', function () { row.draggable = false; });
+      sliders[0].addEventListener('pointerup', function () { row.draggable = true; });
+      sliders[1].addEventListener('pointerup', function () { row.draggable = true; });
       row.addEventListener('dragstart', function (ev) {
-        ndrag = idx;
+        if (ev.target && ev.target.tagName === 'INPUT') { ev.preventDefault(); return; }
+        cdrag = idx;
         row.classList.add('is-drag');
         ev.dataTransfer.effectAllowed = 'move';
         try { ev.dataTransfer.setData('text/plain', String(idx)); } catch (err) {}
       });
       row.addEventListener('dragend', function () {
-        ndrag = null;
+        cdrag = null;
         row.classList.remove('is-drag');
-        var rows = wrap.querySelectorAll('.nrow');
+        var rows = wrap.querySelectorAll('.crow');
         for (var k = 0; k < rows.length; k++) rows[k].classList.remove('drop-tgt');
       });
       row.addEventListener('dragover', function (ev) {
-        if (ndrag === null || ndrag === idx) return;
+        if (cdrag === null || cdrag === idx) return;
         ev.preventDefault();
         row.classList.add('drop-tgt');
       });
@@ -1341,12 +1274,12 @@
       row.addEventListener('drop', function (ev) {
         ev.preventDefault();
         row.classList.remove('drop-tgt');
-        if (ndrag === null || ndrag === idx) return;
-        var item = compNoise.splice(ndrag, 1)[0];
-        compNoise.splice(idx, 0, item);
-        ndrag = null;
-        saveNoise();
-        renderNoiseList();
+        if (cdrag === null || cdrag === idx) return;
+        var item = compEntries.splice(cdrag, 1)[0];
+        compEntries.splice(idx, 0, item);
+        cdrag = null;
+        saveComp();
+        renderCompList();
         refreshComp();
       });
     });
@@ -1377,17 +1310,15 @@
     }
     mount();
     loadComp();
-    loadNoise();
     copen = true;
     compSeed = compSeed || Math.floor(Math.random() * 1e9);
     renderCompList();
-    renderNoiseList();
     fillCompSelect();
     document.getElementById('cscrim').hidden = false;
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
-    cscene = new ComposeScene(document.getElementById('c-canvas'), compEntries, compSeed, compNoise);
+    cscene = new ComposeScene(document.getElementById('c-canvas'), compEntries, compSeed);
     cscene.render();
     updateCompSeed();
     el.focus({ preventScroll: true });
@@ -1433,13 +1364,6 @@
       saveComp();
       renderCompList();
       fillCompSelect();
-      refreshComp();
-    });
-    var addNoise = document.getElementById('c-add-noise');
-    if (addNoise) addNoise.addEventListener('click', function () {
-      compNoise.push({ amp: 4, scale: 5, seed: Math.floor(Math.random() * 100000) });
-      saveNoise();
-      renderNoiseList();
       refreshComp();
     });
     document.addEventListener('keydown', function (ev) {

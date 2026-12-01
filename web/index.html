@@ -327,14 +327,9 @@
   </div>
 
   <div class="drawer__body">
-    <p class="drawer__desc">Blend blocks into one biome. Presence sets how much of each block appears; Low / High places it toward the bottom or the top of the terrain.</p>
+    <p class="drawer__desc">Blend blocks into one biome. The first row is the base terrain; the rows below add patches on top of it. Presence sets coverage, Low / High biases where patches land.</p>
 
-    <div class="ctl">
-      <span>Terrain noise <b id="c-noise-count">2 layers</b></span>
-      <p class="noise-hint mono dim">amp / scale · drag rows to reorder</p>
-      <div class="noise-list" id="c-noise"></div>
-      <button class="btn btn--sm" id="c-add-noise" type="button">Add noise layer</button>
-    </div>
+    <p class="noise-hint mono dim">drag rows to restack · first row = base</p>
 
     <div class="composer-list" id="c-blocks"></div>
     <div class="composer-add">
