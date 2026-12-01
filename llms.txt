@@ -33,3 +33,13 @@
 ## Commandes
 
 `npm run build` (validation + manifest + catalogue), `npm start` (http://localhost:5173).
+
+## Props 3D (GLB)
+
+- `3d/blender/<slug>.blend` — source Blender éditable.
+- `3d/glb/<slug>.glb` — asset runtime, textures pixel 32×32 intégrées.
+- `3d/props.json` et `web/data/props3d.js` (`window.PROP3D_MANIFEST`) — index : thème, tags,
+  palette, GLB en base64.
+- Thèmes : `nature` (tree, bush, stone, mushroom), `medieval` (crate, barrel, campfire),
+  `town` (house, car, streetlamp, bench).
+- Régénération : `blender --background --python tools/build_props.py` puis `node tools/build.mjs`.

@@ -60,7 +60,11 @@ web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
   js/sfx.js                # WebAudio synth bank
+3d/blender/                # editable Blender sources, one .blend per prop
+3d/glb/                    # exported GLB props (embedded retro pixel textures)
+3d/props.json              # generated index: theme, tags, palette, glb/blend paths
 tools/build.mjs            # validate + manifest + catalog + public/ bundle
+tools/build_props.py       # Blender generator: meshes + textures + GLB export
 tools/serve.mjs            # local server
 ```
 
@@ -194,6 +198,41 @@ generated at `web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table 
 `glow`, `blob`, `ring`, `spark`, `star`, `shine`, `crescent`, `wedge`, `poly`, `bladeArc`,
 `streak`, `bolt`, `motion`, `streakPoint` — all take the canvas context first. They accept hex
 colours and are palette-aware.
+
+## 3D props
+
+A second library of low-poly props, exported as **GLB** with embedded retro pixel textures
+(32×32 nearest-filtered images generated per palette material). One folder per prop:
+
+```
+3d/blender/<slug>.blend   # editable source
+3d/glb/<slug>.glb         # runtime asset (embedded textures, ~10-30 KB)
+3d/props.json             # generated index
+```
+
+| Theme | Props |
+| --- | --- |
+| Nature | tree, bush, stone, mushroom |
+| Medieval | crate, barrel, campfire |
+| Town | house, car, street lamp, bench |
+
+Regenerate the set (Blender 5.x headless):
+
+```bash
+blender --background --python tools/build_props.py
+node tools/build.mjs
+```
+
+`tools/build_props.py` builds each prop from primitives, cube-projects UVs, bakes a 32×32
+pixel-art texture per material, saves the `.blend`, then exports the GLB. `tools/build.mjs`
+validates `3d/props.json` and inlines every GLB as base64 in `web/data/props3d.js`, so the
+gallery also works from `file://`. `tools/build.mjs` also copies the raw GLBs to
+`public/3d/glb/` for downloads.
+
+The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
+perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
+no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom,
+turntable and fullscreen.
 
 ## Sounds
 

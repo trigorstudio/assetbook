@@ -1,0 +1,201 @@
+[
+  {
+    "id": "tree",
+    "name": "Tree",
+    "theme": "nature",
+    "tags": [
+      "foliage",
+      "pine"
+    ],
+    "description": "Low-poly pine with a pixel-textured trunk and layered crown.",
+    "colors": {
+      "bark": "#6b4a2f",
+      "leaf": "#3f7d3a",
+      "leaf2": "#4f9147"
+    },
+    "glb": "3d/glb/tree.glb",
+    "blend": "3d/blender/tree.blend",
+    "bytes": 10880
+  },
+  {
+    "id": "bush",
+    "name": "Bush",
+    "theme": "nature",
+    "tags": [
+      "foliage",
+      "berries"
+    ],
+    "description": "Clustered shrub with two leaf tones and a couple of berries.",
+    "colors": {
+      "leaf": "#3f7d3a",
+      "leaf2": "#568f46",
+      "berry": "#c1495a"
+    },
+    "glb": "3d/glb/bush.glb",
+    "blend": "3d/blender/bush.blend",
+    "bytes": 17408
+  },
+  {
+    "id": "stone",
+    "name": "Stone",
+    "theme": "nature",
+    "tags": [
+      "rock",
+      "cliff"
+    ],
+    "description": "Two faceted boulders for cliff edges and scatter.",
+    "colors": {
+      "rock": "#8a8f93",
+      "rock2": "#767b80"
+    },
+    "glb": "3d/glb/stone.glb",
+    "blend": "3d/blender/stone.blend",
+    "bytes": 8260
+  },
+  {
+    "id": "mushroom",
+    "name": "Mushroom",
+    "theme": "nature",
+    "tags": [
+      "forest",
+      "detail"
+    ],
+    "description": "Red cap mushroom with pale spots, forest floor detail.",
+    "colors": {
+      "stem": "#e6dcc4",
+      "cap": "#c14a3f",
+      "spot": "#f2ead6"
+    },
+    "glb": "3d/glb/mushroom.glb",
+    "blend": "3d/blender/mushroom.blend",
+    "bytes": 17680
+  },
+  {
+    "id": "crate",
+    "name": "Crate",
+    "theme": "medieval",
+    "tags": [
+      "storage",
+      "wood"
+    ],
+    "description": "Planked crate with corner posts, ready to stack in a camp.",
+    "colors": {
+      "wood": "#a8794a",
+      "wood_dark": "#6f4c2c"
+    },
+    "glb": "3d/glb/crate.glb",
+    "blend": "3d/blender/crate.blend",
+    "bytes": 16416
+  },
+  {
+    "id": "barrel",
+    "name": "Barrel",
+    "theme": "medieval",
+    "tags": [
+      "storage",
+      "tavern"
+    ],
+    "description": "Staved barrel with two iron hoops and a lid.",
+    "colors": {
+      "wood": "#96683e",
+      "wood_dark": "#6b4626",
+      "iron": "#7d838c"
+    },
+    "glb": "3d/glb/barrel.glb",
+    "blend": "3d/blender/barrel.blend",
+    "bytes": 16320
+  },
+  {
+    "id": "campfire",
+    "name": "Campfire",
+    "theme": "medieval",
+    "tags": [
+      "light",
+      "camp"
+    ],
+    "description": "Log pile inside a stone ring with a layered flame.",
+    "colors": {
+      "rock": "#7f8488",
+      "log": "#6b4a2f",
+      "flame": "#e8863b",
+      "flame2": "#f4c34a"
+    },
+    "glb": "3d/glb/campfire.glb",
+    "blend": "3d/blender/campfire.blend",
+    "bytes": 30952
+  },
+  {
+    "id": "house",
+    "name": "House",
+    "theme": "town",
+    "tags": [
+      "building",
+      "village"
+    ],
+    "description": "Compact gabled cottage with lit windows and a chimney.",
+    "colors": {
+      "wall": "#d9c9a8",
+      "roof": "#b25a3f",
+      "door": "#5b3a25",
+      "glass": "#8fc7d8",
+      "brick": "#8d6b5a"
+    },
+    "glb": "3d/glb/house.glb",
+    "blend": "3d/blender/house.blend",
+    "bytes": 15416
+  },
+  {
+    "id": "car",
+    "name": "Car",
+    "theme": "town",
+    "tags": [
+      "vehicle",
+      "street"
+    ],
+    "description": "Boxy low-poly car with dark tyres and twin headlights.",
+    "colors": {
+      "paint": "#c25b4a",
+      "paint2": "#a2483b",
+      "glass": "#9fd6e8",
+      "tyre": "#2c2f33",
+      "light": "#f2d98a"
+    },
+    "glb": "3d/glb/car.glb",
+    "blend": "3d/blender/car.blend",
+    "bytes": 25248
+  },
+  {
+    "id": "streetlamp",
+    "name": "Street lamp",
+    "theme": "town",
+    "tags": [
+      "light",
+      "street"
+    ],
+    "description": "Iron street lamp with a warm emissive head.",
+    "colors": {
+      "iron": "#4b5058",
+      "lamp": "#f2d270"
+    },
+    "glb": "3d/glb/streetlamp.glb",
+    "blend": "3d/blender/streetlamp.blend",
+    "bytes": 12128
+  },
+  {
+    "id": "bench",
+    "name": "Bench",
+    "theme": "town",
+    "tags": [
+      "street",
+      "park"
+    ],
+    "description": "Wooden bench with iron legs for parks and sidewalks.",
+    "colors": {
+      "wood": "#a8794a",
+      "iron": "#4b5058"
+    },
+    "glb": "3d/glb/bench.glb",
+    "blend": "3d/blender/bench.blend",
+    "bytes": 8824
+  }
+]

@@ -36,6 +36,10 @@
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-3d">
+        <span class="nav__name"><i class="dot" style="--c:#e7c37d"></i><span data-i18n="nav.3d">3D props</span></span>
+        <span class="nav__count" id="nav-3d-count">0</span>
+      </button>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.shaders">Shaders</span><span class="soon" data-i18n="nav.soon">soon</span></span>
     </nav>
 
@@ -131,6 +135,13 @@
     </section>
 
 
+
+    <section class="props" id="props-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="props-count">—</p>
+      </div>
+      <div class="props__themes" id="props-grid"></div>
+    </section>
 
     <footer class="foot">
       <span class="mono" id="foot-stats">—</span>
@@ -351,7 +362,46 @@
 <script src="js/core.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/sfx.js"></script>
+<div class="scrim" id="pscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="pdrawer" aria-hidden="true" aria-labelledby="p-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="p-theme">3D PROP</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="p-reset" type="button" aria-label="Reset view" title="Reset view">↺</button>
+      <button class="icon-btn" id="p-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="p-canvas" width="800" height="450" aria-label="3D prop preview"></canvas>
+    <div class="drawer__hud"><span id="p-slug">—</span></div>
+    <button class="icon-btn fullbtn" id="p-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading">
+      <h2 id="p-name">—</h2>
+    </div>
+    <p class="drawer__desc" id="p-desc"></p>
+    <p class="card__tags" id="p-tags"></p>
+
+    <div class="ctl">
+      <span>Palette</span>
+      <div class="palette" id="p-palette"></div>
+    </div>
+
+    <div class="ctl">
+      <span>Turntable</span>
+      <button class="btn btn--sm is-on" id="p-auto" type="button" aria-pressed="true">Auto-rotate</button>
+    </div>
+
+    <p class="mono dim">Drag to orbit · scroll to zoom · ⛶ for fullscreen</p>
+  </div>
+</aside>
+
 <script src="data/manifest.js"></script>
+<script src="data/props3d.js"></script>
 <!-- EFFECTS:START -->
     <script src="../assets/effects/2d/combat/slash-arc/slash-arc.js"></script>
     <script src="../assets/effects/2d/combat/slash-cross/slash-cross.js"></script>
@@ -415,9 +465,50 @@
     <script src="../assets/effects/2d/legendary/void-scythe/void-scythe.js"></script>
     <script src="../assets/effects/2d/legendary/dragon-spear/dragon-spear.js"></script>
     <!-- EFFECTS:END -->
+<div class="scrim" id="pscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="pdrawer" aria-hidden="true" aria-labelledby="p-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="p-theme">3D PROP</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="p-reset" type="button" aria-label="Reset view" title="Reset view">↺</button>
+      <button class="icon-btn" id="p-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="p-canvas" width="800" height="450" aria-label="3D prop preview"></canvas>
+    <div class="drawer__hud"><span id="p-slug">—</span></div>
+    <button class="icon-btn fullbtn" id="p-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading">
+      <h2 id="p-name">—</h2>
+    </div>
+    <p class="drawer__desc" id="p-desc"></p>
+    <p class="card__tags" id="p-tags"></p>
+
+    <div class="ctl">
+      <span>Palette</span>
+      <div class="palette" id="p-palette"></div>
+    </div>
+
+    <div class="ctl">
+      <span>Turntable</span>
+      <button class="btn btn--sm is-on" id="p-auto" type="button" aria-pressed="true">Auto-rotate</button>
+    </div>
+
+    <p class="mono dim">Drag to orbit · scroll to zoom · ⛶ for fullscreen</p>
+  </div>
+</aside>
+
 <script src="data/manifest.js"></script>
+<script src="data/props3d.js"></script>
 <script src="data/voxels.js"></script>
 <script src="js/app.js"></script>
 <script src="js/voxel.js"></script>
+<script src="js/glb.js"></script>
+<script src="js/props3d.js"></script>
 </body>
 </html>
