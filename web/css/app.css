@@ -465,6 +465,32 @@ body.view-voxel .leveler { display: none !important; }
   font: 500 11px var(--mono);
 }
 
+.noise-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.noise-hint { margin: 4px 0 0; font-size: 9px; letter-spacing: 0.05em; }
+.nrow {
+  display: grid;
+  grid-template-columns: 14px 64px 1fr 1fr 18px;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #111319;
+  font: 500 9px var(--mono);
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.nrow.is-drag { opacity: 0.4; }
+.nrow.drop-tgt { border-color: var(--gold); }
+.nrow__grip { cursor: grab; color: #5d6373; font-size: 12px; letter-spacing: -2px; }
+.nrow__name { color: var(--ink); font-size: 10px; }
+.nrow input[type='range'] { width: 100%; }
+.nrow__del { border: 0; background: transparent; color: var(--dim); cursor: pointer; padding: 0; }
+.nrow__del:hover { color: #ff6f5e; }
+#c-add-noise { width: 100%; }
+
+body.view-voxel #motion { display: none; }
+
 .card.is-grabbable { cursor: grab; }
 .card.is-grabbable:active { cursor: grabbing; }
 .card.is-dragging { opacity: 0.3; }
