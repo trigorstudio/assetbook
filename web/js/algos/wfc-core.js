@@ -4,51 +4,45 @@
   var ALGO = window.ALGO = window.ALGO || { types: [] };
   var U = ALGO.util;
 
-  function popcount(m) { var n = 0; for (var i = 0; i < 4; i++) if (m & (1 << i)) n++; return n; }
-  function open(m, d) { return (m & (1 << d)) ? 1 : 0; }
-  function compatible(a, b, d) { return open(a, d) === open(b, (d + 2) % 4); }
+  function solveTerrain(N, seed, stoneBias) {
+    var mods = [
+      { id: 'grass', w: 2.0 },
+      { id: 'dirt', w: 1.4 },
+      { id: 'stone', w: 0.6 + Math.max(0, Math.min(1, stoneBias)) * 2.6 }
+    ];
+    var adj = {
+      grass: { grass: 1, dirt: 1, stone: 1 },
+      dirt: { grass: 1, dirt: 1, stone: 1 },
+      stone: { grass: 1, dirt: 1, stone: 1 }
+    };
 
-  function solve(N, seed, bias) {
-    for (var attempt = 0; attempt < 4; attempt++) {
-      var rnd = U.rng(seed + attempt * 977);
+    for (var attempt = 0; attempt < 5; attempt++) {
+      var rnd = U.rng(seed + attempt * 613);
       var dom = [];
       var ok = true;
       for (var z = 0; z < N; z++) {
         var row = [];
-        for (var x = 0; x < N; x++) {
-          var list = [];
-          for (var m = 0; m < 16; m++) list.push(m);
-          row.push(list);
-        }
+        for (var x = 0; x < N; x++) row.push([0, 1, 2]);
         dom.push(row);
       }
 
-      function weight(m) {
-        var bits = popcount(m);
-        if (bits === 0) return 9 + (1 - bias) * 5;
-        if (bits === 1) return 0.2;
-        if (bits === 2) return 0.45 + bias * 1.1;
-        if (bits === 3) return 0.25 + bias * 0.4;
-        return 0.15 + bias * 0.3;
-      }
-
-      function propagate(startX, startZ) {
-        var queue = [[startX, startZ]];
+      function propagate(sx, sz) {
+        var queue = [[sx, sz]];
         var guard = 0;
-        while (queue.length && guard++ < 9000) {
+        while (queue.length && guard++ < 12000) {
           var c = queue.shift();
-          var val = dom[c[1]][c[0]];
-          if (val.length !== 1) continue;
-          var v = val[0];
-          var dirs = [[0, -1, 0], [1, 0, 1], [0, 1, 2], [-1, 0, 3]];
-          for (var i = 0; i < 4; i++) {
-            var nx = c[0] + dirs[i][0], nz = c[1] + dirs[i][1], d = dirs[i][2];
+          var cur = dom[c[1]][c[0]];
+          if (cur.length !== 1) continue;
+          var a = mods[cur[0]].id;
+          var dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+          for (var d = 0; d < 4; d++) {
+            var nx = c[0] + dirs[d][0], nz = c[1] + dirs[d][1];
             if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-            var cur = dom[nz][nx];
+            var list = dom[nz][nx];
             var keep = [];
-            for (var k = 0; k < cur.length; k++) if (compatible(v, cur[k], d)) keep.push(cur[k]);
+            for (var k = 0; k < list.length; k++) if (adj[a][mods[list[k]].id]) keep.push(list[k]);
             if (!keep.length) { ok = false; return; }
-            if (keep.length !== cur.length) {
+            if (keep.length !== list.length) {
               dom[nz][nx] = keep;
               queue.push([nx, nz]);
             }
@@ -56,8 +50,8 @@
         }
       }
 
-      for (var it = 0; it < N * N * 2 && ok; it++) {
-        var best = null, bestLen = 99;
+      for (var it = 0; it < N * N * 3 && ok; it++) {
+        var best = null, bestLen = 9;
         for (var z2 = 0; z2 < N; z2++) {
           for (var x2 = 0; x2 < N; x2++) {
             var l = dom[z2][x2].length;
@@ -66,11 +60,39 @@
         }
         if (!best) break;
         var list2 = dom[best[1]][best[0]];
+        var pref = {
+          'grass|grass': 2.1, 'dirt|dirt': 2.1, 'stone|stone': 2.3,
+          'dirt|grass': 1.25, 'dirt|stone': 1.1,
+          'grass|stone': 0.22
+        };
+        function affinity(a, b) {
+          var k = a < b ? a + '|' + b : b + '|' + a;
+          return pref[k] || 0.4;
+        }
+        function scoreOf(idx) {
+          var id = mods[idx].id;
+          var sum = 0, n = 0;
+          var nb = [[best[0] + 1, best[1]], [best[0] - 1, best[1]], [best[0], best[1] + 1], [best[0], best[1] - 1]];
+          for (var q = 0; q < 4; q++) {
+            var nx2 = nb[q][0], nz2 = nb[q][1];
+            if (nx2 < 0 || nz2 < 0 || nx2 >= N || nz2 >= N) continue;
+            var d2 = dom[nz2][nx2];
+            if (d2.length !== 1) continue;
+            sum += affinity(id, mods[d2[0]].id);
+            n++;
+          }
+          return mods[idx].w * (n ? Math.pow(sum / n, 2.0) : 1);
+        }
         var total = 0;
-        for (var w = 0; w < list2.length; w++) total += weight(list2[w]);
+        var scores = [];
+        for (var w = 0; w < list2.length; w++) {
+          var sc = scoreOf(list2[w]);
+          scores.push(sc);
+          total += sc;
+        }
         var pick = rnd() * total, acc = 0, chosen = list2[0];
         for (var w2 = 0; w2 < list2.length; w2++) {
-          acc += weight(list2[w2]);
+          acc += scores[w2];
           if (pick <= acc) { chosen = list2[w2]; break; }
         }
         dom[best[1]][best[0]] = [chosen];
@@ -84,7 +106,7 @@
         var gr = [];
         for (var xx = 0; xx < N; xx++) {
           if (dom[zz][xx].length !== 1) { solved = false; break; }
-          gr.push(dom[zz][xx][0]);
+          gr.push(mods[dom[zz][xx][0]].id);
         }
         if (!solved) break;
         grid.push(gr);
@@ -94,5 +116,5 @@
     return null;
   }
 
-  ALGO.wfc = { solve: solve };
+  ALGO.wfc = { solveTerrain: solveTerrain };
 })();

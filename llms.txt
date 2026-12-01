@@ -52,8 +52,8 @@ Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`
 - `web/js/algos/perlin3d.js` — volume fBm 3D, île flottante, cubes exposés.
 - `web/js/algos/maze.js` — recursive backtracker + braiding.
 - `web/js/algos/dungeon.js` — graphe de salles + couloirs en L + portes (façon Edgar).
-- `web/js/algos/wfc-core.js` — solveur WFC partagé (16 modules de route, connecteurs N/E/S/W).
-- `web/js/algos/wfc2d.js` — WFC City 2D, vue de dessus (rues, toits, parcs, places).
-- `web/js/algos/wfc.js` — WFC City 3D isométrique (tours, parcs) façon marian42.
+- `web/js/algos/wfc-core.js` — solveur WFC terrain (3 modules : herbe, terre, pierre).
+- `web/js/algos/wfc2d.js` — WFC Terrain 2D, vue de dessus (herbe, terre, pierre).
+- `web/js/algos/wfc3d.js` — WFC Terrain 3D isométrique (herbe, terre, pierre).
 - `web/js/algos/core.js` — bruit 2D/3D, helpers iso, textures.
 - `web/js/algos/ui.js` — cartes, drawer, paramètres live + seed/reroll.
