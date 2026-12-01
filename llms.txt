@@ -53,7 +53,7 @@ Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`
 - `web/js/algos/maze.js` — recursive backtracker + braiding.
 - `web/js/algos/dungeon.js` — graphe de salles + couloirs en L + portes (façon Edgar).
 - `web/js/algos/wfc-core.js` — solveur WFC terrain (3 modules : herbe, terre, pierre).
-- `web/js/algos/wfc2d.js` — WFC Terrain 2D, vue de dessus (herbe, terre, pierre).
+- `web/js/algos/wfc2d.js` — WFC 2D overlap : échantillon d'entrée + résultat généré (façon mxgmn).
 - `web/js/algos/wfc3d.js` — WFC Terrain 3D isométrique (herbe, terre, pierre).
 - `web/js/algos/core.js` — bruit 2D/3D, helpers iso, textures.
 - `web/js/algos/ui.js` — cartes, drawer, paramètres live + seed/reroll.

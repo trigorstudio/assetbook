@@ -246,7 +246,7 @@ textures as the rest of the library:
 | **Perlin 3D** | 3D fBm volume rasterised as a real voxel mesh (perspective projection + z-buffer), orbit/zoom | 3D noise |
 | **Maze** | recursive backtracker, optional braiding, shortest path drawn in red | — |
 | **Dungeon** | graph of rooms + L-shaped corridors + doors, room types | [Edgar](https://github.com/OndrejNepozitek/Edgar-DotNet) |
-| **WFC Terrain 2D** | three modules only — grass, dirt, stone — collapsed top-down | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
+| **WFC 2D (overlap)** | learns 3×3 patterns from a sample bitmap, then grows a larger result — input shown next to the output | [mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) |
 | **WFC Terrain 3D** | same terrain collapse, extruded into voxel columns | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
 
 Every card opens a drawer with live parameters (scale, octaves, density, room count…) plus a
