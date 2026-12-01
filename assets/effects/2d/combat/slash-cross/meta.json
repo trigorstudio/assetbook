@@ -18,7 +18,8 @@
   },
   "impact": {
     "times": [
-      0.4
+      0.3,
+      0.52
     ],
     "count": 1,
     "spread": 0

@@ -103,7 +103,7 @@ Rules:
 | --- | --- | --- |
 | `colors.primary` | hex | Main hue. Re-tints every drawing call while keeping relative luminance. |
 | `colors.secondary` | hex | Highlights and accents (brightest layers). |
-| `impact.times` | `number[]` | Normalized impact moments; several values = several hits. |
+| `impact.times` | `number[]` | Normalized impact moments; several values = several hits. Total impacts = values × `hits`. |
 | `impact.count` | 1–16 | Default number of repetitions ("hits"). |
 | `impact.spread` | 0–120 | Max positional scatter (px) and starting rotation of each hit. |
 | `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `dark`, `nature`, `utility`, `ambient`. |

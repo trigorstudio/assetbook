@@ -457,6 +457,7 @@
       : ['#ffb35c', '#ffe9c4'];
     this.plan = null;
     this._onImpact = null;
+    this.cycle = 0;
     this.buildPlan();
     this.ensure();
   }
@@ -573,7 +574,9 @@
     var dur = Math.max(0.08, this.meta.duration);
     var cycle = dur + (this.opts.gap || 0);
     var prev = this.t;
+    var before = this.time;
     this.time += dt * (this.opts.speed || 1);
+    if (this.opts.loop && Math.floor(before / cycle) !== Math.floor(this.time / cycle)) this.cycle++;
     if (!this.opts.loop) {
       this.t = clamp01(this.time / dur);
       if (this.time >= dur) { this.t = 1; this.playing = false; this.ended = true; }
@@ -676,6 +679,9 @@
     ctx.save();
     ctx.globalCompositeOperation = this.meta.blend === 'source-over' ? 'source-over' : 'lighter';
     if (this.opts.hue) ctx.filter = 'hue-rotate(' + this.opts.hue + 'deg)';
+    // every effect dissolves over the last 18% of its timeline
+    var tail = this.t > 0.82 ? Math.max(0, 1 - (this.t - 0.82) / 0.18) : 1;
+    ctx.globalAlpha = tail;
     var n = this.plan ? this.plan.n : 1;
     for (var r = 0; r < n; r++) {
       var ti = this.t * n - r;
@@ -689,12 +695,13 @@
         ctx.translate(-W / 2, -H / 2);
       }
       try {
-        this.instance.draw(ctx, ti, this.time);
+        this.instance.draw(ctx, ti, this.time, this.cycle, r);
       } catch (err) {
         if (global.console) console.error('[spellbook] draw failed for ' + this.meta.id, err);
       }
       ctx.restore();
     }
+    ctx.globalAlpha = 1;
     if (this.opts.damage) this.drawDamage(ctx);
     ctx.restore();
   };
