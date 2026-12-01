@@ -1,0 +1,16 @@
+{
+  "id": "frost-glaive",
+  "name": "Frost Glaive",
+  "category": "legendary",
+  "tags": ["legendary", "glaive", "ice", "sweep"],
+  "description": "A frozen glaive sweeps wide and leaves a row of ice spikes along the path before shattering at the tip.",
+  "duration": 0.85,
+  "blend": "lighter",
+  "order": 4,
+  "colors": { "primary": "#8fdcff", "secondary": "#eaffff" },
+  "impact": { "times": [
+    { "t": 0.3, "x": 0.58, "y": 0.52 },
+    { "t": 0.44, "x": 0.84, "y": 0.5 }
+  ], "count": 1, "spread": 0 },
+  "sfx": "ice"
+}

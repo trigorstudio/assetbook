@@ -2,15 +2,15 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T10:03:18.184Z",
+  "generatedAt": "2026-12-01T10:05:29.298Z",
   "stage": {
     "width": 320,
     "height": 180
   },
   "stats": {
-    "effects": 55,
-    "categories": 11,
-    "totalDuration": 78.04
+    "effects": 61,
+    "categories": 12,
+    "totalDuration": 82.84
   },
   "categories": [
     {
@@ -72,6 +72,12 @@ window.EFFECT_MANIFEST = {
       "label": "Status",
       "color": "#7fd7c4",
       "blurb": "Auras à trois états — début, loop, fin : stun, poison, brûlure, gel"
+    },
+    {
+      "key": "legendary",
+      "label": "Legendary",
+      "color": "#ffcf6a",
+      "blurb": "Armes de héros — katana, marteau d'orage, épée de feu, faux du vide"
     },
     {
       "key": "utility",
@@ -2243,6 +2249,239 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/focus",
       "file": "assets/effects/2d/status/focus/focus.js",
       "metaFile": "assets/effects/2d/status/focus/meta.json"
+    },
+    {
+      "id": "katana-draw",
+      "name": "Katana Draw",
+      "category": "legendary",
+      "tags": [
+        "legendary",
+        "katana",
+        "slash",
+        "iai"
+      ],
+      "description": "An iai draw: one impossibly clean cut across the target, silver-blue afterimages and a glint where the blade leaves.",
+      "duration": 0.6,
+      "blend": "lighter",
+      "order": 1,
+      "loopable": true,
+      "colors": {
+        "primary": "#9fe8ff",
+        "secondary": "#ffffff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.22,
+            "x": 0.79,
+            "y": 0.46
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "slash",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/legendary/katana-draw",
+      "file": "assets/effects/2d/legendary/katana-draw/katana-draw.js",
+      "metaFile": "assets/effects/2d/legendary/katana-draw/meta.json"
+    },
+    {
+      "id": "storm-hammer",
+      "name": "Storm Hammer",
+      "category": "legendary",
+      "tags": [
+        "legendary",
+        "hammer",
+        "lightning",
+        "slam"
+      ],
+      "description": "A rune hammer falls wreathed in lightning and detonates on impact, bolts crawling outward from the crater.",
+      "duration": 0.95,
+      "blend": "lighter",
+      "order": 2,
+      "loopable": true,
+      "colors": {
+        "primary": "#8f9bff",
+        "secondary": "#e8f6ff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.42,
+            "x": 0.58,
+            "y": 0.8
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "thunder",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/legendary/storm-hammer",
+      "file": "assets/effects/2d/legendary/storm-hammer/storm-hammer.js",
+      "metaFile": "assets/effects/2d/legendary/storm-hammer/meta.json"
+    },
+    {
+      "id": "flame-sword",
+      "name": "Flame Sword",
+      "category": "legendary",
+      "tags": [
+        "legendary",
+        "sword",
+        "fire",
+        "slash"
+      ],
+      "description": "A burning greatsword cleaves diagonally: the blade leaves a trail of fire and the tip erupts.",
+      "duration": 0.7,
+      "blend": "lighter",
+      "order": 3,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff7a2a",
+        "secondary": "#ffe6c2"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.3,
+            "x": 0.79,
+            "y": 0.34
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "fire",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/legendary/flame-sword",
+      "file": "assets/effects/2d/legendary/flame-sword/flame-sword.js",
+      "metaFile": "assets/effects/2d/legendary/flame-sword/meta.json"
+    },
+    {
+      "id": "frost-glaive",
+      "name": "Frost Glaive",
+      "category": "legendary",
+      "tags": [
+        "legendary",
+        "glaive",
+        "ice",
+        "sweep"
+      ],
+      "description": "A frozen glaive sweeps wide and leaves a row of ice spikes along the path before shattering at the tip.",
+      "duration": 0.85,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#8fdcff",
+        "secondary": "#eaffff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.3,
+            "x": 0.58,
+            "y": 0.52
+          },
+          {
+            "t": 0.44,
+            "x": 0.84,
+            "y": 0.5
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "ice",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/legendary/frost-glaive",
+      "file": "assets/effects/2d/legendary/frost-glaive/frost-glaive.js",
+      "metaFile": "assets/effects/2d/legendary/frost-glaive/meta.json"
+    },
+    {
+      "id": "void-scythe",
+      "name": "Void Scythe",
+      "category": "legendary",
+      "tags": [
+        "legendary",
+        "scythe",
+        "dark",
+        "void"
+      ],
+      "description": "A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward.",
+      "duration": 0.9,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#b06bff",
+        "secondary": "#ffd6f0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.36,
+            "x": 0.66,
+            "y": 0.5
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "dark",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/legendary/void-scythe",
+      "file": "assets/effects/2d/legendary/void-scythe/void-scythe.js",
+      "metaFile": "assets/effects/2d/legendary/void-scythe/meta.json"
+    },
+    {
+      "id": "dragon-spear",
+      "name": "Dragon Spear",
+      "category": "legendary",
+      "tags": [
+        "legendary",
+        "spear",
+        "dragon",
+        "thrust"
+      ],
+      "description": "A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip.",
+      "duration": 0.8,
+      "blend": "lighter",
+      "order": 6,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffb35c",
+        "secondary": "#ffe066"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.34,
+            "x": 0.85,
+            "y": 0.47
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "weapon",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/legendary/dragon-spear",
+      "file": "assets/effects/2d/legendary/dragon-spear/dragon-spear.js",
+      "metaFile": "assets/effects/2d/legendary/dragon-spear/meta.json"
     }
   ]
 };

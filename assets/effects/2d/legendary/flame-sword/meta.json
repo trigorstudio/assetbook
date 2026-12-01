@@ -1,0 +1,13 @@
+{
+  "id": "flame-sword",
+  "name": "Flame Sword",
+  "category": "legendary",
+  "tags": ["legendary", "sword", "fire", "slash"],
+  "description": "A burning greatsword cleaves diagonally: the blade leaves a trail of fire and the tip erupts.",
+  "duration": 0.7,
+  "blend": "lighter",
+  "order": 3,
+  "colors": { "primary": "#ff7a2a", "secondary": "#ffe6c2" },
+  "impact": { "times": [{ "t": 0.3, "x": 0.79, "y": 0.34 }], "count": 1, "spread": 0 },
+  "sfx": "fire"
+}

@@ -87,6 +87,7 @@
       'cat.nature': 'Nature',
       'cat.chaos': 'Chaos',
       'cat.status': 'Status',
+      'cat.legendary': 'Legendary',
       'cat.utility': 'Utility'
     },
     fr: {
@@ -172,6 +173,7 @@
       'cat.nature': 'Nature',
       'cat.chaos': 'Chaos',
       'cat.status': 'Statut',
+      'cat.legendary': 'Légendaire',
       'cat.utility': 'Utilitaire'
     },
     zh: {
@@ -257,6 +259,7 @@
       'cat.nature': '自然',
       'cat.chaos': '混沌',
       'cat.status': '状态',
+      'cat.legendary': '传说',
       'cat.utility': '辅助'
     },
     ja: {
@@ -342,6 +345,7 @@
       'cat.nature': '自然',
       'cat.chaos': '混沌',
       'cat.status': '状態',
+      'cat.legendary': '伝説',
       'cat.utility': 'ユーティリティ'
     },
     es: {
@@ -427,6 +431,7 @@
       'cat.nature': 'Naturaleza',
       'cat.chaos': 'Caos',
       'cat.status': 'Estado',
+      'cat.legendary': 'Legendario',
       'cat.utility': 'Utilidad'
     }
   };

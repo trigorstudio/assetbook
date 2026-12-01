@@ -1,0 +1,13 @@
+{
+  "id": "dragon-spear",
+  "name": "Dragon Spear",
+  "category": "legendary",
+  "tags": ["legendary", "spear", "dragon", "thrust"],
+  "description": "A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip.",
+  "duration": 0.8,
+  "blend": "lighter",
+  "order": 6,
+  "colors": { "primary": "#ffb35c", "secondary": "#ffe066" },
+  "impact": { "times": [{ "t": 0.34, "x": 0.85, "y": 0.47 }], "count": 1, "spread": 0 },
+  "sfx": "weapon"
+}

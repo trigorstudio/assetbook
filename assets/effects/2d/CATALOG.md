@@ -1,6 +1,6 @@
 # Catalogue — Effets 2D
 
-> Généré par `tools/build.mjs` le 2026-12-01 · 55 effets · 11 catégories · 78.04 s cumulées.
+> Généré par `tools/build.mjs` le 2026-12-01 · 61 effets · 12 catégories · 82.84 s cumulées.
 
 Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).
 
@@ -128,6 +128,19 @@ Auras à trois états — début, loop, fin : stun, poison, brûlure, gel
 | **Power Charge** — Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states. | `power-charge` | 2.95s | `#ffe066` `#fff6c8` | — | thunder | `assets/effects/2d/status/power-charge/power-charge.js` |
 | **Might** — A red battle aura pulses around the target with shockwaves and rising embers. Ignites, keeps pulsing, then burns out. Start / loop / end states. | `might` | 2.7s | `#ff5a4a` `#ffd0a0` | — | fire | `assets/effects/2d/status/might/might.js` |
 | **Focus** — Calm rings and orbiting runes lock the mind in place. Appears, circles steadily, then dissolves. Start / loop / end states. | `focus` | 3.25s | `#a98cff` `#e8e0ff` | — | utility | `assets/effects/2d/status/focus/focus.js` |
+
+## Legendary (6)
+
+Armes de héros — katana, marteau d'orage, épée de feu, faux du vide
+
+| Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Katana Draw** — An iai draw: one impossibly clean cut across the target, silver-blue afterimages and a glint where the blade leaves. | `katana-draw` | 0.6s | `#9fe8ff` `#ffffff` | 0.22 | slash | `assets/effects/2d/legendary/katana-draw/katana-draw.js` |
+| **Storm Hammer** — A rune hammer falls wreathed in lightning and detonates on impact, bolts crawling outward from the crater. | `storm-hammer` | 0.95s | `#8f9bff` `#e8f6ff` | 0.42 | thunder | `assets/effects/2d/legendary/storm-hammer/storm-hammer.js` |
+| **Flame Sword** — A burning greatsword cleaves diagonally: the blade leaves a trail of fire and the tip erupts. | `flame-sword` | 0.7s | `#ff7a2a` `#ffe6c2` | 0.3 | fire | `assets/effects/2d/legendary/flame-sword/flame-sword.js` |
+| **Frost Glaive** — A frozen glaive sweeps wide and leaves a row of ice spikes along the path before shattering at the tip. | `frost-glaive` | 0.85s | `#8fdcff` `#eaffff` | 0.3 · 0.44 | ice | `assets/effects/2d/legendary/frost-glaive/frost-glaive.js` |
+| **Void Scythe** — A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward. | `void-scythe` | 0.9s | `#b06bff` `#ffd6f0` | 0.36 | dark | `assets/effects/2d/legendary/void-scythe/void-scythe.js` |
+| **Dragon Spear** — A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip. | `dragon-spear` | 0.8s | `#ffb35c` `#ffe066` | 0.34 | weapon | `assets/effects/2d/legendary/dragon-spear/dragon-spear.js` |
 
 ## Utilitaire (0)
 

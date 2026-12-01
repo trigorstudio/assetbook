@@ -1,0 +1,13 @@
+{
+  "id": "storm-hammer",
+  "name": "Storm Hammer",
+  "category": "legendary",
+  "tags": ["legendary", "hammer", "lightning", "slam"],
+  "description": "A rune hammer falls wreathed in lightning and detonates on impact, bolts crawling outward from the crater.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 2,
+  "colors": { "primary": "#8f9bff", "secondary": "#e8f6ff" },
+  "impact": { "times": [{ "t": 0.42, "x": 0.58, "y": 0.8 }], "count": 1, "spread": 0 },
+  "sfx": "thunder"
+}

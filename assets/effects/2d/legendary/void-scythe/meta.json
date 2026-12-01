@@ -1,0 +1,13 @@
+{
+  "id": "void-scythe",
+  "name": "Void Scythe",
+  "category": "legendary",
+  "tags": ["legendary", "scythe", "dark", "void"],
+  "description": "A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward.",
+  "duration": 0.9,
+  "blend": "lighter",
+  "order": 5,
+  "colors": { "primary": "#b06bff", "secondary": "#ffd6f0" },
+  "impact": { "times": [{ "t": 0.36, "x": 0.66, "y": 0.5 }], "count": 1, "spread": 0 },
+  "sfx": "dark"
+}
