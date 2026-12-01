@@ -1,4 +1,4 @@
-/* SPELLBOOK · fire / fire-impact
+/* ASSET BOOK · fire / fire-impact
    Fireball burst: white core, flame tongues, embers, warm smoke. */
 (function () {
   'use strict';

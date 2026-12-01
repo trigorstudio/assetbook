@@ -1,4 +1,4 @@
-/* SPELLBOOK · combat / parry-spark
+/* ASSET BOOK · combat / parry-spark
    Metallic clash: sharp sparks, cross glints, hot contact point. */
 (function () {
   'use strict';

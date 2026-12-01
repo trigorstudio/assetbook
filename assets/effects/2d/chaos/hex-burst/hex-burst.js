@@ -1,4 +1,4 @@
-/* SPELLBOOK · chaos / hex-burst
+/* ASSET BOOK · chaos / hex-burst
    A rune seal snaps, then bursts into spikes and shards. */
 (function () {
   'use strict';

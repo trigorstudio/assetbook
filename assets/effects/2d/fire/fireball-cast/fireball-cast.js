@@ -1,4 +1,4 @@
-/* SPELLBOOK · fire / fireball-cast
+/* ASSET BOOK · fire / fireball-cast
    Charge a flame orb, then launch it across the stage. */
 (function () {
   'use strict';

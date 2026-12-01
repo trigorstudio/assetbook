@@ -1,4 +1,4 @@
-/* SPELLBOOK · ice / frost-nova
+/* ASSET BOOK · ice / frost-nova
    Expanding frost ring with crystals growing on its edge. */
 (function () {
   'use strict';

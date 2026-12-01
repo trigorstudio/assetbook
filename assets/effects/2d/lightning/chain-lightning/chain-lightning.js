@@ -1,4 +1,4 @@
-/* SPELLBOOK · lightning / chain-lightning
+/* ASSET BOOK · lightning / chain-lightning
    A bolt that hops between four targets, flashing at each node. */
 (function () {
   'use strict';

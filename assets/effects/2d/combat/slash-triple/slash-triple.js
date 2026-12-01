@@ -1,4 +1,4 @@
-/* SPELLBOOK · combat / slash-triple
+/* ASSET BOOK · combat / slash-triple
    Three nested crescent cuts, staggered left to right. */
 (function () {
   'use strict';

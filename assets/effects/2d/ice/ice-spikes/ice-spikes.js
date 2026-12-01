@@ -1,4 +1,4 @@
-/* SPELLBOOK · ice / ice-spikes
+/* ASSET BOOK · ice / ice-spikes
    Spikes erupting from the ground in a quick sequence. */
 (function () {
   'use strict';

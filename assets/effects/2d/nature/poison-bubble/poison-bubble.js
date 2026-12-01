@@ -1,4 +1,4 @@
-/* SPELLBOOK · nature / poison-bubble
+/* ASSET BOOK · nature / poison-bubble
    Bubbling toxic pool with rising, popping bubbles. */
 (function () {
   'use strict';

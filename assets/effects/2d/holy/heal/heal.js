@@ -1,4 +1,4 @@
-/* SPELLBOOK · holy / heal
+/* ASSET BOOK · holy / heal
    Rising motes, plus signs and soft rings of restoration. */
 (function () {
   'use strict';

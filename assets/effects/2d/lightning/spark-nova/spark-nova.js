@@ -1,4 +1,4 @@
-/* SPELLBOOK · lightning / spark-nova
+/* ASSET BOOK · lightning / spark-nova
    Radial burst of electric arcs from a single point. */
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* SPELLBOOK · combat / crit-impact
+/* ASSET BOOK · combat / crit-impact
    Slow, heavy critical hit: layered flash, double shockwave, star flare. */
 (function () {
   'use strict';

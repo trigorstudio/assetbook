@@ -1,4 +1,4 @@
-# SPELLBOOK — llms.txt
+# ASSET BOOK — llms.txt
 
 > Bibliothèque d'effets Canvas 2D pour RPG (FR). Chaque effet est un dossier autonome.
 > Point d'entrée machine : `web/data/manifest.js` (window.EFFECT_MANIFEST) et `assets/effects/2d/CATALOG.md`.

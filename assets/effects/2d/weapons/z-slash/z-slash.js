@@ -1,4 +1,4 @@
-/* SPELLBOOK · weapons / z-slash
+/* ASSET BOOK · weapons / z-slash
    Three tapered cuts drawn in a Z, staggered. */
 (function () {
   'use strict';

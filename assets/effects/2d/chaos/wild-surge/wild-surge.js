@@ -1,4 +1,4 @@
-/* SPELLBOOK · chaos / wild-surge
+/* ASSET BOOK · chaos / wild-surge
    Three unstable energy columns erupting in sequence. */
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* SPELLBOOK · nature / vine-burst
+/* ASSET BOOK · nature / vine-burst
    Vines erupting from the ground with thorns and leaves. */
 (function () {
   'use strict';

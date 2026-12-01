@@ -1,8 +1,8 @@
 /* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */
 window.EFFECT_MANIFEST = {
-  "name": "SPELLBOOK",
+  "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T00:13:16.666Z",
+  "generatedAt": "2026-12-01T09:33:58.569Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -129,7 +129,8 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.4
+          0.3,
+          0.52
         ],
         "count": 1,
         "spread": 0
@@ -162,7 +163,9 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.55
+          0.18,
+          0.38,
+          0.6
         ],
         "count": 1,
         "spread": 0
@@ -426,8 +429,9 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.34,
-          0.56
+          0.2,
+          0.4,
+          0.58
         ],
         "count": 1,
         "spread": 0
@@ -722,7 +726,13 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.35
+          0.14,
+          0.24,
+          0.34,
+          0.44,
+          0.54,
+          0.64,
+          0.74
         ],
         "count": 1,
         "spread": 0
@@ -819,10 +829,9 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.12,
-          0.28,
-          0.44,
-          0.6
+          0.2,
+          0.42,
+          0.64
         ],
         "count": 1,
         "spread": 0
@@ -1184,7 +1193,13 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.32
+          0.12,
+          0.22,
+          0.32,
+          0.42,
+          0.52,
+          0.62,
+          0.72
         ],
         "count": 1,
         "spread": 0

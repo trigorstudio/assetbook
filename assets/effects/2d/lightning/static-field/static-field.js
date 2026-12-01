@@ -1,4 +1,4 @@
-/* SPELLBOOK · lightning / static-field
+/* ASSET BOOK · lightning / static-field
    Slow orbiting micro-arcs — a looping electric aura. */
 (function () {
   'use strict';

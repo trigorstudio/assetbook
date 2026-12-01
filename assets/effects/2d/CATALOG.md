@@ -11,8 +11,8 @@ Coups d'épée, impacts, coups critiques
 | Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Slash Arc** — Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame. | `slash-arc` | 0.45s | `#ff7a2a` `#ffe6c2` | 0.34 | slash | `assets/effects/2d/combat/slash-arc/slash-arc.js` |
-| **Slash Cross** — Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement. | `slash-cross` | 0.55s | `#ff9a3c` `#fff3d6` | 0.4 | slash | `assets/effects/2d/combat/slash-cross/slash-cross.js` |
-| **Triple Slash** — Trois entailles rapides en éventail, de plus en plus larges, avec un cœur blanc glacé. Le combo à trois coups, sans temps mort. | `slash-triple` | 0.62s | `#bfe9ff` `#ffffff` | 0.55 | slash | `assets/effects/2d/combat/slash-triple/slash-triple.js` |
+| **Slash Cross** — Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement. | `slash-cross` | 0.55s | `#ff9a3c` `#fff3d6` | 0.3 · 0.52 | slash | `assets/effects/2d/combat/slash-cross/slash-cross.js` |
+| **Triple Slash** — Trois entailles rapides en éventail, de plus en plus larges, avec un cœur blanc glacé. Le combo à trois coups, sans temps mort. | `slash-triple` | 0.62s | `#bfe9ff` `#ffffff` | 0.18 · 0.38 · 0.6 | slash | `assets/effects/2d/combat/slash-triple/slash-triple.js` |
 | **Hit Impact** — Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche. | `hit-impact` | 0.34s | `#ffb347` `#fff6d8` | 0.04 | impact | `assets/effects/2d/combat/hit-impact/hit-impact.js` |
 | **Critical Impact** — Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup. | `crit-impact` | 0.7s | `#ffcf72` `#ff6a4a` | 0.05 | impact | `assets/effects/2d/combat/crit-impact/crit-impact.js` |
 | **Parry Spark** — Une parade : gerbe d'étincelles métalliques, reflets croisés des lames et petit point chaud au contact. Sec, cristallin, sans fumée. | `parry-spark` | 0.4s | `#ffe9b0` `#dff2ff` | 0.03 | weapon | `assets/effects/2d/combat/parry-spark/parry-spark.js` |
@@ -27,7 +27,7 @@ Couteaux, shurikens, lances, marteaux, entailles en Z
 | **Shuriken Throw** — Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja. | `shuriken-throw` | 0.78s | `#bfe6f0` `#ffffff` | 0.58 | weapon | `assets/effects/2d/weapons/shuriken-throw/shuriken-throw.js` |
 | **Spear Thrust** — Une lance traverse l'écran d'un coup sec, hampe en bois et fer étincelant, avec lignes de vitesse et impact au bout. Attaque d'estoc. | `spear-thrust` | 0.62s | `#d8c0a0` `#ffffff` | 0.4 | weapon | `assets/effects/2d/weapons/spear-thrust/spear-thrust.js` |
 | **Hammer Slam** — Un marteau s'abat au sol : arc de swing, tête d'acier, onde de choc écrasée, poussière et débris. Pour les coups lourds qui cassent le rythme. | `hammer-slam` | 0.9s | `#d0d8e4` `#ffb45a` | 0.5 | impact | `assets/effects/2d/weapons/hammer-slam/hammer-slam.js` |
-| **Z Slash** — Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature. | `z-slash` | 0.72s | `#bfe9ff` `#ffffff` | 0.34 · 0.56 | slash | `assets/effects/2d/weapons/z-slash/z-slash.js` |
+| **Z Slash** — Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature. | `z-slash` | 0.72s | `#bfe9ff` `#ffffff` | 0.2 · 0.4 · 0.58 | slash | `assets/effects/2d/weapons/z-slash/z-slash.js` |
 | **Axe Cleave** — Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare. | `axe-cleave` | 0.8s | `#c8d2de` `#ffb45a` | 0.46 | weapon | `assets/effects/2d/weapons/axe-cleave/axe-cleave.js` |
 
 ## Feu (5)
@@ -50,7 +50,7 @@ Boules de feu, explosions, braises
 | --- | --- | --- | --- | --- | --- | --- |
 | **Ice Shard Impact** — Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant. | `ice-shard-impact` | 0.7s | `#6fd6f0` `#e8fbff` | 0.04 | ice | `assets/effects/2d/ice/ice-shard-impact/ice-shard-impact.js` |
 | **Frost Nova** — Nova de givre au sol : anneau qui s'étend, cristaux de glace qui poussent sur le pourtour, neige fine et flash bleu-blanc. Une attaque de zone lisible. | `frost-nova` | 1s | `#8fdcff` `#ffffff` | 0.32 | ice | `assets/effects/2d/ice/frost-nova/frost-nova.js` |
-| **Ice Spikes** — Des pics de glace jaillissent du sol en série, du plus petit au plus grand, avec de la poussière de givre à la base. Un sort de zone au sol, en perspective latérale. | `ice-spikes` | 0.95s | `#7fd6f4` `#ffffff` | 0.35 | ice | `assets/effects/2d/ice/ice-spikes/ice-spikes.js` |
+| **Ice Spikes** — Des pics de glace jaillissent du sol en série, du plus petit au plus grand, avec de la poussière de givre à la base. Un sort de zone au sol, en perspective latérale. | `ice-spikes` | 0.95s | `#7fd6f4` `#ffffff` | 0.14 · 0.24 · 0.34 · 0.44 · 0.54 · 0.64 · 0.74 | ice | `assets/effects/2d/ice/ice-spikes/ice-spikes.js` |
 | **Frost Mist** — Brume glacée en boucle : nappes de brouillard qui dérivent, neige fine qui tombe et scintillements. Une ambiance de donjon gelé, sans impact. | `frost-mist` | 2.6s | `#9fdcf2` `#e8fbff` | — | ambient | `assets/effects/2d/ice/frost-mist/frost-mist.js` |
 
 ## Foudre (4)
@@ -60,7 +60,7 @@ Boules de feu, explosions, braises
 | Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Lightning Strike** — Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature. | `lightning-strike` | 0.7s | `#a08bff` `#ffffff` | 0.04 | thunder | `assets/effects/2d/lightning/lightning-strike/lightning-strike.js` |
-| **Chain Lightning** — La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples. | `chain-lightning` | 0.95s | `#a58cff` `#ffffff` | 0.12 · 0.28 · 0.44 · 0.6 | thunder | `assets/effects/2d/lightning/chain-lightning/chain-lightning.js` |
+| **Chain Lightning** — La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples. | `chain-lightning` | 0.95s | `#a58cff` `#ffffff` | 0.2 · 0.42 · 0.64 | thunder | `assets/effects/2d/lightning/chain-lightning/chain-lightning.js` |
 | **Spark Nova** — Décharge radiale : une gerbe d'arcs électriques jaillit du centre dans toutes les directions, avec un flash et un anneau. Un burst électrique instantané. | `spark-nova` | 0.7s | `#9b7dff` `#ffffff` | 0.05 | thunder | `assets/effects/2d/lightning/spark-nova/spark-nova.js` |
 | **Static Field** — Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé. | `static-field` | 1.6s | `#9d86ff` `#ffffff` | — | ambient | `assets/effects/2d/lightning/static-field/static-field.js` |
 
@@ -92,7 +92,7 @@ Poison, feuilles, lianes
 | --- | --- | --- | --- | --- | --- | --- |
 | **Poison Bubble** — Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base. | `poison-bubble` | 1.05s | `#7fd45a` `#e0ffb0` | 0.22 | nature | `assets/effects/2d/nature/poison-bubble/poison-bubble.js` |
 | **Leaf Swirl** — Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence. | `leaf-swirl` | 0.95s | `#8ad47e` `#eaffc0` | 0.42 | nature | `assets/effects/2d/nature/leaf-swirl/leaf-swirl.js` |
-| **Vine Burst** — Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines. | `vine-burst` | 0.95s | `#5fbf5a` `#d8ffb0` | 0.32 | nature | `assets/effects/2d/nature/vine-burst/vine-burst.js` |
+| **Vine Burst** — Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines. | `vine-burst` | 0.95s | `#5fbf5a` `#d8ffb0` | 0.12 · 0.22 · 0.32 · 0.42 · 0.52 · 0.62 · 0.72 | nature | `assets/effects/2d/nature/vine-burst/vine-burst.js` |
 | **Thorn Whip** — Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature. | `thorn-whip` | 0.75s | `#7fae4a` `#e0ffb0` | 0.42 | nature | `assets/effects/2d/nature/thorn-whip/thorn-whip.js` |
 
 ## Chaos (3)

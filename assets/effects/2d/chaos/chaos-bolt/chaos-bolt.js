@@ -1,4 +1,4 @@
-/* SPELLBOOK · chaos / chaos-bolt
+/* ASSET BOOK · chaos / chaos-bolt
    Unstable zigzag projectile trailing crackle, ending in an irregular star. */
 (function () {
   'use strict';

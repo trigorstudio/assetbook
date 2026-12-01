@@ -1,4 +1,4 @@
-/* SPELLBOOK · dark / shadow-bolt
+/* ASSET BOOK · dark / shadow-bolt
    Wobbling shadow projectile with a violet wisp trail. */
 (function () {
   'use strict';

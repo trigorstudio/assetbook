@@ -1,4 +1,4 @@
-/* SPELLBOOK · holy / holy-light
+/* ASSET BOOK · holy / holy-light
    A shaft of divine light hits the ground and blooms. */
 (function () {
   'use strict';

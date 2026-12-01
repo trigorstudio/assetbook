@@ -1,4 +1,4 @@
-/* Minimal static server for SPELLBOOK. No dependencies.
+/* Minimal static server for ASSET BOOK. No dependencies.
    Usage: node tools/serve.mjs [port] */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -63,6 +63,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`SPELLBOOK → http://localhost:${PORT}`);
+  console.log(`ASSET BOOK → http://localhost:${PORT}`);
   console.log(`racine    → ${ROOT}`);
 });

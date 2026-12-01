@@ -1,4 +1,4 @@
-/* SPELLBOOK · weapons / dagger-throw
+/* ASSET BOOK · weapons / dagger-throw
    Spinning knife thrown from a random 360° direction toward the target. */
 (function () {
   'use strict';

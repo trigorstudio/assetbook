@@ -1,4 +1,4 @@
-/* SPELLBOOK · fire / ember-storm
+/* ASSET BOOK · fire / ember-storm
    Seamless ambient embers drifting upward. */
 (function () {
   'use strict';

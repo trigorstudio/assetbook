@@ -1,14 +1,14 @@
-# SPELLBOOK
+# ASSET BOOK
 
 **Canvas 2D VFX for vibe-coded games — and for the agents writing them.**
 
 ![The catalogue](docs/preview.png)
 
-SPELLBOOK is a zero-dependency effects library plus a local gallery. Every effect is one folder,
+ASSET BOOK is a zero-dependency effects library plus a local gallery. Every effect is one folder,
 one `meta.json`, and one JS file that draws itself on a 320×180 stage. Browse them with live
 previews, retune the two colours, inspect the impact timeline, then drop the file into your game.
 
-**[Open the live gallery →](https://vfxspellbook-iota.vercel.app/)**
+**[Open the live gallery →](https://vfxspellbook-iota.vercel.app/)** · **[Source on GitHub](https://github.com/trigortech/assetbook)**
 
 ## Why
 

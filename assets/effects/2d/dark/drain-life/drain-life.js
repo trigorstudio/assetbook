@@ -1,4 +1,4 @@
-/* SPELLBOOK · dark / drain-life
+/* ASSET BOOK · dark / drain-life
    Life threads pulled from the target back to the caster. */
 (function () {
   'use strict';

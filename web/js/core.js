@@ -1,5 +1,5 @@
 /* ============================================================================
-   SPELLBOOK · core runtime
+   ASSET BOOK · core runtime
    Zero dependencies. Canvas 2D only. Works from file:// or any static server.
 
    Every effect is built on a fixed 320 x 180 logical stage and draws itself
@@ -538,7 +538,7 @@
       this.instance = this.build(W, H, api) || {};
     } catch (err) {
       this.instance = { error: err };
-      if (global.console) console.error('[spellbook] build failed for ' + this.meta.id, err);
+      if (global.console) console.error('[assetbook] build failed for ' + this.meta.id, err);
     }
   };
 
@@ -697,7 +697,7 @@
       try {
         this.instance.draw(ctx, ti, this.time, this.cycle, r);
       } catch (err) {
-        if (global.console) console.error('[spellbook] draw failed for ' + this.meta.id, err);
+        if (global.console) console.error('[assetbook] draw failed for ' + this.meta.id, err);
       }
       ctx.restore();
     }

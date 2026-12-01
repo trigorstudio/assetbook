@@ -1,4 +1,4 @@
-/* SPELLBOOK · fire / explosion
+/* ASSET BOOK · fire / explosion
    Multi-layer explosion: flash, fireballs, shockwaves, embers, smoke. */
 (function () {
   'use strict';

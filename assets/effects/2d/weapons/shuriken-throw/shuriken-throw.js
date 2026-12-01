@@ -1,4 +1,4 @@
-/* SPELLBOOK · weapons / shuriken-throw
+/* ASSET BOOK · weapons / shuriken-throw
    Spinning star thrown from a random 360° direction. */
 (function () {
   'use strict';

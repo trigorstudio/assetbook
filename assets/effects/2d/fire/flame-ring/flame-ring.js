@@ -1,4 +1,4 @@
-/* SPELLBOOK · fire / flame-ring
+/* ASSET BOOK · fire / flame-ring
    Ground-level ring of fire expanding outward. */
 (function () {
   'use strict';

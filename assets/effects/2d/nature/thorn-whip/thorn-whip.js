@@ -1,4 +1,4 @@
-/* SPELLBOOK · nature / thorn-whip
+/* ASSET BOOK · nature / thorn-whip
    A tapered green lash sweeping across the stage, studded with thorns. */
 (function () {
   'use strict';

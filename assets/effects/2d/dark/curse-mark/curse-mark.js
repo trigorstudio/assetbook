@@ -1,4 +1,4 @@
-/* SPELLBOOK · dark / curse-mark
+/* ASSET BOOK · dark / curse-mark
    A rune circle draws itself on the ground, pulses, then spikes. */
 (function () {
   'use strict';

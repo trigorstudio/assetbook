@@ -1,4 +1,4 @@
-/* SPELLBOOK · weapons / hammer-slam
+/* ASSET BOOK · weapons / hammer-slam
    Heavy hammer swing into the ground, with dust and debris. */
 (function () {
   'use strict';

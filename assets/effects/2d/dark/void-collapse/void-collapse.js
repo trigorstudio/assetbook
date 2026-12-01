@@ -1,4 +1,4 @@
-/* SPELLBOOK · dark / void-collapse
+/* ASSET BOOK · dark / void-collapse
    Slow implosion: matter spirals in, then a violet shockwave. */
 (function () {
   'use strict';

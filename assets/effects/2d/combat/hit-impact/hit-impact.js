@@ -1,4 +1,4 @@
-/* SPELLBOOK · combat / hit-impact
+/* ASSET BOOK · combat / hit-impact
    Snappy hit: hot flash, shock rings, radial burst, sparks, debris. */
 (function () {
   'use strict';

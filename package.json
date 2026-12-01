@@ -1,10 +1,14 @@
 {
-  "name": "spellbook",
+  "name": "assetbook",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Bibliothèque d'effets 2D (Canvas) pour jeux RPG — consultable en web app, rangée en dossiers pour les agents IA.",
   "homepage": "https://vfxspellbook-iota.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trigortech/assetbook.git"
+  },
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "node tools/serve.mjs",

@@ -1,4 +1,4 @@
-/* SPELLBOOK · lightning / lightning-strike
+/* ASSET BOOK · lightning / lightning-strike
    Branching bolt from the sky to the ground, then an electric impact. */
 (function () {
   'use strict';

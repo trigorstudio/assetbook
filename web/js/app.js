@@ -1,5 +1,5 @@
 /* ============================================================================
-   SPELLBOOK — catalog UI
+   ASSET BOOK — catalog UI
    Vanilla JS, one rAF for every preview canvas.
    ========================================================================== */
 (function () {
@@ -40,12 +40,12 @@
     q: '',
     cat: 'all',
     favOnly: false,
-    sort: store('spellbook:sort') || 'curated',
-    motion: store('spellbook:motion') !== '0' && !prefersStill,
-    favs: new Set(readJSON('spellbook:favs', [])),
-    bg: store('spellbook:bg') || 'night',
-    damage: store('spellbook:damage') !== '0',
-    sound: store('spellbook:sound') === '1'
+    sort: store('assetbook:sort') || 'curated',
+    motion: store('assetbook:motion') !== '0' && !prefersStill,
+    favs: new Set(readJSON('assetbook:favs', [])),
+    bg: store('assetbook:bg') || 'night',
+    damage: store('assetbook:damage') !== '0',
+    sound: store('assetbook:sound') === '1'
   };
 
   var view = { list: EFFECTS.slice() };
@@ -198,7 +198,7 @@
 
   function toggleFav(id) {
     if (state.favs.has(id)) state.favs.delete(id); else state.favs.add(id);
-    store('spellbook:favs', JSON.stringify(Array.from(state.favs)));
+    store('assetbook:favs', JSON.stringify(Array.from(state.favs)));
     syncFavUI();
     buildChips();
     if (state.favOnly) applyFilter();
@@ -293,7 +293,7 @@
     var baseSpread = (e.impact && e.impact.spread) || 0;
     var times = (e.impact && e.impact.times) || [];
     return [
-      '<!-- SPELLBOOK · ' + e.name + ' -->',
+      '<!-- ASSET BOOK · ' + e.name + ' -->',
       '<script src="web/js/core.js"><\/script>',
       '<script src="' + e.file + '"><\/script>',
       '',
@@ -364,11 +364,11 @@
     $('#d-path').textContent = e.path + '/';
 
     var speed = $('#d-speed');
-    speed.value = String(Number(store('spellbook:speed') || 1));
+    speed.value = String(Number(store('assetbook:speed') || 1));
     $('#v-speed').textContent = speed.value + '×';
 
     var base = e.colors || { primary: '#ffb35c', secondary: '#ffe9c4' };
-    var saved = (store('spellbook:col:' + e.id) || '').split(',');
+    var saved = (store('assetbook:col:' + e.id) || '').split(',');
     var colA = /^#[0-9a-f]{6}$/i.test(saved[0] || '') ? saved[0] : base.primary;
     var colB = /^#[0-9a-f]{6}$/i.test(saved[1] || '') ? saved[1] : base.secondary;
     $('#d-color-a').value = colA;
@@ -488,7 +488,7 @@
 
   function applyMotion() {
     motionBtn.setAttribute('aria-checked', String(state.motion));
-    store('spellbook:motion', state.motion ? '1' : '0');
+    store('assetbook:motion', state.motion ? '1' : '0');
     players.forEach(function (p, id) {
       if (state.motion) {
         if (inView.has(id) && !drawer.open) p.play();
@@ -515,7 +515,7 @@
   sortEl.value = state.sort;
   sortEl.addEventListener('change', function () {
     state.sort = sortEl.value;
-    store('spellbook:sort', state.sort);
+    store('assetbook:sort', state.sort);
     applyFilter();
   });
 
@@ -549,7 +549,7 @@
   $('#d-speed').addEventListener('input', function () {
     var v = Number(this.value);
     $('#v-speed').textContent = v + '×';
-    store('spellbook:speed', String(v));
+    store('assetbook:speed', String(v));
     if (drawer.player) drawer.player.opts.speed = v;
   });
 
@@ -559,7 +559,7 @@
     $('#d-hex-a').textContent = a;
     $('#d-hex-b').textContent = b;
     $('#v-colors').textContent = 'perso';
-    if (drawer.effect) store('spellbook:col:' + drawer.effect.id, a + ',' + b);
+    if (drawer.effect) store('assetbook:col:' + drawer.effect.id, a + ',' + b);
     if (drawer.player) drawer.player.setColors(a, b);
   }
 
@@ -574,7 +574,7 @@
     $('#d-hex-a').textContent = base.primary;
     $('#d-hex-b').textContent = base.secondary;
     $('#v-colors').textContent = 'défaut';
-    store('spellbook:col:' + drawer.effect.id, null);
+    store('assetbook:col:' + drawer.effect.id, null);
     if (drawer.player) drawer.player.setColors(base.primary, base.secondary);
   });
 
@@ -595,7 +595,7 @@
   $('#d-damage').addEventListener('click', function () {
     state.damage = !state.damage;
     this.setAttribute('aria-checked', String(state.damage));
-    store('spellbook:damage', state.damage ? '1' : '0');
+    store('assetbook:damage', state.damage ? '1' : '0');
     if (drawer.player) {
       drawer.player.opts.damage = state.damage;
       drawer.player.render();
@@ -606,7 +606,7 @@
   $('#d-sound').addEventListener('click', function () {
     state.sound = !state.sound;
     this.setAttribute('aria-pressed', String(state.sound));
-    store('spellbook:sound', state.sound ? '1' : '0');
+    store('assetbook:sound', state.sound ? '1' : '0');
     if (state.sound && window.EffectLabSFX) {
       window.EffectLabSFX.unlock();
       if (drawer.effect) window.EffectLabSFX.play(drawer.effect.sfx || 'impact');
@@ -617,7 +617,7 @@
   $$('#d-bg button').forEach(function (b) {
     b.addEventListener('click', function () {
       state.bg = b.dataset.bg;
-      store('spellbook:bg', state.bg);
+      store('assetbook:bg', state.bg);
       $$('#d-bg button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       if (drawer.player) { drawer.player.opts.bg = state.bg; drawer.player.render(); }
     });
@@ -674,7 +674,7 @@
     $('#nav-count').textContent = String(EFFECTS.length);
     $('#rail-note').textContent = EFFECTS.length + ' effets · ' + CATS.length + ' catégories\nstage 320×180 · canvas 2d';
     var gen = MANIFEST.generatedAt ? new Date(MANIFEST.generatedAt) : null;
-    $('#foot-stats').textContent = 'SPELLBOOK v1.0 · ' + EFFECTS.length + ' effets · ' +
+    $('#foot-stats').textContent = 'ASSET BOOK v1.0 · ' + EFFECTS.length + ' effets · ' +
       (gen ? 'build ' + gen.toLocaleDateString('fr-FR') : 'manifest local');
     $('#sort').value = state.sort;
 
@@ -704,7 +704,7 @@
     requestAnimationFrame(frame);
 
     // small debug surface used by the QA pass and by curious agents
-    window.SPELLBOOK = {
+    window.ASSETBOOK = {
       state: state,
       effects: EFFECTS,
       categories: CATS,

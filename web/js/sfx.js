@@ -1,4 +1,4 @@
-/* SPELLBOOK · tiny WebAudio SFX bank
+/* ASSET BOOK · tiny WebAudio SFX bank
    Every effect names a "sfx" type in meta.json; the site synthesises it.
    Nothing is loaded from disk, so the library stays dependency-free. */
 (function (global) {

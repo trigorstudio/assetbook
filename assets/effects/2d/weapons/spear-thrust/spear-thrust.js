@@ -1,4 +1,4 @@
-/* SPELLBOOK · weapons / spear-thrust
+/* ASSET BOOK · weapons / spear-thrust
    Thrust arriving from a random 360° direction. */
 (function () {
   'use strict';

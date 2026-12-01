@@ -1,4 +1,4 @@
-/* SPELLBOOK · weapons / axe-cleave
+/* ASSET BOOK · weapons / axe-cleave
    Wide axe swing with chips and a ground ring. */
 (function () {
   'use strict';

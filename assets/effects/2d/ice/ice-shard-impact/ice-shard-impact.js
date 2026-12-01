@@ -1,4 +1,4 @@
-/* SPELLBOOK · ice / ice-shard-impact
+/* ASSET BOOK · ice / ice-shard-impact
    Shattering ice projectile: spinning shards, frost mist, cracks. */
 (function () {
   'use strict';

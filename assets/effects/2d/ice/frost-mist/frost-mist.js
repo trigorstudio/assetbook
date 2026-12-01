@@ -1,4 +1,4 @@
-/* SPELLBOOK · ice / frost-mist
+/* ASSET BOOK · ice / frost-mist
    Ambient cold fog, drifting mist and light snow. */
 (function () {
   'use strict';

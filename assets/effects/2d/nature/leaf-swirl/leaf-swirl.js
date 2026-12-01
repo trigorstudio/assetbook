@@ -1,4 +1,4 @@
-/* SPELLBOOK · nature / leaf-swirl
+/* ASSET BOOK · nature / leaf-swirl
    A spiral of leaves unfurling from the centre. */
 (function () {
   'use strict';

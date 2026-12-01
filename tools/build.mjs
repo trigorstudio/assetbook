@@ -1,5 +1,5 @@
 /* ----------------------------------------------------------------------------
-   SPELLBOOK catalog builder
+   ASSET BOOK catalog builder
    Scans assets/effects/2d/<category>/<slug>/ (meta.json + <slug>.js), validates
    every entry, then generates:
      - web/data/manifest.js   (catalog consumed by the site)
@@ -133,7 +133,7 @@ const stats = {
 };
 
 const manifest = {
-  name: 'SPELLBOOK',
+  name: 'ASSET BOOK',
   version: '1.0.0',
   generatedAt: new Date().toISOString(),
   stage: { width: 320, height: 180 },

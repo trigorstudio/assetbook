@@ -1,4 +1,4 @@
-/* SPELLBOOK · combat / slash-cross
+/* ASSET BOOK · combat / slash-cross
    Two curved blades cross on the target, then a hot flash. */
 (function () {
   'use strict';

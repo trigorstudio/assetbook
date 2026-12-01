@@ -1,4 +1,4 @@
-/* SPELLBOOK · combat / slash-arc
+/* ASSET BOOK · combat / slash-arc
    One tapered crescent blade sweeping across the stage. */
 (function () {
   'use strict';
