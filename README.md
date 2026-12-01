@@ -201,12 +201,11 @@ A third tab hosts four **procedural building generators**: Castle, Temple, House
 Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
 with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
 
-A **Simple / Complex layout** toggle switches the generator. *Simple* is one rectangular building.
-*Complex layout* grows the **same building** into several overlapping rectangles — wings with
-different floor counts, welded by a shared plinth, with windows and doors. Castles add crenellations
-and corner turrets, towers add parapets and antennas, and temples get a full colonnade — stylobate,
-columns and entablature — on every wing. No terrain, trees or voxel ground: just the
-building unfolded into a bigger footprint.
+A **Simple / WFC city** toggle switches the generator. *Simple* is one rectangular building.
+*WFC city* runs a wave-function-collapse pass over **16 road module masks** (straight, corners, T,
+crossroads, dead ends) with connector matching, forces a main avenue, then fills the blocks with
+type-themed buildings (castle crenellations, temple colonnades, house gables, tower glass), curbs,
+sidewalks and the occasional park — a modular city in the spirit of marian42's WFC demo.
 
 The generators assemble coherent module sets, so elements always belong together: castles place
 curtain walls between corner towers with a gate aligned to the approach path, temples stack platform

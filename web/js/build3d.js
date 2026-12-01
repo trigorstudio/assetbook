@@ -643,141 +643,235 @@
     var pal = PAL[type];
     var rnd = rng(opts.seed + 91);
     var m = mesh();
-    var floorH = 2.05;
-    var baseFloors = Math.max(1, opts.floors);
+    var N = 9, cell = 2.3;
+    var roadColor = type === 'tower' ? '#2f3136' : '#3b3a38';
+    var cellRoad = {};
 
-    // start from the simple rectangle, then grow linked rectangles around it
-    var mods = [{ x: -opts.width / 2, z: -opts.depth / 2, w: opts.width, d: opts.depth, floors: baseFloors }];
-    var wings = 2 + Math.round(opts.detail / 2.6);
+    // --- WFC over 16 road masks (N/E/S/W connectors) -----------------------
+    var MASKS = [];
+    for (var mask = 0; mask < 16; mask++) {
+      var bits = 0;
+      for (var b = 0; b < 4; b++) if (mask & (1 << b)) bits++;
+      var w = bits === 0 ? 0.07 : bits === 1 ? 0.22 : bits === 2 ? 1.7 : bits === 3 ? 0.9 : 0.55;
+      MASKS.push({ m: mask, w: w });
+    }
+    function open(mask, dir) { return (mask & (1 << dir)) ? 1 : 0; }
+    function opposite(dir) { return (dir + 2) % 4; }
+    function compatible(a, b, dir) { return open(a, dir) === open(b, opposite(dir)); }
 
-    for (var i = 0; i < wings; i++) {
-      var parent = mods[Math.floor(rnd() * mods.length)];
-      var ww = 3 + rnd() * 3.2;
-      var dd = 3 + rnd() * 3.2;
-      var overlap = 1.0;
-      var cand = null;
-      var side = Math.floor(rnd() * 4);
-      for (var attempt = 0; attempt < 6 && !cand; attempt++) {
-        if (side === 0) cand = { x: parent.x + parent.w - overlap, z: parent.z + rnd() * Math.max(0.1, parent.d - dd * 0.7), w: ww, d: dd };
-        else if (side === 1) cand = { x: parent.x - ww + overlap, z: parent.z + rnd() * Math.max(0.1, parent.d - dd * 0.7), w: ww, d: dd };
-        else if (side === 2) cand = { x: parent.x + rnd() * Math.max(0.1, parent.w - ww * 0.7), z: parent.z + parent.d - overlap, w: ww, d: dd };
-        else cand = { x: parent.x + rnd() * Math.max(0.1, parent.w - ww * 0.7), z: parent.z - dd + overlap, w: ww, d: dd };
-        if (Math.abs(cand.x) + cand.w > 18 || Math.abs(cand.z) + cand.d > 18) { cand = null; side = Math.floor(rnd() * 4); }
+    var dom = [];
+    for (var z0 = 0; z0 < N; z0++) {
+      var row = [];
+      for (var x0 = 0; x0 < N; x0++) {
+        var optsM = [];
+        for (var mi = 0; mi < 16; mi++) optsM.push(mi);
+        row.push(optsM);
       }
-      if (!cand) continue;
-      cand.floors = Math.max(1, Math.min(opts.floors + 2, baseFloors + Math.round((rnd() * 2 - 1) * 2)));
-      mods.push(cand);
+      dom.push(row);
+    }
+    // frame the map: roads may not leave the outer border
+    for (var xi = 0; xi < N; xi++) {
+      dom[0][xi] = dom[0][xi].filter(function (v) { return !open(v, 0); });
+      dom[N - 1][xi] = dom[N - 1][xi].filter(function (v) { return !open(v, 2); });
+    }
+    for (var zi = 0; zi < N; zi++) {
+      dom[zi][0] = dom[zi][0].filter(function (v) { return !open(v, 3); });
+      dom[zi][N - 1] = dom[zi][N - 1].filter(function (v) { return !open(v, 1); });
     }
 
-    var windows = 0, turrets = 0, columns = 0;
-
-    function windowsOn(x, y, z, w, h, rows, cols, color) {
-      var ww = w / (cols * 2.3), hh = h / (rows * 2.8);
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          var wx = x + w * (0.16 + c * (0.68 / Math.max(1, cols - 1)));
-          var wy = y + h * (0.2 + r * (0.62 / Math.max(1, rows - 1)));
-          box(m, wx - ww / 2, wy, z, ww, hh, 0.08, color);
-          windows++;
+    function collapse(cx2, cz2, value) {
+      dom[cz2][cx2] = [value];
+      var stack = [[cx2, cz2]];
+      var guard = 0;
+      while (stack.length && guard++ < 5000) {
+        var c = stack.pop();
+        var cx3 = c[0], cz3 = c[1];
+        var val = dom[cz3][cx3][0];
+        var dirs = [[0, -1, 0], [1, 0, 1], [0, 1, 2], [-1, 0, 3]];
+        for (var di = 0; di < dirs.length; di++) {
+          var nx = cx3 + dirs[di][0], nz = cz3 + dirs[di][1], d = dirs[di][2];
+          if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+          if (dom[nz][nx].length === 1) continue;
+          var keep = [];
+          for (var ki = 0; ki < dom[nz][nx].length; ki++) {
+            if (compatible(val, dom[nz][nx][ki], d)) keep.push(dom[nz][nx][ki]);
+          }
+          if (keep.length && keep.length !== dom[nz][nx].length) {
+            dom[nz][nx] = keep;
+            stack.push([nx, nz]);
+          }
         }
       }
     }
 
-    mods.forEach(function (mod, idx) {
-      var H = mod.floors * floorH;
-      var wall = shade(pal.stone, 0.96 + rnd() * 0.08);
+    // force a main avenue crossing the city, WFC fills the rest
+    var mid = N >> 1;
+    for (var ai = 0; ai < N; ai++) {
+      dom[mid][ai] = [10];
+      dom[ai][mid] = [5];
+    }
+    dom[mid][mid] = [15];
 
-      // plinth welds the rectangles together (wider stylobate for the temple)
-      if (type === 'temple') {
-        box(m, mod.x - 1.2, 0, mod.z - 1.2, mod.w + 2.4, 0.35, mod.d + 2.4, pal.stone2);
-      } else {
-        box(m, mod.x - 0.12, 0, mod.z - 0.12, mod.w + 0.24, 0.35, mod.d + 0.24, pal.stone2);
-      }
-
-      // body
-      box(m, mod.x, 0.35, mod.z, mod.w, H, mod.d, wall);
-
-      // windows on all four outer faces
-      var rows = mod.floors, colsX = Math.max(2, Math.round(mod.w / 2.4)), colsZ = Math.max(2, Math.round(mod.d / 2.4));
-      if (opts.detail > 1) {
-        windowsOn(mod.x, 1.3, mod.z + mod.d + 0.01, mod.w, H - 1.6, rows, colsX, '#b7d9e4');
-        windowsOn(mod.x, 1.3, mod.z - 0.09, mod.w, H - 1.6, rows, colsX, '#a3c9d6');
-        box(m, mod.x + mod.w + 0.01, 1.3, mod.z + 0.25, 0.08, 0.6, mod.d * 0.28, '#b7d9e4');
-        box(m, mod.x - 0.09, 1.3, mod.z + 0.25, 0.08, 0.6, mod.d * 0.28, '#a3c9d6');
-      }
-
-      // temple: colonnade dresses every wing
-      if (type === 'temple') {
-        var gap = 1.7;
-        var nxT = Math.max(2, Math.round((mod.w + 1.2) / gap));
-        var nzT = Math.max(2, Math.round((mod.d + 1.2) / gap));
-        for (var ci = 0; ci < nxT; ci++) {
-          var cxp = mod.x - 1.0 + (ci / Math.max(1, nxT - 1)) * (mod.w + 2.0);
-          [mod.z - 1.0, mod.z + mod.d + 1.0].forEach(function (czp) {
-            box(m, cxp - 0.15, 0.35, czp - 0.15, 0.3, H, 0.3, pal.stone);
-            box(m, cxp - 0.22, 0.35 + H - 0.16, czp - 0.22, 0.44, 0.18, 0.44, pal.trim);
-            columns++;
-          });
+    var guard2 = 0;
+    while (guard2++ < 800) {
+      var best = null, bestLen = 17;
+      for (var sz = 0; sz < N; sz++) {
+        for (var sx = 0; sx < N; sx++) {
+          var l = dom[sz][sx].length;
+          if (l > 1 && l < bestLen) { bestLen = l; best = [sx, sz]; }
         }
-        for (var cj = 1; cj < nzT - 1; cj++) {
-          var czp2 = mod.z - 1.0 + (cj / Math.max(1, nzT - 1)) * (mod.d + 2.0);
-          [mod.x - 1.0, mod.x + mod.w + 1.0].forEach(function (cxp2) {
-            box(m, cxp2 - 0.15, 0.35, czp2 - 0.15, 0.3, H, 0.3, pal.stone);
-            box(m, cxp2 - 0.22, 0.35 + H - 0.16, czp2 - 0.22, 0.44, 0.18, 0.44, pal.trim);
-            columns++;
-          });
-        }
-        box(m, mod.x - 1.1, 0.35 + H, mod.z - 1.1, mod.w + 2.2, 0.5, mod.d + 2.2, pal.trim);
       }
+      if (!best) break;
+      var bx = best[0], bz = best[1];
+      var list = dom[bz][bx];
+      var tot = 0;
+      for (var li = 0; li < list.length; li++) tot += MASKS[list[li]].w;
+      var pick = rnd() * tot, acc = 0, chosen = list[0];
+      for (var lj = 0; lj < list.length; lj++) {
+        acc += MASKS[list[lj]].w;
+        if (pick <= acc) { chosen = list[lj]; break; }
+      }
+      collapse(bx, bz, chosen);
+    }
 
-      var topY = 0.35 + H;
+    for (var cz4 = 0; cz4 < N; cz4++) {
+      for (var cx4 = 0; cx4 < N; cx4++) {
+        cellRoad[cz4 * N + cx4] = dom[cz4][cx4][0];
+      }
+    }
+    // guarantee a street at the centre
+    if (cellRoad[(N >> 1) * N + (N >> 1)] === 0) {
+      dom[N >> 1][N >> 1] = [15];
+      cellRoad[(N >> 1) * N + (N >> 1)] = 15;
+    }
+
+    function isRoad(x, z) {
+      if (x < 0 || z < 0 || x >= N || z >= N) return false;
+      return cellRoad[z * N + x] > 0;
+    }
+    function roadDir(x, z) {
+      var dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      for (var d = 0; d < 4; d++) if (isRoad(x + dirs[d][0], z + dirs[d][1])) return d;
+      return -1;
+    }
+
+    // --- ground plate ------------------------------------------------------
+    box(m, -N * cell / 2, -0.3, -N * cell / 2, N * cell, 0.3, N * cell, '#8a8171', 'ground');
+
+    var roads = 0, buildings = 0, parks = 0, floorsTotal = 0;
+
+    function cityBuilding(m, wx, wz, w, d, floors, faceDir) {
+      var H = floors * 1.9;
+      var wall = shade(pal.stone, 0.95 + rnd() * 0.1);
+      box(m, wx - w / 2, 0, wz - d / 2, w, H, d, wall);
+
+      // windows on the road-facing side
+      var faceZ = faceDir === 2 ? wz + d / 2 : faceDir === 0 ? wz - d / 2 : wz;
+      var faceX = faceDir === 1 ? wx + w / 2 : faceDir === 3 ? wx - w / 2 : wx;
+      for (var f = 0; f < floors; f++) {
+        var wy = 0.9 + f * 1.9;
+        if (faceDir === 1 || faceDir === 3) {
+          box(m, faceX + (faceDir === 1 ? 0.01 : -0.07), wy, wz - d * 0.22, 0.06, 0.6, d * 0.44, '#b7d9e4');
+        } else {
+          box(m, wx - w * 0.22, wy, faceZ + (faceDir === 2 ? 0.01 : -0.07), w * 0.44, 0.6, 0.06, '#b7d9e4');
+        }
+      }
 
       if (type === 'house') {
-        gable(m, mod.x - 0.45, topY, mod.z - 0.4, mod.w + 0.9, mod.d + 0.8, 1.1 + mod.w * 0.08, pal.roof);
+        gable(m, wx - w / 2 - 0.25, H, wz - d / 2 - 0.2, w + 0.5, d + 0.4, 0.9 + w * 0.1, pal.roof);
       } else if (type === 'temple') {
-        gable(m, mod.x - 1.25, topY + 0.5, mod.z - 1.15, mod.w + 2.5, mod.d + 2.3, 1.2 + mod.w * 0.05, pal.roof);
+        var cols = Math.max(2, Math.round(w / 0.9));
+        for (var c = 0; c < cols; c++) {
+          var cxp = wx - w / 2 + 0.25 + c * ((w - 0.5) / Math.max(1, cols - 1));
+          if (faceDir === 2) box(m, cxp - 0.12, 0, wz + d / 2 + 0.35, 0.24, H, 0.24, pal.trim);
+          else if (faceDir === 0) box(m, cxp - 0.12, 0, wz - d / 2 - 0.35, 0.24, H, 0.24, pal.trim);
+        }
+        box(m, wx - w / 2 - 0.3, H, wz - d / 2 - 0.3, w + 0.6, 0.4, d + 0.6, pal.trim);
+        gable(m, wx - w / 2 - 0.45, H + 0.4, wz - d / 2 - 0.35, w + 0.9, d + 0.7, 1.0, pal.roof);
       } else {
-        box(m, mod.x - 0.15, topY, mod.z - 0.15, mod.w + 0.3, 0.28, mod.d + 0.3, pal.roof);
-        // crenellations for the castle, parapet + antenna for the tower
-        var t = 0.34;
-        var nx = Math.max(2, Math.round(mod.w / 1.1));
-        for (var mx = 0; mx < nx; mx++) {
-          box(m, mod.x + (mx / nx) * mod.w, topY + 0.28, mod.z - 0.12, t, t, t, pal.stone2);
-          box(m, mod.x + (mx / nx) * mod.w, topY + 0.28, mod.z + mod.d - t + 0.12, t, t, t, pal.stone2);
+        box(m, wx - w / 2 - 0.12, H, wz - d / 2 - 0.12, w + 0.24, 0.22, d + 0.24, pal.roof);
+        var t = 0.28;
+        var n = Math.max(2, Math.round(w / 1.0));
+        for (var mx = 0; mx < n; mx++) {
+          box(m, wx - w / 2 + (mx / n) * w, H + 0.22, wz - d / 2, t, t, t, pal.stone2);
+          box(m, wx - w / 2 + (mx / n) * w, H + 0.22, wz + d / 2 - t, t, t, t, pal.stone2);
         }
-        if (type === 'castle' && mod.floors >= baseFloors + 1) {
-          [[mod.x, mod.z], [mod.x + mod.w - 1.1, mod.z + mod.d - 1.1]].forEach(function (c) {
-            box(m, c[0], 0.35, c[1], 1.1, H + 1.2, 1.1, pal.stone);
-            pyramid(m, c[0] - 0.08, c[1] - 0.08, 0.35 + H + 1.2, 1.26, 1.26, 1.3, pal.roof);
-            turrets++;
-          });
+        if (type === 'castle' && floors >= 4) {
+          box(m, wx + w / 2 - 0.5, 0, wz - d / 2 - 0.2, 0.7, H + 1.4, 0.7, pal.stone);
+          pyramid(m, wx + w / 2 - 0.56, wz - d / 2 - 0.26, H + 1.4, 0.82, 0.82, 1.0, pal.roof);
         }
-        if (type === 'tower' && idx === 0) {
-          box(m, mod.x + mod.w / 2 - 0.07, topY + 0.28, mod.z + mod.d / 2 - 0.07, 0.14, 2.4, 0.14, pal.trim);
+        if (type === 'tower') {
+          box(m, wx - 0.06, H + 0.22, wz - 0.06, 0.12, 1.8, 0.12, pal.trim);
         }
       }
-    });
+    }
 
-    // door on the module that reaches furthest south
-    var front = mods[0];
-    mods.forEach(function (mod) { if (mod.z + mod.d > front.z + front.d) front = mod; });
-    var doorZ = front.z + front.d + (type === 'temple' ? 1.15 : 0);
-    var doorX = front.x + front.w / 2;
-    box(m, doorX - 0.7, 0.35, doorZ + 0.01, 1.4, 2.2, 0.12, '#5d4226');
-    box(m, doorX - 1.0, 0, doorZ + 0.2, 2.0, 0.18, 0.9, pal.trim);
+    for (var z2 = 0; z2 < N; z2++) {
+      for (var x2 = 0; x2 < N; x2++) {
+        var wx = (x2 - (N - 1) / 2) * cell;
+        var wz = (z2 - (N - 1) / 2) * cell;
+        var mask = cellRoad[z2 * N + x2];
 
-    var b = m.bounds;
-    var wSpan = b.maxX - b.minX, dSpan = b.maxZ - b.minZ;
+        if (mask > 0) {
+          face(m, [
+            [wx - cell / 2, 0.02, wz + cell / 2],
+            [wx + cell / 2, 0.02, wz + cell / 2],
+            [wx + cell / 2, 0.02, wz - cell / 2],
+            [wx - cell / 2, 0.02, wz - cell / 2]
+          ], roadColor);
+          // curbs along the street edges
+          var curb = '#c4bba7';
+          if (!isRoad(x2, z2 + 1)) box(m, wx - cell / 2, 0.02, wz + cell / 2 - 0.1, cell, 0.1, 0.1, curb);
+          if (!isRoad(x2, z2 - 1)) box(m, wx - cell / 2, 0.02, wz - cell / 2, cell, 0.1, 0.1, curb);
+          if (!isRoad(x2 + 1, z2)) box(m, wx + cell / 2 - 0.1, 0.02, wz - cell / 2, 0.1, 0.1, cell, curb);
+          if (!isRoad(x2 - 1, z2)) box(m, wx - cell / 2, 0.02, wz - cell / 2, 0.1, 0.1, cell, curb);
+          roads++;
+          continue;
+        }
+        // sidewalk / block platform
+        face(m, [
+          [wx - cell / 2, 0.025, wz + cell / 2],
+          [wx + cell / 2, 0.025, wz + cell / 2],
+          [wx + cell / 2, 0.025, wz - cell / 2],
+          [wx - cell / 2, 0.025, wz - cell / 2]
+        ], '#9d9484');
+
+        var dir = roadDir(x2, z2);
+        if (dir < 0 && rnd() < 0.14) {
+          // occasional park inside a block
+          var col = shade(pal.grass, 0.95 + rnd() * 0.1);
+          face(m, [
+            [wx - cell / 2, 0.03, wz + cell / 2],
+            [wx + cell / 2, 0.03, wz + cell / 2],
+            [wx + cell / 2, 0.03, wz - cell / 2],
+            [wx - cell / 2, 0.03, wz - cell / 2]
+          ], col);
+          if (rnd() < 0.6) {
+            box(m, wx - 0.1, 0.03, wz - 0.1, 0.2, 1.0, 0.2, '#6b4a2f');
+            box(m, wx - 0.45, 1.0, wz - 0.45, 0.9, 0.55, 0.9, '#4f7f45');
+          }
+          parks++;
+          continue;
+        }
+        if (dir < 0) dir = 2;
+
+        var floors = 1 + Math.round((fbm2(makePerlin(opts.seed + 7), x2 * 0.4, z2 * 0.4) * 0.5 + 0.5) * opts.floors * 0.55);
+        floors = Math.max(1, Math.min(8, floors));
+        cityBuilding(m, wx, wz, cell * 0.66, cell * 0.66, floors, dir);
+        buildings++;
+        floorsTotal += floors;
+      }
+    }
+
     var kindName = type === 'temple' ? 'Temple' : type === 'castle' ? 'Castle' : type === 'tower' ? 'Tower' : 'House';
-
     return {
       m: m,
-      fit: Math.max(wSpan, dSpan) * 0.62 + (b.maxY || 6) * 0.25,
+      fit: N * cell * 0.8,
       level: true,
-      kind: 'complex',
+      kind: 'city',
       kindName: kindName,
-      viewPitch: 0.4,
-      elements: { modules: mods.length, windows: windows, columns: columns, turrets: turrets, door: 1 }
+      viewPitch: 0.5,
+      elements: { roads: roads, buildings: buildings, parks: parks, floors: floorsTotal }
     };
   }
 
@@ -1074,7 +1168,7 @@
       f.textContent = parts.join(' · ');
     }
     var lay = el('t-layout');
-    if (lay) lay.textContent = params.mode === 'perlin' ? ((model.kindName || 'Building') + ' complex · ' + ((model.elements && model.elements.modules) || 0) + ' modules') : 'Simple';
+    if (lay) lay.textContent = params.mode === 'perlin' ? ((model.kindName || 'City') + ' city · ' + ((model.elements && model.elements.buildings) || 0) + ' buildings') : 'Simple';
     renderer.render(model);
   }
 
