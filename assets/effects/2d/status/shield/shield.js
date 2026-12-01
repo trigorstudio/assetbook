@@ -45,9 +45,9 @@
       loop: function (ctx, t) {
         var pulse = 0.97 + 0.03 * Math.sin(t * TAU * 2);
         fx.glow(ctx, cx, cy, 60, '#6f9aff', 0.18);
-        barrier(ctx, 48 * pulse, 0.32 + t * 0.22, 1, true);
+        barrier(ctx, 48 * pulse, 0.32 + t * (Math.PI * 2 / 3), 1, true);
         // travelling shimmer
-        var a0 = t * TAU * 1.4;
+        var a0 = t * Math.PI * 4;
         ctx.beginPath();
         var r = 48 * pulse;
         for (var k = 0; k <= 10; k++) {

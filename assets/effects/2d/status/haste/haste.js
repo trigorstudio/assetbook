@@ -13,12 +13,12 @@
         var r = 26 + i * 9;
         var dir = i % 2 ? -1 : 1;
         var a0 = t * TAU * spin * dir + i * 1.7;
-        var a1 = a0 + 1.15 + 0.3 * Math.sin(i + t * 4);
+        var a1 = a0 + 1.15 + 0.3 * Math.sin(i + t * Math.PI * 2);
         fx.crescent(ctx, 0, 0, r, 2.4 - i * 0.25, a0, a1,
           i % 2 ? '#6fe9ff' : '#bff8ff', (0.55 - i * 0.08) * a);
       }
       for (var k = 0; k < 3; k++) {
-        var ang = t * TAU * 1.6 + k * 2.1;
+        var ang = t * TAU * 2 + k * 2.1;
         var x = Math.cos(ang) * 38;
         var y = Math.sin(ang) * 30;
         fx.streak(ctx, x - 10, y - 3, x + 10, y + 3, 4, 1.6, '#e0fbff', 0.35 * a, 1);
@@ -44,7 +44,7 @@
         ctx.scale(1, s);
         wind(ctx, t, 1, 1);
         ctx.restore();
-        fx.star(ctx, cx, cy, 4, 2.2, 0.9, t * 5, '#e0fbff', 0.35);
+        fx.star(ctx, cx, cy, 4, 2.2, 0.9, t * Math.PI * 2, '#e0fbff', 0.35);
       },
       end: function (ctx, t) {
         var a = 1 - fx.ease.inQuad(t);

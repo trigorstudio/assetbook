@@ -9,7 +9,7 @@
     var TAU = Math.PI * 2;
 
     function pos(t, scale, lift) {
-      var a = t * TAU * 1.15 + 0.6;
+      var a = t * TAU * 2 + 0.6;
       return {
         x: cx + Math.cos(a) * 36 * scale,
         y: cy + Math.sin(a * 2) * 13 * scale - 2 - lift,

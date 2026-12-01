@@ -15,7 +15,7 @@
         x: (rnd() - 0.5) * 58,
         w: 0.7 + rnd() * 1.6,
         len: 10 + rnd() * 26,
-        speed: 0.7 + rnd() * 1.0,
+        speed: rnd() < 0.5 ? 1 : 2,
         phase: rnd(),
         wob: 1 + rnd() * 3
       });
@@ -50,7 +50,7 @@
         fx.glow(ctx, cx, base - 24, 74, '#ffcf4a', 0.3 * flick);
         column(ctx, t, 1, 1, 0);
         for (var k = 0; k < 2; k++) {
-          var p = (t * 1.4 + k * 0.5) % 1;
+          var p = (t + k * 0.5) % 1;
           var side = k ? 1 : -1;
           fx.bolt(ctx, cx + side * 20, base - 14, cx + side * (26 + 16 * p), base - 70 - p * 30,
             110 + k * 17, 4, 5, '#fff6c8', 1.2, 0.5 * (1 - p), 0.6);

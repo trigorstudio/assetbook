@@ -14,7 +14,7 @@
       drops.push({
         x: (rnd() - 0.5) * 26,
         delay: rnd(),
-        speed: 0.55 + rnd() * 0.5,
+        speed: rnd() < 0.5 ? 1 : 2,
         size: 1.6 + rnd() * 2.2
       });
     }

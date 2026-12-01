@@ -691,7 +691,7 @@
     if (this.status && this.started) { this.updateStatus(dt); return; }
     if (!this.playing) return;
     var dur = Math.max(0.08, this.meta.duration);
-    var cycle = dur + (this.opts.gap || 0);
+    var cycle = dur + (this.status ? 0 : (this.opts.gap || 0));
     var prev = this.t;
     var before = this.time;
     this.time += dt * (this.opts.speed || 1);

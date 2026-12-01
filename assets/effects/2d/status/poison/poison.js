@@ -13,7 +13,7 @@
       bubbles.push({
         x: (rnd() - 0.5) * 76,
         r: 1.6 + rnd() * 4,
-        speed: 0.55 + rnd() * 0.7,
+        speed: rnd() < 0.5 ? 1 : 2,
         phase: rnd(),
         sway: 2 + rnd() * 7,
         seed: rnd() * 6

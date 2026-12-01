@@ -30,7 +30,7 @@
         sway: 2 + rnd() * 7,
         phase: rnd() * 6,
         size: 0.8 + rnd() * 1.7,
-        speed: 0.6 + rnd() * 0.9
+        speed: rnd() < 0.5 ? 1 : 2
       });
     }
 
@@ -57,7 +57,7 @@
     function body(ctx, t, a, grow) {
       for (var i = 0; i < flames.length; i++) {
         var f = flames[i];
-        var fl = 0.85 + 0.15 * Math.sin(t * Math.PI * 3 + f.ph);
+        var fl = 0.85 + 0.15 * Math.sin(t * Math.PI * 4 + f.ph);
         var x = cx + f.x + Math.sin(t * Math.PI * 2 + f.ph) * 1.6;
         var y = cy + f.y;
         tongue(ctx, x, y, f.h * grow * fl, f.w * grow, t + f.ph, a);

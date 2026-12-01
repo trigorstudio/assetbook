@@ -425,7 +425,7 @@
     if (!card) return null;
     var canvas = $('canvas', card);
     if (!canvas) return null;
-    var p = window.EffectLab.player(canvas, e, { loop: true, bg: 'night', gap: 0.22, speed: 1 });
+    var p = window.EffectLab.player(canvas, e, { loop: true, bg: 'night', gap: e.status ? 0 : 0.22, speed: 1 });
     players.set(e.id, p);
     p.render();
     return p;
@@ -657,7 +657,7 @@
     drawer.player = window.EffectLab.player(canvasD, e, {
       loop: !(e.loopable === false),
       bg: state.bg,
-      gap: 0.55,
+      gap: e.status ? 0 : 0.55,
       speed: Number(speed.value),
       colors: [colA, colB],
       hits: baseHits,

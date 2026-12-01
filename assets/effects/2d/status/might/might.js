@@ -15,7 +15,7 @@
         x: (rnd() - 0.5) * 54,
         rise: 26 + rnd() * 46,
         sway: 2 + rnd() * 7,
-        speed: 0.6 + rnd() * 0.8,
+        speed: rnd() < 0.5 ? 1 : 2,
         phase: rnd(),
         size: 0.8 + rnd() * 1.6
       });

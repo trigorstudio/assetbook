@@ -41,9 +41,9 @@
       loop: function (ctx, t) {
         var breathe = 1 + 0.04 * Math.sin(t * TAU);
         fx.glow(ctx, cx, cy, 52 * breathe, '#7f5cff', 0.16);
-        ringGapped(ctx, 44 * breathe, t * 0.5, 0.38, 1);
-        ringGapped(ctx, 56 * breathe, -t * 0.35, 0.3, 0.6);
-        ringGapped(ctx, 30 * breathe, t * 0.8, 0.5, 0.5);
+        ringGapped(ctx, 44 * breathe, t * TAU, 0.38, 1);
+        ringGapped(ctx, 56 * breathe, -t * TAU, 0.3, 0.6);
+        ringGapped(ctx, 30 * breathe, t * Math.PI * 4, 0.5, 0.5);
         runes(ctx, t, 1, 1);
         fx.shine(ctx, cx, cy, 16, 1.2, '#ffffff', 0.2 + 0.12 * Math.sin(t * TAU * 2), 0.6);
       },

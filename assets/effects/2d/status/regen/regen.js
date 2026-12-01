@@ -17,7 +17,7 @@
         sway: 2 + rnd() * 6,
         phase: rnd(),
         size: 0.9 + rnd() * 1.8,
-        speed: 0.6 + rnd() * 0.6,
+        speed: rnd() < 0.5 ? 1 : 2,
         gold: rnd() < 0.3
       });
     }
