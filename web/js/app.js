@@ -436,16 +436,21 @@
     if (!card) return null;
     var canvas = $('canvas', card);
     if (!canvas) return null;
+    // brief card preview: long ambience effects run faster, capped around 1.3 s
+    var speed = e.duration > 1.3 ? Math.min(2.6, e.duration / 1.3) : 1;
     var p = window.EffectLab.player(canvas, e, {
       loop: true,
       bg: 'night',
-      gap: e.status ? 0 : 0.22,
-      speed: 1,
+      gap: e.status ? 0 : 0.26,
+      speed: speed,
       damage: true,
       level: cardLevels[e.id] || 1
     });
     players.set(e.id, p);
-    p.onImpact(function () { shakeCard(card); });
+    p.onImpact(function () {
+      p._hitstop = 0.07;
+      shakeCard(card);
+    });
     p.render();
     return p;
   }

@@ -689,6 +689,7 @@
 
   Player.prototype.update = function (dt) {
     if (!this.instance || this.instance.error) return;
+    if (this._hitstop > 0) { this._hitstop -= dt; return; }
     if (this.status && this.started) { this.updateStatus(dt); return; }
     if (!this.playing) return;
     var dur = Math.max(0.08, this.meta.duration);
