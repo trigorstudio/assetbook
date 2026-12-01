@@ -1101,3 +1101,37 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
   color: var(--ink);
   font: 500 12px var(--mono);
 }
+
+.fullbtn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 6;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(10, 12, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+}
+.fullbtn:hover { border-color: var(--gold); color: var(--gold); }
+.drawer__preview:fullscreen { background: #000; margin: 0; padding: 0; }
+.drawer__preview:fullscreen canvas { width: 100% !important; height: 100% !important; display: block; }
+
+.drawer__preview.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  background: #000;
+}
+.drawer__preview.is-fullscreen canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.drawer__preview.is-fullscreen .fullbtn { top: 16px; right: 18px; }

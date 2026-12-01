@@ -110,7 +110,7 @@
     function weights(mask) {
       var bits = 0;
       for (var b = 0; b < 4; b++) if (mask & (1 << b)) bits++;
-      return bits === 0 ? 1.4 : bits === 1 ? 0.3 : bits === 2 ? 0.9 : bits === 3 ? 0.45 : 0.25;
+      return bits === 0 ? 3.0 : bits === 1 ? 0.25 : bits === 2 ? 0.8 : bits === 3 ? 0.4 : 0.2;
     }
 
     function collapse(px, pz, value) {
@@ -522,6 +522,30 @@
       rebuild();
     });
 
+    function applyCanvasSize(big) {
+      var cv2 = el('t-canvas');
+      if (!cv2) return;
+      cv2.width = big ? 1600 : 960;
+      cv2.height = big ? 900 : 540;
+      if (cam) {
+        cam.scale = cv2.width / W;
+        if (faces.length) cam.render(faces, target);
+      }
+    }
+
+    var fullBtn = el('w-full');
+    if (fullBtn) fullBtn.addEventListener('click', function () {
+      var prev = document.querySelector('#tdrawer .drawer__preview');
+      if (!prev) return;
+      if (prev.classList.contains('is-fullscreen')) {
+        prev.classList.remove('is-fullscreen');
+        applyCanvasSize(false);
+      } else {
+        prev.classList.add('is-fullscreen');
+        applyCanvasSize(true);
+      }
+    });
+
     var cv = el('t-canvas');
     if (cv) {
       cv.addEventListener('pointerdown', function (ev) {
@@ -551,7 +575,16 @@
         keys[k] = 1;
         ev.preventDefault();
       }
-      if (ev.key === 'Escape') closeWorld();
+      if (ev.key === 'Escape') {
+        var prev = document.querySelector('#tdrawer .drawer__preview');
+        if (document.fullscreenElement) return;
+        if (prev && prev.classList.contains('is-fullscreen')) {
+          prev.classList.remove('is-fullscreen');
+          applyCanvasSize(false);
+          return;
+        }
+        closeWorld();
+      }
     });
     document.addEventListener('keyup', function (ev) { keys[ev.key.toLowerCase()] = 0; });
   }

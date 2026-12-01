@@ -202,7 +202,8 @@ function collapse, in the spirit of [marian42/wavefunctioncollapse](https://gith
 
 - **Infinite** mode streams chunks around the camera as you move; **Seed + size** pins a seed and
   limits the world to an N×N chunk square.
-- Controls: **WASD / arrows** move, **drag** to orbit, **wheel** to zoom.
+- Controls: **WASD / arrows** move, **drag** to orbit, **wheel** to zoom, **⛶** toggles a
+  fullscreen preview of the world.
 - Each chunk collapses 16 road masks (straight, corner, T, cross, dead end) with N/E/S/W connector
   matching; border cells are forced to through-roads so neighbouring chunks connect.
 - Blocks are filled with glass-banded towers, sidewalks, asphalt with lane dashes, curbs and
