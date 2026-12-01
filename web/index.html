@@ -81,6 +81,13 @@
           <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
           <span class="switch__label" data-i18n="motion">Animation</span>
         </button>
+        <button class="toolbtn" id="composer-btn" type="button" title="Compose a voxel scene">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1.5l5.5 3.2v6.6L8 14.5 2.5 11.3V4.7z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M2.5 4.7L8 8l5.5-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          </svg>
+          <span>Composer</span>
+        </button>
         <div class="leveler" id="leveler" data-i18n-title="levels.title">
           <span class="mono leveler__tag" data-i18n="levels.tag">LV</span>
           <input id="levels" type="range" min="0" max="12" step="1" value="0" aria-label="Skills per level">
@@ -290,6 +297,45 @@
       <summary>Use it in a game</summary>
       <pre><code id="v-code"></code></pre>
     </details>
+  </div>
+</aside>
+
+<div class="scrim" id="cscrim" hidden></div>
+
+<aside class="drawer composer-drawer" id="cdrawer" aria-hidden="true" aria-labelledby="c-title" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="c-title">VOXEL COMPOSER</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="c-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="c-canvas" width="960" height="540" aria-label="Composed voxel scene"></canvas>
+    <div class="drawer__hud"><span id="c-seed">seed</span></div>
+    <button class="v-reroll" id="c-reroll" type="button" title="New scene">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="5" cy="5" r="1.2" fill="currentColor"/>
+        <circle cx="11" cy="5" r="1.2" fill="currentColor"/>
+        <circle cx="8" cy="8" r="1.2" fill="currentColor"/>
+        <circle cx="5" cy="11" r="1.2" fill="currentColor"/>
+        <circle cx="11" cy="11" r="1.2" fill="currentColor"/>
+      </svg>
+      <span>New scene</span>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <p class="drawer__desc">Blend blocks into one biome. Presence sets how much of each block appears; Order / Chaos bends it from human-made structures to organic scatter.</p>
+    <div class="composer-list" id="c-blocks"></div>
+    <div class="composer-add">
+      <select id="c-select" aria-label="Add a block"></select>
+      <button class="btn btn--sm" id="c-add" type="button">Add block</button>
+    </div>
+    <div class="drawer__actions">
+      <button class="btn" id="c-reset" type="button">Reset to defaults</button>
+    </div>
   </div>
 </aside>
 

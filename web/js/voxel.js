@@ -13,6 +13,9 @@
   var vopen = false;
   var scene = null;
   var vlastFocus = null;
+  var copen = false;
+  var cscene = null;
+  var compSeed = 0;
 
   function hash(str) {
     var h = 2166136261;
@@ -703,6 +706,10 @@
         scene.time += dt;
         scene.render();
       }
+      if (copen && cscene) {
+        cscene.time += dt;
+        cscene.render();
+      }
     }
     raf = requestAnimationFrame(loop);
   }
@@ -997,10 +1004,341 @@
     });
   }
 
+  /* ------------------------------------------------------------- composer -- */
+  var COMP_KEY = 'assetbook:composer';
+  var faceCache = {};
+
+  function cachedFaces(meta) {
+    if (faceCache[meta.id]) return faceCache[meta.id];
+    var set = {
+      top: makeFace(meta, 'top'),
+      left: makeFace(meta, 'left'),
+      right: makeFace(meta, 'right')
+    };
+    if (meta.pattern === 'liquid') {
+      set.frames = { top: [], left: [], right: [] };
+      for (var f = 0; f < 4; f++) {
+        set.frames.top.push(makeFace(meta, 'top', f));
+        set.frames.left.push(makeFace(meta, 'left', f));
+        set.frames.right.push(makeFace(meta, 'right', f));
+      }
+    }
+    faceCache[meta.id] = set;
+    return set;
+  }
+
+  function clamp10(v) { return Math.max(0, Math.min(10, Math.round(Number(v) || 0))); }
+
+  function defaultComp() {
+    return [
+      { id: 'grass-block', presence: 6, order: 5 },
+      { id: 'stone', presence: 5, order: 8 }
+    ];
+  }
+
+  var compEntries = defaultComp();
+
+  function loadComp() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(COMP_KEY) || 'null');
+      if (!Array.isArray(raw) || !raw.length) return;
+      var keep = [];
+      for (var i = 0; i < raw.length; i++) {
+        var e = raw[i];
+        if (blockById(e.id)) keep.push({ id: e.id, presence: clamp10(e.presence), order: clamp10(e.order) });
+      }
+      if (keep.length) compEntries = keep;
+    } catch (err) {}
+  }
+
+  function saveComp() {
+    try { localStorage.setItem(COMP_KEY, JSON.stringify(compEntries)); } catch (err) {}
+  }
+
+  function ComposeScene(canvas, entries, seed) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.scale = canvas.width / W;
+    this.time = 0;
+    this.seed = seed;
+    this.entries = entries;
+    this.n = 13;
+    this.build();
+  }
+
+  ComposeScene.prototype.build = function () {
+    var n = this.n;
+    var noise = perlin(this.seed);
+    var wrnd = rng(this.seed + 991);
+    var mats = [];
+    for (var q = 0; q < this.entries.length; q++) {
+      var entry = this.entries[q];
+      var meta = blockById(entry.id);
+      if (!meta || entry.presence <= 0) continue;
+      mats.push({ meta: meta, w: entry.presence / 10, mix: entry.order / 10, off: wrnd() * 10 });
+    }
+    if (!mats.length) mats.push({ meta: blockById('stone'), w: 1, mix: 0.5, off: 0 });
+
+    this.cells = [];
+    for (var gy = 0; gy < n; gy++) {
+      var row = [];
+      for (var gx = 0; gx < n; gx++) {
+        var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
+        var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
+        var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
+        var h = 1 + Math.round(((v * 0.5 + 0.5) * 2.2 + ridge * 1.6) * edge);
+        h = Math.max(1, Math.min(5, h));
+
+        var layers = [];
+        for (var l = 0; l < h; l++) {
+          var organic = fbm(noise, gx * 0.55 + l * 3.1, gy * 0.55 + 11) * 0.5 + 0.5;
+          var rings = 0.5 + 0.5 * Math.sin(Math.sqrt((gx - 6) * (gx - 6) + (gy - 6) * (gy - 6)) * 1.1 - l * 0.7);
+          var grid = (gx % 3 === 0 || gy % 3 === 0) ? 0.85 : 0.15;
+          var structure = rings * 0.55 + grid * 0.45;
+
+          var chosen = mats[0];
+          var best = -1;
+          for (var m = 0; m < mats.length; m++) {
+            var mat = mats[m];
+            var pattern = organic * (1 - mat.mix) + structure * mat.mix;
+            var score = mat.w * (0.15 + pattern) * (0.8 + 0.4 * Math.sin(gx * 0.9 + gy * 1.3 + mat.off + l));
+            if (score > best) { best = score; chosen = mat; }
+          }
+          layers.push(chosen.meta.id);
+        }
+        row.push({ h: h, layers: layers });
+      }
+      this.cells.push(row);
+    }
+  };
+
+  ComposeScene.prototype.render = function () {
+    var ctx = this.ctx;
+    var s = this.scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#131c2d');
+    sky.addColorStop(0.55, '#0d1420');
+    sky.addColorStop(1, '#070a10');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    var sx = 246, sy = 42;
+    var sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 54);
+    sg.addColorStop(0, 'rgba(255,225,170,0.75)');
+    sg.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,235,200,0.9)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 7, 0, TAU);
+    ctx.fill();
+
+    var e = 13, tw = 24, th = 12;
+    var ox = W / 2, oy = 34;
+    var n = this.n;
+
+    ctx.beginPath();
+    ctx.ellipse(ox, 158, 118, 16, 0, 0, TAU);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fill();
+
+    var frame = Math.floor(this.time * 5) % 4;
+    for (var d = 0; d < n * 2 - 1; d++) {
+      for (var gy = 0; gy < n; gy++) {
+        var gx = d - gy;
+        if (gx < 0 || gx >= n) continue;
+        var cell = this.cells[gy][gx];
+        var h = cell.h;
+        var x = ox + (gx - gy) * tw / 2;
+        var y = oy + (gx + gy) * th / 2 - h * e;
+
+        var hR = gx + 1 < n ? this.cells[gy][gx + 1].h : 0;
+        var hL = gy + 1 < n ? this.cells[gy + 1][gx].h : 0;
+        var layersR = Math.max(0, h - hR);
+        var layersL = Math.max(0, h - hL);
+
+        function pickFaces(id) {
+          var set = cachedFaces(blockById(id));
+          return set.frames ? { top: set.frames.top[frame], left: set.frames.left[frame], right: set.frames.right[frame] } : set;
+        }
+
+        for (var rr = 0; rr < layersR; rr++) {
+          var idR = cell.layers[h - 1 - rr];
+          drawFace(ctx, pickFaces(idR).right, x, y + th / 2 + rr * e, tw / 2, -th / 2, 0, e);
+        }
+        for (var ll = 0; ll < layersL; ll++) {
+          var idL = cell.layers[h - 1 - ll];
+          drawFace(ctx, pickFaces(idL).left, x - tw / 2, y + ll * e, tw / 2, th / 2, 0, e);
+        }
+        drawFace(ctx, pickFaces(cell.layers[h - 1]).top, x, y - th / 2, tw / 2, th / 2, -tw / 2, th / 2);
+      }
+    }
+
+    for (var i = 0; i < 18; i++) {
+      var a = this.time * 0.25 + i * 1.7;
+      var dx = ox + Math.cos(a + i) * (70 + (i % 5) * 18);
+      var dy = 40 + (i * 37 % 90) + Math.sin(a * 1.3 + i) * 8;
+      ctx.fillStyle = 'rgba(255,240,210,' + (0.12 + 0.12 * Math.sin(this.time + i)) + ')';
+      ctx.fillRect(dx, dy, 1.2, 1.2);
+    }
+
+    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.95);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  };
+
+  function updateCompSeed() {
+    var el = document.getElementById('c-seed');
+    if (el) el.textContent = 'seed ' + compSeed;
+  }
+
+  function refreshComp() {
+    if (!cscene) return;
+    cscene.entries = compEntries;
+    cscene.seed = compSeed;
+    cscene.build();
+    cscene.render();
+    updateCompSeed();
+  }
+
+  function renderCompList() {
+    var wrap = document.getElementById('c-blocks');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    compEntries.forEach(function (entry, idx) {
+      var meta = blockById(entry.id);
+      if (!meta) return;
+      var row = document.createElement('div');
+      row.className = 'crow';
+      row.innerHTML = '<div class="crow__head">' +
+        '<span class="crow__swatch" style="background:' + meta.palette.base + '"></span>' +
+        '<span class="crow__name">' + meta.name + '</span>' +
+        '<button class="crow__del" type="button" title="Remove">✕</button>' +
+        '</div>' +
+        '<label class="crow__ctl">Presence <input type="range" min="0" max="10" step="1" value="' + entry.presence + '"><b>' + entry.presence + '</b></label>' +
+        '<label class="crow__ctl">Order <input type="range" min="0" max="10" step="1" value="' + entry.order + '"><b>' + entry.order + '</b></label>';
+      wrap.appendChild(row);
+      var sliders = row.querySelectorAll('input[type="range"]');
+      sliders[0].addEventListener('input', function () {
+        entry.presence = clamp10(this.value);
+        this.nextElementSibling.textContent = String(entry.presence);
+        saveComp();
+        refreshComp();
+      });
+      sliders[1].addEventListener('input', function () {
+        entry.order = clamp10(this.value);
+        this.nextElementSibling.textContent = String(entry.order);
+        saveComp();
+        refreshComp();
+      });
+      row.querySelector('.crow__del').addEventListener('click', function () {
+        compEntries.splice(idx, 1);
+        saveComp();
+        renderCompList();
+        fillCompSelect();
+        refreshComp();
+      });
+    });
+  }
+
+  function fillCompSelect() {
+    var sel = document.getElementById('c-select');
+    if (!sel) return;
+    var used = {};
+    for (var i = 0; i < compEntries.length; i++) used[compEntries[i].id] = 1;
+    sel.innerHTML = '';
+    for (var b = 0; b < blocks.length; b++) {
+      if (used[blocks[b].id]) continue;
+      var opt = document.createElement('option');
+      opt.value = blocks[b].id;
+      opt.textContent = blocks[b].name;
+      sel.appendChild(opt);
+    }
+    var add = document.getElementById('c-add');
+    if (add) add.disabled = sel.options.length === 0;
+  }
+
+  function openComposer() {
+    var el = document.getElementById('cdrawer');
+    if (!el) return;
+    if (window.ASSETBOOK && window.ASSETBOOK.state && window.ASSETBOOK.state.view !== 'voxel') {
+      window.ASSETBOOK.setView('voxel');
+    }
+    mount();
+    loadComp();
+    copen = true;
+    compSeed = compSeed || Math.floor(Math.random() * 1e9);
+    renderCompList();
+    fillCompSelect();
+    document.getElementById('cscrim').hidden = false;
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    cscene = new ComposeScene(document.getElementById('c-canvas'), compEntries, compSeed);
+    cscene.render();
+    updateCompSeed();
+    el.focus({ preventScroll: true });
+  }
+
+  function closeComposer() {
+    if (!copen) return;
+    copen = false;
+    cscene = null;
+    var el = document.getElementById('cdrawer');
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    var scrimEl = document.getElementById('cscrim');
+    if (scrimEl) scrimEl.hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  function wireComposer() {
+    var btn = document.getElementById('composer-btn');
+    if (btn) btn.addEventListener('click', openComposer);
+    var close = document.getElementById('c-close');
+    if (close) close.addEventListener('click', closeComposer);
+    var scrimEl = document.getElementById('cscrim');
+    if (scrimEl) scrimEl.addEventListener('click', closeComposer);
+    var reroll = document.getElementById('c-reroll');
+    if (reroll) reroll.addEventListener('click', function () {
+      compSeed = Math.floor(Math.random() * 1e9);
+      refreshComp();
+    });
+    var reset = document.getElementById('c-reset');
+    if (reset) reset.addEventListener('click', function () {
+      compEntries = defaultComp();
+      saveComp();
+      renderCompList();
+      fillCompSelect();
+      refreshComp();
+    });
+    var add = document.getElementById('c-add');
+    if (add) add.addEventListener('click', function () {
+      var sel = document.getElementById('c-select');
+      if (!sel || !sel.value) return;
+      compEntries.push({ id: sel.value, presence: 5, order: 5 });
+      saveComp();
+      renderCompList();
+      fillCompSelect();
+      refreshComp();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && copen) closeComposer();
+    });
+  }
+
   window.VoxelLab = { mount: mount, setActive: setActive, blocks: function () { return blocks; } };
 
   document.addEventListener('DOMContentLoaded', function () {
     wireVoxelDrawer();
+    wireComposer();
     if (location.hash === '#/voxel' && window.ASSETBOOK && window.ASSETBOOK.setView) {
       window.ASSETBOOK.setView('voxel');
     }
