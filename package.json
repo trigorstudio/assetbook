@@ -7,7 +7,7 @@
   "homepage": "https://theassetbook.vercel.app/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/trigorstudio/assetbook.git"
+    "url": "https://github.com/trigorstudio/theassetbook.git"
   },
   "scripts": {
     "build": "node tools/build.mjs",
