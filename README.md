@@ -8,6 +8,8 @@ SPELLBOOK is a zero-dependency effects library plus a local gallery. Every effec
 one `meta.json`, and one JS file that draws itself on a 320×180 stage. Browse them with live
 previews, retune the two colours, inspect the impact timeline, then drop the file into your game.
 
+**[Open the live gallery →](https://vfxspellbook-iota.vercel.app/)**
+
 ## Why
 
 - **38 effects, 9 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
