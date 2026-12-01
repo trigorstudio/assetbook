@@ -1,6 +1,6 @@
 # Catalogue — Voxel blocks
 
-> Généré par `tools/build.mjs` le 2026-12-01 · 60 blocs · textures 16×16 procédurales.
+> Généré par `tools/build.mjs` le 2026-12-01 · 63 blocs · textures 16×16 procédurales.
 
 | Bloc | id | Motif | Palette | Tags | Fichier |
 | --- | --- | --- | --- | --- | --- |
@@ -26,9 +26,11 @@
 | **Demonite Ore** — Purple demonite veins in dark stone. | `demonite` | ore | `#3a3448` `#2a2535` `#524a66` | terraria, ore, corruption | `assets/voxels/demonite/meta.json` |
 | **Diamond Ore** — Blue glints at the bottom of the world. | `diamond-ore` | ore | `#8f9499` `#6f7478` `#a9adb1` | ore, gem, rare | `assets/voxels/diamond-ore/meta.json` |
 | **Dirt** — Plain packed earth, the volume filler of every build. | `dirt` | noise | `#8a6544` `#6b4c33` `#a37c55` | terrain, dirt, overworld | `assets/voxels/dirt/meta.json` |
+| **Dry Grass Block** — Sun-baked grass, yellow and brittle. | `dry-grass` | grass | `#b9a24a` `#8e7833` `#d9c46a` | terrain, grass, savanna, dry | `assets/voxels/dry-grass/meta.json` |
 | **Dungeon Brick** — Blue-grey dungeon bricks laid by something old. | `dungeon-brick` | bricks | `#4a5568` `#343c4a` `#62708a` | terraria, dungeon, blue | `assets/voxels/dungeon-brick/meta.json` |
 | **Emerald Ore** — Mountain gems traded by wandering villagers. | `emerald-ore` | ore | `#8f9499` `#6f7478` `#a9adb1` | ore, gem, village | `assets/voxels/emerald-ore/meta.json` |
 | **End Stone** — Pale yellow stone from the End islands. | `end-stone` | noise | `#d8dca8` `#b8bc88` `#eef0c8` | end, terrain, yellow | `assets/voxels/end-stone/meta.json` |
+| **Flower Grass** — Meadow grass dotted with tiny flowers. | `flower-grass` | flower-grass | `#5f9c3f` `#477a2e` `#7fbf52` | terrain, grass, flowers, meadow | `assets/voxels/flower-grass/meta.json` |
 | **Furnace** — Stone furnace with a mouth still glowing. | `furnace` | furnace | `#8f9499` `#6f7478` `#a9adb1` | furniture, smelt, stone | `assets/voxels/furnace/meta.json` |
 | **Glass** — Clear pane with a faint blue tint. | `glass` | glass | `#bfe3ee` `#8fc4d4` `#e8f8ff` | build, transparent, window | `assets/voxels/glass/meta.json` |
 | **Glowstone** — A lump of warm light for ceilings and lanterns. | `glowstone` | glow | `#d9a94a` `#b07f2c` `#ffe08a` | light, nether, lamp | `assets/voxels/glowstone/meta.json` |
@@ -56,6 +58,7 @@
 | **Redstone Ore** — Glowing red dust that powers every contraption. | `redstone-ore` | ore | `#8f9499` `#6f7478` `#a9adb1` | ore, circuit, underground | `assets/voxels/redstone-ore/meta.json` |
 | **Sand** — Fine pale grains, falls if nothing holds it up. | `sand` | sand | `#e0d3a1` `#c4b483` `#f0e6bb` | terrain, desert, beach | `assets/voxels/sand/meta.json` |
 | **Snow Block** — Packed white powder for tundra roofs and drifts. | `snow` | snow | `#f2f7fb` `#d7e3ec` `#ffffff` | terrain, winter, cold | `assets/voxels/snow/meta.json` |
+| **Snowy Grass Block** — Grass under fresh snow: white turf over dark dirt. | `snow-grass` | grass | `#e8f3fb` `#c2d7e6` `#ffffff` | terrain, grass, snow, winter | `assets/voxels/snow-grass/meta.json` |
 | **Soul Sand** — Wavy brown sand that drags at your boots. | `soul-sand` | wavy | `#5a4230` `#3f2d1f` `#7a5c42` | nether, terrain, slow | `assets/voxels/soul-sand/meta.json` |
 | **Spruce Planks** — Dark spruce boards for nordic roofs and cabins. | `spruce-planks` | planks | `#6b4f2f` `#4e3820` `#7d5f3a` | build, wood, spruce | `assets/voxels/spruce-planks/meta.json` |
 | **Stone** — Grey bedrock of mountains and caves, mined by the stack. | `stone` | noise | `#8f9499` `#6f7478` `#a9adb1` | terrain, stone, overworld | `assets/voxels/stone/meta.json` |

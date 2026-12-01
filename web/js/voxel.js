@@ -74,10 +74,21 @@
     g.clearRect(0, 0, PX, PX);
 
     switch (meta.pattern) {
+      case 'flower-grass':
       case 'grass':
         if (top) {
           noise([base, light, dark], 0.1);
           for (var i = 0; i < 10; i++) px((rnd() * PX) | 0, (rnd() * PX) | 0, shade(light, 1.08));
+          if (meta.pattern === 'flower-grass') {
+            var petals = ['#e8d24a', '#e05a6a', '#f2f2f2', '#9ac8ff'];
+            for (var fl = 0; fl < 6; fl++) {
+              var fpx = 2 + (rnd() * 11 | 0), fpy = 3 + (rnd() * 10 | 0);
+              var pc = petals[(rnd() * petals.length) | 0];
+              px(fpx, fpy, pc);
+              px(fpx + 1, fpy, pc);
+              px(fpx, fpy - 1, '#356026');
+            }
+          }
         } else {
           var dirt = accent;
           noise([dirt, shade(dirt, 0.82), shade(dirt, 1.15)]);
@@ -118,15 +129,31 @@
         break;
 
       case 'planks':
-        for (var py = 0; py < PX; py++) {
-          var row = (py / 4) | 0;
-          var tone = [base, shade(base, 0.94), shade(base, 1.03)][row % 3];
-          for (var pxx = 0; pxx < PX; pxx++) px(pxx, py, jitter(tone, rnd, 8));
-        }
-        for (var y2 = 3; y2 < PX; y2 += 4) { for (var x2 = 0; x2 < PX; x2++) px(x2, y2, shade(dark, 0.9)); }
-        for (var j = 0; j < 3; j++) {
-          var jx = (rnd() * 14 + 1) | 0;
-          for (var jy = j * 4; jy < j * 4 + 3; jy++) px(jx, jy, shade(dark, 0.85));
+        if (top) {
+          // cut boards seen from above: perpendicular joints + frame
+          for (var vx = 0; vx < PX; vx++) {
+            var vtone = [base, shade(base, 0.95), shade(base, 1.04)][((vx / 4) | 0) % 3];
+            for (var vy = 0; vy < PX; vy++) px(vx, vy, jitter(vtone, rnd, 7));
+          }
+          for (var vx2 = 3; vx2 < PX; vx2 += 4) {
+            for (var vy2 = 0; vy2 < PX; vy2++) px(vx2, vy2, shade(dark, 0.92));
+          }
+          g.fillStyle = shade(dark, 0.82);
+          g.fillRect(0, 0, PX, 1);
+          g.fillRect(0, 15, PX, 1);
+          g.fillRect(0, 0, 1, PX);
+          g.fillRect(15, 0, 1, PX);
+        } else {
+          for (var py = 0; py < PX; py++) {
+            var row = (py / 4) | 0;
+            var tone = [base, shade(base, 0.94), shade(base, 1.03)][row % 3];
+            for (var pxx = 0; pxx < PX; pxx++) px(pxx, py, jitter(tone, rnd, 8));
+          }
+          for (var y2 = 3; y2 < PX; y2 += 4) { for (var x2 = 0; x2 < PX; x2++) px(x2, y2, shade(dark, 0.9)); }
+          for (var j = 0; j < 3; j++) {
+            var jx = (rnd() * 14 + 1) | 0;
+            for (var jy = j * 4; jy < j * 4 + 3; jy++) px(jx, jy, shade(dark, 0.85));
+          }
         }
         break;
 
@@ -232,13 +259,28 @@
 
       case 'tnt':
         noise([base, shade(base, 0.92), light]);
-        g.fillStyle = accent;
-        g.fillRect(0, 5, PX, 5);
-        g.fillStyle = shade(base, 0.6);
-        g.fillRect(0, 4, PX, 1);
-        g.fillRect(0, 10, PX, 1);
-        g.fillStyle = '#20261f';
-        for (var tt = 0; tt < 3; tt++) g.fillRect(3 + tt * 4, 7, 2, 1);
+        if (top) {
+          g.fillStyle = shade(dark, 0.85);
+          g.fillRect(2, 2, 12, 12);
+          g.fillStyle = shade(base, 0.72);
+          g.fillRect(3, 3, 10, 10);
+          g.fillStyle = '#20261f';
+          g.fillRect(3, 7, 10, 2);
+          g.fillRect(7, 3, 2, 10);
+          g.fillStyle = accent;
+          g.fillRect(1, 1, 2, 2);
+          g.fillRect(13, 1, 2, 2);
+          g.fillRect(1, 13, 2, 2);
+          g.fillRect(13, 13, 2, 2);
+        } else {
+          g.fillStyle = accent;
+          g.fillRect(0, 5, PX, 5);
+          g.fillStyle = shade(base, 0.6);
+          g.fillRect(0, 4, PX, 1);
+          g.fillRect(0, 10, PX, 1);
+          g.fillStyle = '#20261f';
+          for (var tt = 0; tt < 3; tt++) g.fillRect(3 + tt * 4, 7, 2, 1);
+        }
         break;
 
       case 'leaves':
@@ -276,22 +318,35 @@
         break;
 
       case 'books':
-        g.fillStyle = shade(base, 0.9);
-        g.fillRect(0, 0, PX, PX);
-        g.fillStyle = shade(base, 0.8);
-        for (var sy = 2; sy < PX; sy += 4) g.fillRect(0, sy + 2, PX, 1);
-        g.fillStyle = base;
-        g.fillRect(0, 0, PX, 2);
-        g.fillRect(0, 14, PX, 2);
-        var bx = 1;
-        var spines = [accent, light, shade(accent, 1.2), '#4a6fa8', '#7a9a4a', '#c9a26a'];
-        while (bx < 15) {
-          var bw = 1 + (rnd() * 2 | 0);
-          g.fillStyle = spines[(rnd() * spines.length) | 0];
-          g.fillRect(bx, 3, bw, 11);
-          g.fillStyle = 'rgba(0,0,0,0.3)';
-          g.fillRect(bx + bw - 1, 3, 1, 11);
-          bx += bw + 1;
+        if (top) {
+          for (var bty = 0; bty < PX; bty++) {
+            var btone = [base, shade(base, 0.94)][((bty / 4) | 0) % 2];
+            for (var btx = 0; btx < PX; btx++) px(btx, bty, jitter(btone, rnd, 7));
+          }
+          for (var bty2 = 3; bty2 < PX; bty2 += 4) {
+            for (var btx2 = 0; btx2 < PX; btx2++) px(btx2, bty2, shade(dark, 0.9));
+          }
+          g.fillStyle = shade(dark, 0.82);
+          g.fillRect(0, 0, PX, 1);
+          g.fillRect(0, 15, PX, 1);
+        } else {
+          g.fillStyle = shade(base, 0.9);
+          g.fillRect(0, 0, PX, PX);
+          g.fillStyle = shade(base, 0.8);
+          for (var sy = 2; sy < PX; sy += 4) g.fillRect(0, sy + 2, PX, 1);
+          g.fillStyle = base;
+          g.fillRect(0, 0, PX, 2);
+          g.fillRect(0, 14, PX, 2);
+          var bx = 1;
+          var spines = [accent, light, shade(accent, 1.2), '#4a6fa8', '#7a9a4a', '#c9a26a'];
+          while (bx < 15) {
+            var bw = 1 + (rnd() * 2 | 0);
+            g.fillStyle = spines[(rnd() * spines.length) | 0];
+            g.fillRect(bx, 3, bw, 11);
+            g.fillStyle = 'rgba(0,0,0,0.3)';
+            g.fillRect(bx + bw - 1, 3, 1, 11);
+            bx += bw + 1;
+          }
         }
         break;
 
@@ -300,30 +355,57 @@
           var trow = [base, shade(base, 0.94)][(ty2 / 4 | 0) % 2];
           for (var tx2 = 0; tx2 < PX; tx2++) px(tx2, ty2, jitter(trow, rnd, 6));
         }
-        g.strokeStyle = shade(dark, 0.85);
-        g.lineWidth = 1;
-        g.strokeRect(2.5, 2.5, 11, 11);
-        g.beginPath();
-        g.moveTo(6.5, 2); g.lineTo(6.5, 13.5);
-        g.moveTo(10.5, 2); g.lineTo(10.5, 13.5);
-        g.moveTo(2.5, 6.5); g.lineTo(13.5, 6.5);
-        g.moveTo(2.5, 10.5); g.lineTo(13.5, 10.5);
-        g.stroke();
+        if (top) {
+          g.strokeStyle = shade(dark, 0.85);
+          g.lineWidth = 1;
+          g.strokeRect(2.5, 2.5, 11, 11);
+          g.beginPath();
+          g.moveTo(6.5, 2); g.lineTo(6.5, 13.5);
+          g.moveTo(10.5, 2); g.lineTo(10.5, 13.5);
+          g.moveTo(2.5, 6.5); g.lineTo(13.5, 6.5);
+          g.moveTo(2.5, 10.5); g.lineTo(13.5, 10.5);
+          g.stroke();
+          g.fillStyle = light;
+          px(3, 3, shade(light, 1.05));
+          px(12, 3, shade(light, 1.05));
+          px(3, 12, shade(light, 1.05));
+          px(12, 12, shade(light, 1.05));
+        } else {
+          // legs and cross-brace on the sides
+          g.fillStyle = shade(dark, 0.82);
+          g.fillRect(2, 2, 2, 12);
+          g.fillRect(12, 2, 2, 12);
+          g.fillRect(4, 7, 8, 2);
+          g.fillStyle = light;
+          g.fillRect(2, 2, 2, 1);
+          g.fillRect(12, 2, 2, 1);
+        }
         break;
 
       case 'furnace':
         noise([base, shade(base, 0.94), light]);
-        g.fillStyle = '#141416';
-        g.fillRect(3, 5, 10, 9);
-        var eg = g.createLinearGradient(0, 9, 0, 14);
-        eg.addColorStop(0, 'rgba(255,150,60,0)');
-        eg.addColorStop(1, 'rgba(255,120,40,0.9)');
-        g.fillStyle = eg;
-        g.fillRect(4, 9, 8, 4);
-        g.fillStyle = light;
-        g.fillRect(2, 4, 12, 1);
-        g.fillStyle = shade(dark, 0.8);
-        for (var gb = 0; gb < 4; gb++) g.fillRect(4 + gb * 2, 12, 1, 2);
+        if (top) {
+          g.fillStyle = shade(dark, 0.7);
+          g.fillRect(4, 4, 8, 8);
+          g.fillStyle = '#141416';
+          g.fillRect(5, 5, 6, 6);
+          g.fillStyle = shade(light, 0.95);
+          for (var fv = 0; fv < 3; fv++) g.fillRect(5, 6 + fv * 2, 6, 1);
+          g.strokeStyle = shade(dark, 0.8);
+          g.strokeRect(0.5, 0.5, 15, 15);
+        } else {
+          g.fillStyle = '#141416';
+          g.fillRect(3, 5, 10, 9);
+          var eg = g.createLinearGradient(0, 9, 0, 14);
+          eg.addColorStop(0, 'rgba(255,150,60,0)');
+          eg.addColorStop(1, 'rgba(255,120,40,0.9)');
+          g.fillStyle = eg;
+          g.fillRect(4, 9, 8, 4);
+          g.fillStyle = light;
+          g.fillRect(2, 4, 12, 1);
+          g.fillStyle = shade(dark, 0.8);
+          for (var gb = 0; gb < 4; gb++) g.fillRect(4 + gb * 2, 12, 1, 2);
+        }
         break;
 
       case 'chest':
@@ -331,14 +413,27 @@
           var crow = [base, shade(base, 0.94)][(cy2 / 4 | 0) % 2];
           for (var cx2 = 0; cx2 < PX; cx2++) px(cx2, cy2, jitter(crow, rnd, 6));
         }
-        g.fillStyle = accent;
-        g.fillRect(0, 6, PX, 3);
-        g.fillStyle = shade(accent, 0.65);
-        g.fillRect(0, 6, PX, 1);
-        g.fillStyle = '#f2e2a0';
-        g.fillRect(7, 6, 2, 4);
-        g.fillStyle = shade(dark, 0.8);
-        g.fillRect(7, 7, 2, 1);
+        if (top) {
+          g.fillStyle = accent;
+          g.fillRect(0, 0, PX, 2);
+          g.fillRect(0, 14, PX, 2);
+          g.fillRect(0, 0, 2, PX);
+          g.fillRect(14, 0, 2, PX);
+          g.fillStyle = shade(accent, 0.65);
+          g.fillRect(7, 2, 2, 12);
+          g.fillStyle = shade(dark, 0.8);
+          g.fillRect(0, 0, PX, 1);
+          g.fillRect(7, 7, 2, 2);
+        } else {
+          g.fillStyle = accent;
+          g.fillRect(0, 6, PX, 3);
+          g.fillStyle = shade(accent, 0.65);
+          g.fillRect(0, 6, PX, 1);
+          g.fillStyle = '#f2e2a0';
+          g.fillRect(7, 6, 2, 4);
+          g.fillStyle = shade(dark, 0.8);
+          g.fillRect(7, 7, 2, 1);
+        }
         break;
 
       case 'wool':
@@ -370,9 +465,24 @@
           var ttone = (ty3 / 4 | 0) % 2 ? shade(base, 0.94) : base;
           for (var tx3 = 0; tx3 < PX; tx3++) px(tx3, ty3, jitter(ttone, rnd, 7));
         }
-        for (var ts = 0; ts < 8; ts++) px((rnd() * PX) | 0, (rnd() * PX) | 0, shade(dark, 0.92));
-        g.fillStyle = shade(light, 0.95);
-        g.fillRect(0, 0, PX, 1);
+        if (top) {
+          g.fillStyle = shade(base, 0.9);
+          g.fillRect(1, 1, 14, 14);
+          g.fillStyle = accent;
+          g.fillRect(2, 2, 12, 12);
+          g.fillStyle = base;
+          g.fillRect(4, 4, 8, 8);
+          g.fillStyle = shade(light, 0.98);
+          g.fillRect(6, 6, 4, 4);
+          g.fillStyle = shade(dark, 0.88);
+          g.fillRect(7, 7, 2, 2);
+          g.strokeStyle = shade(dark, 0.8);
+          g.strokeRect(0.5, 0.5, 15, 15);
+        } else {
+          for (var ts = 0; ts < 8; ts++) px((rnd() * PX) | 0, (rnd() * PX) | 0, shade(dark, 0.92));
+          g.fillStyle = shade(light, 0.95);
+          g.fillRect(0, 0, PX, 1);
+        }
         break;
 
       case 'wavy':

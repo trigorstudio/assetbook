@@ -1,0 +1,18 @@
+{
+  "id": "flower-grass",
+  "name": "Flower Grass",
+  "pattern": "flower-grass",
+  "tags": [
+    "terrain",
+    "grass",
+    "flowers",
+    "meadow"
+  ],
+  "description": "Meadow grass dotted with tiny flowers.",
+  "palette": {
+    "base": "#5f9c3f",
+    "shade": "#477a2e",
+    "light": "#7fbf52",
+    "accent": "#7a5a3a"
+  }
+}

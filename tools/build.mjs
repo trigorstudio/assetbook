@@ -134,7 +134,7 @@ for (const cat of categories) {
 const VOX_ROOT = path.join(ROOT, 'assets', 'voxels');
 const VOX_MANIFEST = path.join(WEB, 'data', 'voxels.js');
 const VOX_CATALOG = path.join(VOX_ROOT, 'CATALOG.md');
-const VOX_PATTERNS = new Set(['grass', 'noise', 'cobble', 'sand', 'gravel', 'planks', 'log', 'ore', 'snow', 'ice', 'liquid', 'obsidian', 'glow', 'mossy', 'bricks', 'tnt', 'leaves', 'metal', 'gem', 'books', 'table', 'furnace', 'chest', 'wool', 'glass', 'terracotta', 'wavy', 'column']);
+const VOX_PATTERNS = new Set(['grass', 'flower-grass', 'noise', 'cobble', 'sand', 'gravel', 'planks', 'log', 'ore', 'snow', 'ice', 'liquid', 'obsidian', 'glow', 'mossy', 'bricks', 'tnt', 'leaves', 'metal', 'gem', 'books', 'table', 'furnace', 'chest', 'wool', 'glass', 'terracotta', 'wavy', 'column']);
 const blocks = [];
 if (fs.existsSync(VOX_ROOT)) {
   for (const dir of fs.readdirSync(VOX_ROOT, { withFileTypes: true })) {

@@ -165,7 +165,7 @@ functions of a 0→1 progress.
 
 ## Voxel blocks
 
-A second tab in the gallery shows **24 Minecraft-style blocks**. Textures are generated procedurally
+A second tab in the gallery shows **63 Minecraft-style blocks**. Textures are generated procedurally
 at 16×16 (no images at all) and rendered as isometric cubes with per-face shading; liquids animate
 by cycling texture frames. Clicking a block opens a drawer with a small **Perlin-noise biome** built
 entirely from that block, with a reroll button. Each block is one folder:
@@ -174,7 +174,7 @@ entirely from that block, with a reroll button. Each block is one folder:
 assets/voxels/<slug>/meta.json   # id, name, pattern, palette, tags
 ```
 
-Patterns: `grass`, `noise`, `cobble`, `sand`, `gravel`, `planks`, `log`, `ore`, `snow`, `ice`,
+Patterns: `grass`, `flower-grass`, `noise`, `cobble`, `sand`, `gravel`, `planks`, `log`, `ore`, `snow`, `ice`,
 `liquid`, `obsidian`, `glow`, `mossy`, `bricks`, `tnt`, `leaves`, `metal`, `gem`, `books`, `table`,
 `furnace`, `chest`, `wool`, `glass`, `terracotta`, `wavy`, `column`. The machine-readable list is
 generated at `web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table at

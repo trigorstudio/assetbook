@@ -8,7 +8,7 @@ window.VOXEL_MANIFEST = {
   },
   "texture": "16x16",
   "stats": {
-    "blocks": 60
+    "blocks": 63
   },
   "blocks": [
     {
@@ -474,6 +474,28 @@ window.VOXEL_MANIFEST = {
       "metaFile": "assets/voxels/dirt/meta.json"
     },
     {
+      "id": "dry-grass",
+      "name": "Dry Grass Block",
+      "pattern": "grass",
+      "tags": [
+        "terrain",
+        "grass",
+        "savanna",
+        "dry"
+      ],
+      "description": "Sun-baked grass, yellow and brittle.",
+      "palette": {
+        "base": "#b9a24a",
+        "shade": "#8e7833",
+        "light": "#d9c46a",
+        "accent": "#7a5a3a"
+      },
+      "stage": "320x180",
+      "texture": "16x16",
+      "path": "assets/voxels/dry-grass",
+      "metaFile": "assets/voxels/dry-grass/meta.json"
+    },
+    {
       "id": "dungeon-brick",
       "name": "Dungeon Brick",
       "pattern": "bricks",
@@ -535,6 +557,28 @@ window.VOXEL_MANIFEST = {
       "texture": "16x16",
       "path": "assets/voxels/end-stone",
       "metaFile": "assets/voxels/end-stone/meta.json"
+    },
+    {
+      "id": "flower-grass",
+      "name": "Flower Grass",
+      "pattern": "flower-grass",
+      "tags": [
+        "terrain",
+        "grass",
+        "flowers",
+        "meadow"
+      ],
+      "description": "Meadow grass dotted with tiny flowers.",
+      "palette": {
+        "base": "#5f9c3f",
+        "shade": "#477a2e",
+        "light": "#7fbf52",
+        "accent": "#7a5a3a"
+      },
+      "stage": "320x180",
+      "texture": "16x16",
+      "path": "assets/voxels/flower-grass",
+      "metaFile": "assets/voxels/flower-grass/meta.json"
     },
     {
       "id": "furnace",
@@ -1102,6 +1146,28 @@ window.VOXEL_MANIFEST = {
       "texture": "16x16",
       "path": "assets/voxels/snow",
       "metaFile": "assets/voxels/snow/meta.json"
+    },
+    {
+      "id": "snow-grass",
+      "name": "Snowy Grass Block",
+      "pattern": "grass",
+      "tags": [
+        "terrain",
+        "grass",
+        "snow",
+        "winter"
+      ],
+      "description": "Grass under fresh snow: white turf over dark dirt.",
+      "palette": {
+        "base": "#e8f3fb",
+        "shade": "#c2d7e6",
+        "light": "#ffffff",
+        "accent": "#7a5a3a"
+      },
+      "stage": "320x180",
+      "texture": "16x16",
+      "path": "assets/voxels/snow-grass",
+      "metaFile": "assets/voxels/snow-grass/meta.json"
     },
     {
       "id": "soul-sand",

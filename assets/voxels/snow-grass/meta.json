@@ -1,0 +1,18 @@
+{
+  "id": "snow-grass",
+  "name": "Snowy Grass Block",
+  "pattern": "grass",
+  "tags": [
+    "terrain",
+    "grass",
+    "snow",
+    "winter"
+  ],
+  "description": "Grass under fresh snow: white turf over dark dirt.",
+  "palette": {
+    "base": "#e8f3fb",
+    "shade": "#c2d7e6",
+    "light": "#ffffff",
+    "accent": "#7a5a3a"
+  }
+}

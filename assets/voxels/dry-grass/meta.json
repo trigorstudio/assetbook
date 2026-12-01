@@ -1,0 +1,18 @@
+{
+  "id": "dry-grass",
+  "name": "Dry Grass Block",
+  "pattern": "grass",
+  "tags": [
+    "terrain",
+    "grass",
+    "savanna",
+    "dry"
+  ],
+  "description": "Sun-baked grass, yellow and brittle.",
+  "palette": {
+    "base": "#b9a24a",
+    "shade": "#8e7833",
+    "light": "#d9c46a",
+    "accent": "#7a5a3a"
+  }
+}
