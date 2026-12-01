@@ -445,19 +445,22 @@
 
       case 'glass':
         g.clearRect(0, 0, PX, PX);
-        g.fillStyle = 'rgba(200,235,245,0.16)';
+        g.fillStyle = 'rgba(150,215,235,0.26)';
         g.fillRect(0, 0, PX, PX);
-        g.strokeStyle = 'rgba(230,250,255,0.8)';
+        g.strokeStyle = 'rgba(235,250,255,0.92)';
         g.lineWidth = 1;
         g.strokeRect(0.5, 0.5, 15, 15);
-        g.strokeStyle = 'rgba(255,255,255,0.45)';
+        g.strokeStyle = 'rgba(220,245,255,0.35)';
+        g.strokeRect(2.5, 2.5, 11, 11);
+        g.strokeStyle = 'rgba(255,255,255,0.6)';
         g.beginPath();
         g.moveTo(3.5, 12.5); g.lineTo(10.5, 3.5);
         g.moveTo(7.5, 14.5); g.lineTo(13.5, 7.5);
         g.stroke();
-        g.fillStyle = 'rgba(255,255,255,0.25)';
-        g.fillRect(0, 0, 2, 2);
-        g.fillRect(14, 14, 2, 2);
+        g.fillStyle = 'rgba(255,255,255,0.4)';
+        g.fillRect(0, 0, 3, 1);
+        g.fillRect(0, 0, 1, 3);
+        g.fillRect(13, 15, 3, 1);
         break;
 
       case 'terracotta':
@@ -520,7 +523,11 @@
     g.imageSmoothingEnabled = false;
     paint(g, meta, face, frame);
     if (face === 'left' || face === 'right') {
-      g.fillStyle = face === 'left' ? 'rgba(0,0,0,0.20)' : 'rgba(0,0,0,0.38)';
+      if (meta.pattern === 'glass') {
+        g.fillStyle = face === 'left' ? 'rgba(0,0,0,0.05)' : 'rgba(0,0,0,0.1)';
+      } else {
+        g.fillStyle = face === 'left' ? 'rgba(0,0,0,0.20)' : 'rgba(0,0,0,0.38)';
+      }
       g.fillRect(0, 0, PX, PX);
     }
     return c;
