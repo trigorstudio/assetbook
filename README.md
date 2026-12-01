@@ -207,6 +207,23 @@ tiers, a colonnade and a pediment roof, houses get a gable roof, chimney and gar
 stack window bands, balconies and a parapet. Paths, doors and props come from the same kit as the
 building they serve.
 
+
+### 3D source files
+
+Each generator also ships as an editable Blender scene and as per-portion GLB chunks:
+
+```
+3d/blend/<type>.blend          # castle, temple, house, tower
+2d/glb/<type>/<portion>.glb    # foundation, walls, roof, windows, towers, props, path
+tools/build3d_blend.py         # rebuilds both sets headlessly
+```
+
+Regenerate with:
+
+```
+blender --background --python tools/build3d_blend.py
+```
+
 Rendering lives in `web/js/build3d.js`: a painter's-algorithm Canvas 2D renderer with near-plane
 clipping, per-face lighting and a generated sky — no WebGL, no dependencies.
 

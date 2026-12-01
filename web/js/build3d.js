@@ -18,9 +18,14 @@
   }
 
   function rgb(hex) {
-    var h = hex.replace('#', '');
+    if (typeof hex === 'string' && hex.indexOf('rgb') === 0) {
+      var m = hex.match(/\d+(\.\d+)?/g) || [0, 0, 0];
+      return [Number(m[0]) || 0, Number(m[1]) || 0, Number(m[2]) || 0];
+    }
+    var h = String(hex).replace('#', '');
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     var n = parseInt(h, 16);
+    if (!isFinite(n)) n = 0x808080;
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
@@ -51,6 +56,7 @@
   }
 
   function face(m, v, color, tag) {
+    if (typeof color === 'string' && color.charAt(0) === '#') color = shade(color, 1);
     m.faces.push({ v: v, c: color, tag: tag || null });
     track(m, v);
     return m;
@@ -114,7 +120,7 @@
     castle: { stone: '#b7a98d', stone2: '#9a8c70', trim: '#d9c9a4', roof: '#6b5a49', accent: '#4f9d95', path: '#c7b492', grass: '#78985c' },
     temple: { stone: '#d9cfad', stone2: '#b9ab86', trim: '#eadcb4', roof: '#4e918a', accent: '#2f6f6a', path: '#d6c69f', grass: '#82a166' },
     house:  { stone: '#d8c5a0', stone2: '#b49d76', trim: '#6f4a2f', roof: '#a4553f', accent: '#e3bd7c', path: '#c9b690', grass: '#7c9b5e' },
-    tower:  { stone: '#bcc6cc', stone2: '#8f9ba3', trim: '#e2e8ea', roof: '#5e6a72', accent: '#6fb3c8', path: '#b9b3a6', grass: '#7c9b5e' }
+    tower:  { stone: '#c7d1d7', stone2: '#9aa6ae', trim: '#eef4f6', roof: '#6a777f', accent: '#a9d9e8', path: '#c2bcae', grass: '#7c9b5e' }
   };
 
   /* ------------------------------------------------------------- ground -- */
@@ -165,7 +171,7 @@
   }
 
   function windowGrid(m, x, y, z, w, h, rows, cols, color) {
-    var ww = w / (cols * 1.9), hh = h / (rows * 2.4);
+    var ww = w / (cols * 2.5), hh = h / (rows * 3.0);
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         var wx = x + w * (0.18 + c * (0.64 / Math.max(1, cols - 1)));
@@ -193,11 +199,11 @@
     // windows (front + back), door on the front
     var rows = Math.max(1, f), cols = Math.max(2, Math.round(w / 2.2));
     if (p.detail > 1) {
-      windowGrid(m, -w / 2, 1.2, d / 2 + 0.02, w, bodyH - 1.3, rows, cols, '#3c3a33');
-      windowGrid(m, -w / 2, 1.2, -d / 2 - 0.12, w, bodyH - 1.3, rows, cols, '#33322c');
+      windowGrid(m, -w / 2, 1.2, d / 2 + 0.02, w, bodyH - 1.3, rows, cols, '#b7d9e4');
+      windowGrid(m, -w / 2, 1.2, -d / 2 - 0.12, w, bodyH - 1.3, rows, cols, '#a3c9d6');
     }
     box(m, -0.85, 0.45, d / 2 - 0.05, 1.7, 2.2, 0.16, pal.trim);
-    box(m, -0.55, 0.9, d / 2 + 0.1, 1.1, 1.7, 0.06, shade(pal.trim, 0.55));
+    box(m, -0.55, 0.9, d / 2 + 0.1, 1.1, 1.7, 0.06, '#8a5a33');
 
     // roof + chimney
     var roofH = 1.4 + Math.min(1.8, w * 0.12);
@@ -240,7 +246,7 @@
 
     // gate arch frame
     box(m, -1.1, 0, d / 2 - 0.5, 2.2, 2.4, 0.9, pal.trim);
-    box(m, -0.7, 0.05, d / 2 - 0.08, 1.4, 2.0, 0.12, shade(pal.trim, 0.45));
+    box(m, -0.7, 0.05, d / 2 - 0.08, 1.4, 2.0, 0.12, '#7a5632');
 
     // corner towers
     var towers = [[-w / 2 + 0.4, -d / 2 + 0.4], [w / 2 - 0.4, -d / 2 + 0.4], [-w / 2 + 0.4, d / 2 - 0.4], [w / 2 - 0.4, d / 2 - 0.4]];
@@ -258,8 +264,8 @@
     var kw = Math.max(3, w * 0.34), kd = Math.max(3, d * 0.34), kh = th + f * 0.55;
     box(m, -kw / 2, 0, -kd / 2, kw, kh, kd, shade(pal.stone, 1.02));
     crenellations(m, -kw / 2, kh, -kd / 2, kw, kd, 0.34, pal.stone2);
-    windowGrid(m, -kw / 2, kh * 0.32, kd / 2 + 0.02, kw, kh * 0.5, Math.max(1, f - 1), 2, '#2f2b26');
-    box(m, -0.65, 0, kd / 2 - 0.02, 1.3, 2.1, 0.1, shade(pal.trim, 0.5));
+    windowGrid(m, -kw / 2, kh * 0.32, kd / 2 + 0.02, kw, kh * 0.5, Math.max(1, f - 1), 2, '#a9c9d5');
+    box(m, -0.65, 0, kd / 2 - 0.02, 1.3, 2.1, 0.1, '#7a5632');
 
     steps(m, 0, d / 2 + 0.5, 2.2, 0.15, 2, pal.stone2);
     path(m, rnd, 0, d / 2 + 1.4, d / 2 + 9, 1.6, pal.path);
@@ -284,7 +290,7 @@
     // cella
     var cw = w * 0.55, cd = d * 0.6, ch = 2.2 + f * 1.25;
     box(m, -cw / 2, baseY, -cd / 2, cw, ch, cd, shade(pal.stone, 0.99));
-    box(m, -0.9, baseY, cd / 2 - 0.04, 1.8, ch * 0.6, 0.12, shade(pal.trim, 0.5));
+    box(m, -0.9, baseY, cd / 2 - 0.04, 1.8, ch * 0.6, 0.12, '#8a5a33');
 
     // colonnade around the cella
     var cols = Math.max(2, Math.round(w / 1.6));
@@ -354,7 +360,7 @@
     box(m, -1.4, 0, d / 2 + 0.4, 2.8, 0.25, 1.6, pal.roof);
     box(m, -1.2, 0, d / 2 + 0.3, 0.22, 1.0, 0.22, pal.trim);
     box(m, 0.98, 0, d / 2 + 0.3, 0.22, 1.0, 0.22, pal.trim);
-    box(m, -0.9, 0.9, d / 2 + 0.02, 1.8, 2.0, 0.1, shade(pal.accent, 0.55));
+    box(m, -0.9, 0.9, d / 2 + 0.02, 1.8, 2.0, 0.1, '#b9e4ef');
     steps(m, 0, d / 2 + 1.4, 2.6, 0.14, 2, pal.stone2);
     path(m, rnd, 0, d / 2 + 2.4, d / 2 + 9, 1.8, pal.path);
 
@@ -512,7 +518,8 @@
         pts.push(pr);
         depth += pr[2];
       }
-      var lit = 0.5 + 0.55 * Math.max(0, dot(n, light));
+      var lit = 0.78 + 0.28 * Math.max(0, dot(n, light));
+      if (!isFinite(lit)) lit = 0.8;
       var item = { pts: pts, depth: depth / poly.length, y: cen[1], color: f.c, lit: lit };
       if (f.tag === 'ground') base.push(item); else list.push(item);
     }

@@ -13,3 +13,6 @@ captures/
 
 # generated deploy bundle (npm run build)
 public/
+
+# blender backups
+*.blend1
