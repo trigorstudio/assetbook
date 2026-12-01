@@ -195,23 +195,6 @@ generated at `web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table 
 `streak`, `bolt`, `motion`, `streakPoint` — all take the canvas context first. They accept hex
 colours and are palette-aware.
 
-## WFC world
-
-The 3D tab is a single card: **WFC City**. Clicking it opens a walkable viewer generated with wave
-function collapse, in the spirit of [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse).
-
-- **Infinite** mode streams chunks around the camera as you move; **Seed + size** pins a seed and
-  limits the world to an N×N chunk square.
-- Controls: **WASD / arrows** move, **drag** to orbit, **wheel** to zoom, **⛶** toggles a
-  fullscreen preview of the world.
-- Each chunk collapses 16 road masks (straight, corner, T, cross, dead end) with N/E/S/W connector
-  matching; border cells are forced to through-roads so neighbouring chunks connect.
-- Blocks are filled with glass-banded towers, sidewalks, asphalt with lane dashes, curbs and
-  rooftop units.
-
-Renderer: `web/js/world3d.js` — painter's-algorithm Canvas 2D with near-plane clipping, chunk cache
-and a 30 fps timer loop. No WebGL, no dependencies.
-
 ## Sounds
 
 `web/js/sfx.js` synthesizes one-shots with WebAudio (oscillator chords, melodies, filtered noise and a generated reverb), so there are

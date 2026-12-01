@@ -296,25 +296,19 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : '2d';
+    state.view = name === 'voxel' ? 'voxel' : '2d';
     var voxel = state.view === 'voxel';
-    var three = state.view === '3d';
     document.body.classList.toggle('view-voxel', voxel);
-    document.body.classList.toggle('view-3d', three);
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
-    var threeView = $('#three-view');
-    if (threeView) threeView.hidden = !three;
 
     var nav2d = $('#nav-2d');
     var navVox = $('#nav-voxel');
-    var nav3d = $('#nav-3d');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !voxel && !three);
-      if (voxel || three) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !voxel);
+      if (voxel) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navVox) navVox.classList.toggle('is-active', voxel);
-    if (nav3d) nav3d.classList.toggle('is-active', three);
 
     if (voxel) {
       $('#view-title').textContent = t('voxel.title');
@@ -322,23 +316,14 @@
       var voxCount = (window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) ? VOXEL_MANIFEST.blocks.length : 0;
       $('#rail-note').textContent = voxCount + ' blocks · 16×16';
       players.forEach(function (p) { p.pause(); });
-      if (window.BuildLab) window.BuildLab.setActive(false);
       if (window.VoxelLab) window.VoxelLab.setActive(true);
-    } else if (three) {
-      $('#view-title').textContent = 'WFC world';
-      $('#view-sub').textContent = 'Walk an infinite city generated with wave function collapse — or pin a seed and a size.';
-      $('#rail-note').textContent = '1 world · infinite city';
-      players.forEach(function (p) { p.pause(); });
-      if (window.VoxelLab) window.VoxelLab.setActive(false);
-      if (window.BuildLab) window.BuildLab.setActive(true);
     } else {
-      if (window.BuildLab) window.BuildLab.setActive(false);
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       players.forEach(function (p, id) { if (inView.has(id) && state.motion) p.play(); });
       applyFilter();
       applyStaticLang();
     }
-    var hash = voxel ? '#/voxel' : three ? '#/3d' : '#/';
+    var hash = voxel ? '#/voxel' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -925,8 +910,6 @@
   if (nav2d) nav2d.addEventListener('click', function (ev) { ev.preventDefault(); setView('2d'); });
   var navVox = $('#nav-voxel');
   if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
-  var nav3d = $('#nav-3d');
-  if (nav3d) nav3d.addEventListener('click', function () { setView('3d'); });
 
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
