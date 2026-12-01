@@ -232,8 +232,8 @@ gallery also works from `file://`. `tools/build.mjs` also copies the raw GLBs to
 
 The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
-no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom,
-turntable and fullscreen.
+no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
+plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
 
 ## Algorithms
 

@@ -112,6 +112,8 @@
     el('p-theme').style.setProperty('--c', accent(prop.theme));
     var tags = el('p-tags');
     tags.innerHTML = (prop.tags || []).map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    var pathEl = el('p-path');
+    if (pathEl) pathEl.textContent = prop.glbPath || '';
     var pal = el('p-palette');
     pal.innerHTML = Object.keys(prop.colors || {}).map(function (k) {
       return '<i class="chip" style="--c:' + prop.colors[k] + '" title="' + k + ' ' + prop.colors[k] + '"></i>';
@@ -155,6 +157,24 @@
       var m = state.active ? models[state.active.id] : null;
       state.yaw = -0.6; state.pitch = 0.3; state.dist = m ? fitDist(m) : 4;
       renderFrame();
+    });
+
+    var dlBtn = el('p-dl');
+    if (dlBtn) dlBtn.addEventListener('click', function () {
+      var prop = state.active;
+      if (!prop || !prop.glb) return;
+      var bin = atob(prop.glb);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var blob = new Blob([bytes], { type: 'model/gltf-binary' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = prop.id + '.glb';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     });
 
     var fullBtn = el('p-full');
