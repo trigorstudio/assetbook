@@ -445,13 +445,187 @@
   }
 
   function mergeModel(dst, src, dy) {
-    for (var i = 0; i < src.faces.length; i++) {
-      var f = src.faces[i];
-      var v = [];
-      for (var k = 0; k < f.v.length; k++) v.push([f.v[k][0], f.v[k][1] + dy, f.v[k][2]]);
-      face(dst, v, f.c, f.tag);
+      for (var i = 0; i < src.faces.length; i++) {
+        var f = src.faces[i];
+        var v = [];
+        for (var k = 0; k < f.v.length; k++) v.push([f.v[k][0], f.v[k][1] + dy, f.v[k][2]]);
+        face(dst, v, f.c, f.tag);
+      }
     }
-  }
+
+    /* Perlin massing + WFC module layout for the building itself */
+    function buildPerlinMass(type, opts) {
+      var pal = PAL[type];
+      var rnd = rng(opts.seed + 53);
+      var noise = makePerlin(opts.seed + 211);
+      var GX = Math.max(4, Math.min(7, Math.round(opts.width / 1.7)));
+      var GZ = Math.max(4, Math.min(7, Math.round(opts.depth / 1.7)));
+      var BC = 1.35;
+      var floorH = 1.9;
+      var m = mesh();
+
+      // footprint from Perlin, with a guaranteed solid core
+      var mask = [], heights = [], levels = [];
+      var cxg = (GX - 1) / 2, czg = (GZ - 1) / 2;
+      for (var z = 0; z < GZ; z++) {
+        var mr = [], hr = [], lr = [];
+        for (var x = 0; x < GX; x++) {
+          var dx = (x - cxg) / Math.max(1, cxg), dz = (z - czg) / Math.max(1, czg);
+          var ellipse = dx * dx + dz * dz;
+          var f = fbm2(noise, x * 0.62 + 4.7, z * 0.62 + 9.1);
+          var solid = ellipse <= 1.15 && (f > -0.16 || ellipse < 0.35);
+          if (Math.abs(x - cxg) <= 1 && Math.abs(z - czg) <= 1) solid = true;
+          mr.push(solid);
+          var hf = fbm2(noise, x * 0.9 + 31.4, z * 0.9 + 17.2);
+          var fl = 1 + Math.round((hf * 0.5 + 0.5) * (opts.floors - 1) * 0.6);
+          fl = Math.max(1, Math.min(opts.floors + 1, fl));
+          lr.push(fl);
+          hr.push(1.2 + fl * floorH);
+        }
+        mask.push(mr); heights.push(hr); levels.push(lr);
+      }
+
+      // WFC over the footprint: solid roof block / open courtyard / tower
+      var SOLID = 0, COURT = 1, TWR = 2;
+      var M_RULES = [[0, 1, 2], [1, 0], [2, 0]];
+      function mCompat(a, b) { return M_RULES[a].indexOf(b) >= 0 && M_RULES[b].indexOf(a) >= 0; }
+
+      var dom = [], isEdge = [];
+      for (var z2 = 0; z2 < GZ; z2++) {
+        var dr = [], er = [];
+        for (var x2 = 0; x2 < GX; x2++) {
+          var edge = false;
+          if (mask[z2][x2]) {
+            if (x2 === 0 || z2 === 0 || x2 === GX - 1 || z2 === GZ - 1) edge = true;
+            else if (!mask[z2 - 1][x2] || !mask[z2 + 1][x2] || !mask[z2][x2 - 1] || !mask[z2][x2 + 1]) edge = true;
+          }
+          er.push(edge);
+          if (!mask[z2][x2]) dr.push([]);
+          else if (edge) dr.push([SOLID, TWR]);
+          else dr.push([SOLID, COURT]);
+        }
+        dom.push(dr);
+        isEdge.push(er);
+      }
+      dom[Math.floor(GZ / 2)][Math.floor(GX / 2)] = [SOLID];
+
+      var guard = 0;
+      while (guard++ < 3000) {
+        var best = null, bl = 9;
+        for (var gz = 0; gz < GZ; gz++) {
+          for (var gx = 0; gx < GX; gx++) {
+            var l = dom[gz][gx].length;
+            if (l > 1 && l < bl) { bl = l; best = [gx, gz]; }
+          }
+        }
+        if (!best) break;
+        var px = best[0], pz = best[1];
+        var options = dom[pz][px];
+        var w = { 0: 0.6, 1: 0.33, 2: 0.07 };
+        var tot = 0;
+        for (var oi = 0; oi < options.length; oi++) tot += w[options[oi]];
+        var pick = rnd() * tot, acc = 0, chosen = options[0];
+        for (var oj = 0; oj < options.length; oj++) {
+          acc += w[options[oj]];
+          if (pick <= acc) { chosen = options[oj]; break; }
+        }
+        dom[pz][px] = [chosen];
+
+        var nb = [[px - 1, pz], [px + 1, pz], [px, pz - 1], [px, pz + 1]];
+        for (var ni = 0; ni < nb.length; ni++) {
+          var nx = nb[ni][0], nz = nb[ni][1];
+          if (nx < 0 || nz < 0 || nx >= GX || nz >= GZ) continue;
+          if (dom[nz][nx].length <= 1) continue;
+          var keep = [];
+          for (var fi = 0; fi < dom[nz][nx].length; fi++) {
+            if (mCompat(chosen, dom[nz][nx][fi])) keep.push(dom[nz][nx][fi]);
+          }
+          if (keep.length) dom[nz][nx] = keep;
+        }
+      }
+
+      // render blocks
+      var counts = { blocks: 0, courtyards: 0, towers: 0, roofs: 0 };
+      var doorX = 0, doorZ = null, doorCellZ = -1;
+
+      for (var bz = 0; bz < GZ; bz++) {
+        for (var bx = 0; bx < GX; bx++) {
+          if (!mask[bz][bx]) continue;
+          var wx = (bx - cxg) * BC;
+          var wz = (bz - czg) * BC;
+          var tile = dom[bz][bx][0];
+          var h = heights[bz][bx];
+
+          if (tile === COURT) {
+            face(m, [
+              [wx - BC / 2, 0.14, wz + BC / 2],
+              [wx + BC / 2, 0.14, wz + BC / 2],
+              [wx + BC / 2, 0.14, wz - BC / 2],
+              [wx - BC / 2, 0.14, wz - BC / 2]
+            ], pal.path);
+            counts.courtyards++;
+            if (opts.detail > 5) {
+              box(m, wx - 0.12, 0.14, wz - 0.12, 0.24, 1.0, 0.24, '#6b4a2f');
+              box(m, wx - 0.5, 0.14 + 0.95, wz - 0.5, 1.0, 0.45, 1.0, '#4f7f45');
+            }
+            continue;
+          }
+
+          var isTower = tile === TWR;
+          if (isTower) h += BC * 1.6;
+          box(m, wx - BC / 2, 0, wz - BC / 2, BC, h, BC, pal.stone);
+          counts.blocks++;
+          if (isTower) counts.towers++;
+
+          // roof
+          if (type === 'house' && !isTower) {
+            pyramid(m, wx - BC / 2 - 0.1, wz - BC / 2 - 0.1, h + 0.45, BC + 0.2, BC + 0.2, 0.8, pal.roof);
+          } else if (isTower) {
+            pyramid(m, wx - BC / 2 - 0.05, wz - BC / 2 - 0.05, h + 0.45, BC + 0.1, BC + 0.1, 1.5, pal.roof);
+          } else {
+            box(m, wx - BC / 2 - 0.06, h + 0.45, wz - BC / 2 - 0.06, BC + 0.12, 0.16, BC + 0.12, pal.roof);
+            counts.roofs++;
+            if (type === 'castle' && isEdge[bz][bx]) {
+              box(m, wx - BC / 2, h + 0.61, wz + BC / 2 - 0.24, 0.38, 0.4, 0.38, pal.stone2);
+              box(m, wx + BC / 2 - 0.38, h + 0.61, wz + BC / 2 - 0.24, 0.38, 0.4, 0.38, pal.stone2);
+            } else if (type === 'temple') {
+              box(m, wx - 0.16, h + 0.61, wz - 0.16, 0.32, 1.6, 0.32, pal.trim);
+            } else if (type === 'tower' && isEdge[bz][bx] && rnd() < 0.4) {
+              box(m, wx - 0.07, h + 0.61, wz - 0.07, 0.14, 1.8, 0.14, pal.trim);
+            }
+          }
+
+          // windows on outward faces
+          if (opts.detail > 1 && dom[bz][bx].length === 1) {
+            var glass = '#b7d9e4';
+            var rows = Math.max(1, Math.round(h / 3.2));
+            for (var r = 0; r < rows; r++) {
+              var wy = 1.6 + r * 2.1;
+              if (wy + 0.6 > h) break;
+              if (bz === GZ - 1 || !mask[bz + 1][bx]) box(m, wx - 0.32, wy, wz + BC / 2 + 0.01, 0.64, 0.62, 0.06, glass);
+              if (bz === 0 || !mask[bz - 1][bx]) box(m, wx - 0.32, wy, wz - BC / 2 - 0.06, 0.64, 0.62, 0.06, glass);
+              if (bx === 0 || !mask[bz][bx - 1]) box(m, wx - BC / 2 - 0.06, wy, wz - 0.32, 0.06, 0.62, 0.64, glass);
+              if (bx === GX - 1 || !mask[bz][bx + 1]) box(m, wx + BC / 2 + 0.01, wy, wz - 0.32, 0.06, 0.62, 0.64, glass);
+            }
+          }
+
+          // remember the southern solid cell for the door
+          if (isEdge[bz][bx] && bz > doorCellZ && !(bz === GZ - 1 && false)) {
+            doorCellZ = bz;
+            doorX = wx;
+            doorZ = wz + BC / 2;
+          }
+        }
+      }
+
+      if (doorZ === null) {
+        doorZ = BC / 2;
+        doorX = 0;
+      }
+      box(m, doorX - 0.6, 0, doorZ + 0.01, 1.2, 2.1, 0.1, '#6b4a2f');
+
+      return { m: m, doorX: doorX, doorZ: doorZ, elements: counts, half: (Math.max(GX, GZ) * BC) / 2 };
+    }
 
   function buildLevel(type, opts) {
     var pal = PAL[type];
@@ -474,7 +648,10 @@
 
     var m = mesh();
     var cx = Math.floor(N / 2), cz = Math.floor(N / 2);
-    var padR = Math.max(1, Math.ceil((Math.max(opts.width, opts.depth) / 2 + 1.6) / cell));
+
+    // the building layout itself is Perlin massing + WFC modules
+    var mass = buildPerlinMass(type, opts);
+    var padR = Math.max(1, Math.ceil((mass.half + 1.6) / cell));
     var padLevel = heights[cz][cx];
 
     // flatten the building pad so the 3D element sits properly
@@ -594,18 +771,18 @@
 
     // the building itself, raised to the flattened pad
     var padY = padLevel * 0.8;
-    var b = GEN[type]({ seed: opts.seed, width: opts.width, depth: opts.depth, floors: opts.floors, detail: opts.detail, inLevel: true }, rnd);
-    mergeModel(m, b.m, padY);
+    mergeModel(m, mass.m, padY);
 
     // short approach from the door to the WFC avenue on the pad edge
-    var doorZ = opts.depth / 2 + 1.0;
+    var doorZ = mass.doorZ + 0.9;
+    var doorX = mass.doorX;
     var frontZ = (cz + padR + 0.5 - (N - 1) / 2) * cell;
     if (frontZ > doorZ) {
       face(m, [
-        [-0.85, padY + 0.07, frontZ],
-        [0.85, padY + 0.07, frontZ],
-        [0.85, padY + 0.07, doorZ],
-        [-0.85, padY + 0.07, doorZ]
+        [doorX - 0.85, padY + 0.07, frontZ],
+        [doorX + 0.85, padY + 0.07, frontZ],
+        [doorX + 0.85, padY + 0.07, doorZ],
+        [doorX - 0.85, padY + 0.07, doorZ]
       ], pal.path);
     }
 
@@ -621,7 +798,9 @@
         trees: counts.trees,
         rocks: counts.rocks,
         lamps: counts.lamps,
-        building: 1
+        blocks: mass.elements.blocks,
+        courts: mass.elements.courtyards,
+        towers: mass.elements.towers
       }
     };
   }
