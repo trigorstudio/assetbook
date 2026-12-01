@@ -1,0 +1,14 @@
+{
+  "id": "fairy",
+  "name": "Fairy",
+  "category": "status",
+  "tags": ["status", "buff", "fairy", "heal"],
+  "description": "A tiny fairy circles the target trailing sparkles. Appears, keeps orbiting, then flutters away. Start / loop / end states.",
+  "duration": 3.4,
+  "blend": "lighter",
+  "order": 7,
+  "colors": { "primary": "#ffb8f0", "secondary": "#eaffff" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.45, "loop": 0.8, "end": 0.55 },
+  "sfx": "holy"
+}

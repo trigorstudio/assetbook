@@ -12,8 +12,8 @@ previews, retune the two colours, inspect the impact timeline, then drop the fil
 
 ## Why
 
-- **49 effects, 11 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
-  dark, nature, chaos and status auras.
+- **55 effects, 11 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
+  dark, nature, chaos and status auras (debuffs and buffs).
 - **Agent-readable** — a JSON manifest and an effect contract an LLM can follow without opening
   a canvas.
 - **Playable parameters** — two hex colours per effect, hit count, random spread *and* starting

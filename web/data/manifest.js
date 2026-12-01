@@ -2,15 +2,15 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T09:57:47.680Z",
+  "generatedAt": "2026-12-01T09:59:54.531Z",
   "stage": {
     "width": 320,
     "height": 180
   },
   "stats": {
-    "effects": 49,
+    "effects": 55,
     "categories": 11,
-    "totalDuration": 59.64
+    "totalDuration": 78.04
   },
   "categories": [
     {
@@ -2027,6 +2027,222 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/regen",
       "file": "assets/effects/2d/status/regen/regen.js",
       "metaFile": "assets/effects/2d/status/regen/meta.json"
+    },
+    {
+      "id": "fairy",
+      "name": "Fairy",
+      "category": "status",
+      "tags": [
+        "status",
+        "buff",
+        "fairy",
+        "heal"
+      ],
+      "description": "A tiny fairy circles the target trailing sparkles. Appears, keeps orbiting, then flutters away. Start / loop / end states.",
+      "duration": 3.4,
+      "blend": "lighter",
+      "order": 7,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffb8f0",
+        "secondary": "#eaffff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.45,
+        "loop": 0.8,
+        "end": 0.55
+      },
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/fairy",
+      "file": "assets/effects/2d/status/fairy/fairy.js",
+      "metaFile": "assets/effects/2d/status/fairy/meta.json"
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "category": "status",
+      "tags": [
+        "status",
+        "buff",
+        "haste",
+        "speed"
+      ],
+      "description": "Cyan wind streaks whip around the target in the direction of travel. Spins up, keeps rushing, then settles. Start / loop / end states.",
+      "duration": 2.5,
+      "blend": "lighter",
+      "order": 8,
+      "loopable": true,
+      "colors": {
+        "primary": "#6fe9ff",
+        "secondary": "#e0fbff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.3,
+        "loop": 0.6,
+        "end": 0.4
+      },
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/haste",
+      "file": "assets/effects/2d/status/haste/haste.js",
+      "metaFile": "assets/effects/2d/status/haste/meta.json"
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "category": "status",
+      "tags": [
+        "status",
+        "buff",
+        "shield",
+        "protection"
+      ],
+      "description": "A hexagonal barrier snaps up around the target and shimmers while it holds, then cracks and falls. Start / loop / end states.",
+      "duration": 3.6,
+      "blend": "lighter",
+      "order": 9,
+      "loopable": true,
+      "colors": {
+        "primary": "#8fb8ff",
+        "secondary": "#eaf2ff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.4,
+        "loop": 0.9,
+        "end": 0.5
+      },
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/shield",
+      "file": "assets/effects/2d/status/shield/shield.js",
+      "metaFile": "assets/effects/2d/status/shield/meta.json"
+    },
+    {
+      "id": "power-charge",
+      "name": "Power Charge",
+      "category": "status",
+      "tags": [
+        "status",
+        "buff",
+        "charge",
+        "energy"
+      ],
+      "description": "Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states.",
+      "duration": 2.95,
+      "blend": "lighter",
+      "order": 10,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffe066",
+        "secondary": "#fff6c8"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.35,
+        "loop": 0.7,
+        "end": 0.5
+      },
+      "sfx": "thunder",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/power-charge",
+      "file": "assets/effects/2d/status/power-charge/power-charge.js",
+      "metaFile": "assets/effects/2d/status/power-charge/meta.json"
+    },
+    {
+      "id": "might",
+      "name": "Might",
+      "category": "status",
+      "tags": [
+        "status",
+        "buff",
+        "rage",
+        "aura"
+      ],
+      "description": "A red battle aura pulses around the target with shockwaves and rising embers. Ignites, keeps pulsing, then burns out. Start / loop / end states.",
+      "duration": 2.7,
+      "blend": "lighter",
+      "order": 11,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff5a4a",
+        "secondary": "#ffd0a0"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.3,
+        "loop": 0.65,
+        "end": 0.45
+      },
+      "sfx": "fire",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/might",
+      "file": "assets/effects/2d/status/might/might.js",
+      "metaFile": "assets/effects/2d/status/might/meta.json"
+    },
+    {
+      "id": "focus",
+      "name": "Focus",
+      "category": "status",
+      "tags": [
+        "status",
+        "buff",
+        "focus",
+        "concentration"
+      ],
+      "description": "Calm rings and orbiting runes lock the mind in place. Appears, circles steadily, then dissolves. Start / loop / end states.",
+      "duration": 3.25,
+      "blend": "lighter",
+      "order": 12,
+      "loopable": true,
+      "colors": {
+        "primary": "#a98cff",
+        "secondary": "#e8e0ff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.4,
+        "loop": 0.8,
+        "end": 0.45
+      },
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/focus",
+      "file": "assets/effects/2d/status/focus/focus.js",
+      "metaFile": "assets/effects/2d/status/focus/meta.json"
     }
   ]
 };

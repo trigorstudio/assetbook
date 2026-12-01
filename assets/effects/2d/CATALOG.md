@@ -1,6 +1,6 @@
 # Catalogue — Effets 2D
 
-> Généré par `tools/build.mjs` le 2026-12-01 · 49 effets · 11 catégories · 59.64 s cumulées.
+> Généré par `tools/build.mjs` le 2026-12-01 · 55 effets · 11 catégories · 78.04 s cumulées.
 
 Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).
 
@@ -110,7 +110,7 @@ Poison, feuilles, lianes
 | **Hex Burst** — Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique. | `hex-burst` | 0.85s | `#ff4d8d` `#ffd27a` | 0.16 | thunder | `assets/effects/2d/chaos/hex-burst/hex-burst.js` |
 | **Wild Surge** — Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe. | `wild-surge` | 1.15s | `#ff3d7f` `#9dffb0` | 0.28 · 0.52 · 0.76 | thunder | `assets/effects/2d/chaos/wild-surge/wild-surge.js` |
 
-## Status (6)
+## Status (12)
 
 Auras à trois états — début, loop, fin : stun, poison, brûlure, gel
 
@@ -122,6 +122,12 @@ Auras à trois états — début, loop, fin : stun, poison, brûlure, gel
 | **Frozen** — Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states. | `frozen` | 3.15s | `#8fdcff` `#e8fbff` | — | ice | `assets/effects/2d/status/frozen/frozen.js` |
 | **Bleed** — A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states. | `bleed` | 2.9s | `#ff5964` `#ffc2c8` | — | impact | `assets/effects/2d/status/bleed/bleed.js` |
 | **Regen** — A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states. | `regen` | 3.1s | `#9dffb0` `#fff0b0` | — | holy | `assets/effects/2d/status/regen/regen.js` |
+| **Fairy** — A tiny fairy circles the target trailing sparkles. Appears, keeps orbiting, then flutters away. Start / loop / end states. | `fairy` | 3.4s | `#ffb8f0` `#eaffff` | — | holy | `assets/effects/2d/status/fairy/fairy.js` |
+| **Haste** — Cyan wind streaks whip around the target in the direction of travel. Spins up, keeps rushing, then settles. Start / loop / end states. | `haste` | 2.5s | `#6fe9ff` `#e0fbff` | — | utility | `assets/effects/2d/status/haste/haste.js` |
+| **Shield** — A hexagonal barrier snaps up around the target and shimmers while it holds, then cracks and falls. Start / loop / end states. | `shield` | 3.6s | `#8fb8ff` `#eaf2ff` | — | holy | `assets/effects/2d/status/shield/shield.js` |
+| **Power Charge** — Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states. | `power-charge` | 2.95s | `#ffe066` `#fff6c8` | — | thunder | `assets/effects/2d/status/power-charge/power-charge.js` |
+| **Might** — A red battle aura pulses around the target with shockwaves and rising embers. Ignites, keeps pulsing, then burns out. Start / loop / end states. | `might` | 2.7s | `#ff5a4a` `#ffd0a0` | — | fire | `assets/effects/2d/status/might/might.js` |
+| **Focus** — Calm rings and orbiting runes lock the mind in place. Appears, circles steadily, then dissolves. Start / loop / end states. | `focus` | 3.25s | `#a98cff` `#e8e0ff` | — | utility | `assets/effects/2d/status/focus/focus.js` |
 
 ## Utilitaire (0)
 

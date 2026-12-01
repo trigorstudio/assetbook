@@ -1,0 +1,14 @@
+{
+  "id": "shield",
+  "name": "Shield",
+  "category": "status",
+  "tags": ["status", "buff", "shield", "protection"],
+  "description": "A hexagonal barrier snaps up around the target and shimmers while it holds, then cracks and falls. Start / loop / end states.",
+  "duration": 3.6,
+  "blend": "lighter",
+  "order": 9,
+  "colors": { "primary": "#8fb8ff", "secondary": "#eaf2ff" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.4, "loop": 0.9, "end": 0.5 },
+  "sfx": "holy"
+}

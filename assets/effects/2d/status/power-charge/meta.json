@@ -1,0 +1,14 @@
+{
+  "id": "power-charge",
+  "name": "Power Charge",
+  "category": "status",
+  "tags": ["status", "buff", "charge", "energy"],
+  "description": "Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states.",
+  "duration": 2.95,
+  "blend": "lighter",
+  "order": 10,
+  "colors": { "primary": "#ffe066", "secondary": "#fff6c8" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.35, "loop": 0.7, "end": 0.5 },
+  "sfx": "thunder"
+}

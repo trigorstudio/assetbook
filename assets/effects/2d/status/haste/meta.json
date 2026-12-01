@@ -1,0 +1,14 @@
+{
+  "id": "haste",
+  "name": "Haste",
+  "category": "status",
+  "tags": ["status", "buff", "haste", "speed"],
+  "description": "Cyan wind streaks whip around the target in the direction of travel. Spins up, keeps rushing, then settles. Start / loop / end states.",
+  "duration": 2.5,
+  "blend": "lighter",
+  "order": 8,
+  "colors": { "primary": "#6fe9ff", "secondary": "#e0fbff" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.3, "loop": 0.6, "end": 0.4 },
+  "sfx": "utility"
+}
