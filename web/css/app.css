@@ -326,29 +326,6 @@ body.no-scroll { overflow: hidden; }
 .lang:hover { color: var(--ink); border-color: #3a404e; }
 .lang:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 
-.viewtabs {
-  display: inline-flex;
-  margin-top: 10px;
-  padding: 2px;
-  gap: 2px;
-  background: #111319;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.viewtab {
-  border: 0;
-  background: transparent;
-  color: var(--dim);
-  font: 500 10px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.viewtab:hover { color: var(--ink); }
-.viewtab.is-on { background: #1d212b; color: var(--ink); }
-
 button.nav__item {
   background: transparent;
   border: 0;

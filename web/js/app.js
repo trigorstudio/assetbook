@@ -303,11 +303,6 @@
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
 
-    $$('.viewtab').forEach(function (b) {
-      var on = b.dataset.view === state.view;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-selected', String(on));
-    });
     var nav2d = $('#nav-2d');
     var navVox = $('#nav-voxel');
     if (nav2d) {
@@ -914,9 +909,6 @@
     applyFilter();
   });
 
-  $$('.viewtab').forEach(function (b) {
-    b.addEventListener('click', function () { setView(b.dataset.view); });
-  });
   var nav2d = $('#nav-2d');
   if (nav2d) nav2d.addEventListener('click', function (ev) { ev.preventDefault(); setView('2d'); });
   var navVox = $('#nav-voxel');
