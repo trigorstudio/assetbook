@@ -81,6 +81,7 @@
       'cat.dark': 'Dark',
       'cat.nature': 'Nature',
       'cat.chaos': 'Chaos',
+      'cat.status': 'Status',
       'cat.utility': 'Utility'
     },
     fr: {
@@ -160,6 +161,7 @@
       'cat.dark': 'Ténèbres',
       'cat.nature': 'Nature',
       'cat.chaos': 'Chaos',
+      'cat.status': 'Statut',
       'cat.utility': 'Utilitaire'
     },
     zh: {
@@ -239,6 +241,7 @@
       'cat.dark': '黑暗',
       'cat.nature': '自然',
       'cat.chaos': '混沌',
+      'cat.status': '状态',
       'cat.utility': '辅助'
     },
     ja: {
@@ -318,6 +321,7 @@
       'cat.dark': '闇',
       'cat.nature': '自然',
       'cat.chaos': '混沌',
+      'cat.status': '状態',
       'cat.utility': 'ユーティリティ'
     },
     es: {
@@ -397,6 +401,7 @@
       'cat.dark': 'Oscuro',
       'cat.nature': 'Naturaleza',
       'cat.chaos': 'Caos',
+      'cat.status': 'Estado',
       'cat.utility': 'Utilidad'
     }
   };

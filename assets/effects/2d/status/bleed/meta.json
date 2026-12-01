@@ -1,0 +1,14 @@
+{
+  "id": "bleed",
+  "name": "Bleed",
+  "category": "status",
+  "tags": ["status", "bleed", "dot", "wound"],
+  "description": "A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states.",
+  "duration": 2.9,
+  "blend": "lighter",
+  "order": 5,
+  "colors": { "primary": "#ff5964", "secondary": "#ffc2c8" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.3, "loop": 0.7, "end": 0.5 },
+  "sfx": "impact"
+}

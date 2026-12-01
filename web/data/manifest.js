@@ -2,15 +2,15 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T09:53:21.723Z",
+  "generatedAt": "2026-12-01T09:57:47.680Z",
   "stage": {
     "width": 320,
     "height": 180
   },
   "stats": {
-    "effects": 43,
-    "categories": 10,
-    "totalDuration": 42.04
+    "effects": 49,
+    "categories": 11,
+    "totalDuration": 59.64
   },
   "categories": [
     {
@@ -68,6 +68,12 @@ window.EFFECT_MANIFEST = {
       "blurb": "Énergie instable, runes, explosions anarchiques"
     },
     {
+      "key": "status",
+      "label": "Status",
+      "color": "#7fd7c4",
+      "blurb": "Auras à trois états — début, loop, fin : stun, poison, brûlure, gel"
+    },
+    {
       "key": "utility",
       "label": "Utilitaire",
       "color": "#a8b0c2",
@@ -105,6 +111,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "slash",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -147,6 +154,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "slash",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -194,6 +202,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "slash",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -231,6 +240,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "impact",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -268,6 +278,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "impact",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -305,6 +316,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "weapon",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -342,6 +354,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "weapon",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -379,6 +392,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "weapon",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -416,6 +430,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "weapon",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -453,6 +468,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "impact",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -500,6 +516,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "slash",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -537,6 +554,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "weapon",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -574,6 +592,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "fire",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -611,6 +630,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "fire",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -648,6 +668,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "fire",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -685,6 +706,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "fire",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -716,6 +738,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "ambient",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -753,6 +776,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "fire",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -790,6 +814,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "ice",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -827,6 +852,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "ice",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -894,6 +920,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "ice",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -925,6 +952,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "ambient",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -962,6 +990,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "thunder",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1009,6 +1038,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "thunder",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1046,6 +1076,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "thunder",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1077,6 +1108,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "ambient",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1114,6 +1146,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "holy",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1151,6 +1184,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "holy",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1188,6 +1222,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "holy",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1225,6 +1260,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "holy",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1267,6 +1303,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "holy",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1304,6 +1341,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "dark",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1341,6 +1379,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "dark",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1383,6 +1422,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "dark",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1420,6 +1460,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "dark",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1457,6 +1498,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "nature",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1494,6 +1536,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "nature",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1561,6 +1604,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "nature",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1598,6 +1642,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "nature",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1635,6 +1680,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "nature",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1672,6 +1718,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "dark",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1709,6 +1756,7 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "thunder",
       "engine": "canvas2d",
       "stage": "320x180",
@@ -1756,12 +1804,229 @@ window.EFFECT_MANIFEST = {
         "count": 1,
         "spread": 0
       },
+      "status": null,
       "sfx": "thunder",
       "engine": "canvas2d",
       "stage": "320x180",
       "path": "assets/effects/2d/chaos/wild-surge",
       "file": "assets/effects/2d/chaos/wild-surge/wild-surge.js",
       "metaFile": "assets/effects/2d/chaos/wild-surge/meta.json"
+    },
+    {
+      "id": "stun",
+      "name": "Stun",
+      "category": "status",
+      "tags": [
+        "status",
+        "stun",
+        "control",
+        "debuff"
+      ],
+      "description": "Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states.",
+      "duration": 2.7,
+      "blend": "lighter",
+      "order": 1,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffd76a",
+        "secondary": "#fff4c8"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.3,
+        "loop": 0.65,
+        "end": 0.45
+      },
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/stun",
+      "file": "assets/effects/2d/status/stun/stun.js",
+      "metaFile": "assets/effects/2d/status/stun/meta.json"
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "category": "status",
+      "tags": [
+        "status",
+        "poison",
+        "dots",
+        "debuff"
+      ],
+      "description": "Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states.",
+      "duration": 3.25,
+      "blend": "lighter",
+      "order": 2,
+      "loopable": true,
+      "colors": {
+        "primary": "#7be07a",
+        "secondary": "#d6ffb0"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.35,
+        "loop": 0.8,
+        "end": 0.5
+      },
+      "sfx": "nature",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/poison",
+      "file": "assets/effects/2d/status/poison/poison.js",
+      "metaFile": "assets/effects/2d/status/poison/meta.json"
+    },
+    {
+      "id": "burn",
+      "name": "Burn",
+      "category": "status",
+      "tags": [
+        "status",
+        "burn",
+        "fire",
+        "dots"
+      ],
+      "description": "Flames ignite at the target, keep licking upward, then smoke out. Start / loop / end states.",
+      "duration": 2.5,
+      "blend": "lighter",
+      "order": 3,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff8a3c",
+        "secondary": "#ffd9a0"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.25,
+        "loop": 0.6,
+        "end": 0.45
+      },
+      "sfx": "fire",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/burn",
+      "file": "assets/effects/2d/status/burn/burn.js",
+      "metaFile": "assets/effects/2d/status/burn/meta.json"
+    },
+    {
+      "id": "frozen",
+      "name": "Frozen",
+      "category": "status",
+      "tags": [
+        "status",
+        "frozen",
+        "ice",
+        "debuff"
+      ],
+      "description": "Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states.",
+      "duration": 3.15,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#8fdcff",
+        "secondary": "#e8fbff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.35,
+        "loop": 0.75,
+        "end": 0.55
+      },
+      "sfx": "ice",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/frozen",
+      "file": "assets/effects/2d/status/frozen/frozen.js",
+      "metaFile": "assets/effects/2d/status/frozen/meta.json"
+    },
+    {
+      "id": "bleed",
+      "name": "Bleed",
+      "category": "status",
+      "tags": [
+        "status",
+        "bleed",
+        "dot",
+        "wound"
+      ],
+      "description": "A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states.",
+      "duration": 2.9,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff5964",
+        "secondary": "#ffc2c8"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.3,
+        "loop": 0.7,
+        "end": 0.5
+      },
+      "sfx": "impact",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/bleed",
+      "file": "assets/effects/2d/status/bleed/bleed.js",
+      "metaFile": "assets/effects/2d/status/bleed/meta.json"
+    },
+    {
+      "id": "regen",
+      "name": "Regen",
+      "category": "status",
+      "tags": [
+        "status",
+        "regen",
+        "heal",
+        "buff"
+      ],
+      "description": "A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states.",
+      "duration": 3.1,
+      "blend": "lighter",
+      "order": 6,
+      "loopable": true,
+      "colors": {
+        "primary": "#9dffb0",
+        "secondary": "#fff0b0"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": {
+        "start": 0.4,
+        "loop": 0.75,
+        "end": 0.45
+      },
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/status/regen",
+      "file": "assets/effects/2d/status/regen/regen.js",
+      "metaFile": "assets/effects/2d/status/regen/meta.json"
     }
   ]
 };

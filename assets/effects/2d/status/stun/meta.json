@@ -1,0 +1,14 @@
+{
+  "id": "stun",
+  "name": "Stun",
+  "category": "status",
+  "tags": ["status", "stun", "control", "debuff"],
+  "description": "Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states.",
+  "duration": 2.7,
+  "blend": "lighter",
+  "order": 1,
+  "colors": { "primary": "#ffd76a", "secondary": "#fff4c8" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.3, "loop": 0.65, "end": 0.45 },
+  "sfx": "utility"
+}

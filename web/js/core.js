@@ -457,7 +457,14 @@
       : ['#ffb35c', '#ffe9c4'];
     this.plan = null;
     this._onImpact = null;
+    this._onEnd = null;
     this.cycle = 0;
+    this.status = meta.status || null;
+    this.phase = 'start';
+    this.phaseT = 0;
+    this.loopIndex = 0;
+    this.pendingEnd = false;
+    this.started = false;
     this.buildPlan();
     this.ensure();
   }
@@ -508,6 +515,107 @@
       }
     }
     this.plan = { n: n, spread: spread, repeats: repeats, hits: hits };
+  };
+
+  /* Status effects: begin() wakes the effect, finish() ends it after the current loop. */
+  Player.prototype.begin = function () {
+    if (!this.status) { this.play(); return this; }
+    this.started = true;
+    this.ended = false;
+    this.playing = true;
+    this.phase = 'start';
+    this.phaseT = 0;
+    this.loopIndex = 0;
+    this.pendingEnd = false;
+    this.time = 0;
+    this.t = 0;
+    this.render();
+    return this;
+  };
+
+  Player.prototype.finish = function () {
+    if (this.status) this.pendingEnd = true;
+    return this;
+  };
+
+  Player.prototype.onEnd = function (cb) {
+    this._onEnd = cb;
+    return this;
+  };
+
+  Player.prototype.updateStatus = function (dt) {
+    if (!this.playing) return;
+    var st = this.status;
+    var step = dt * (this.opts.speed || 1);
+    this.time += step;
+    if (this.phase === 'start') {
+      this.phaseT += step / Math.max(0.01, st.start);
+      if (this.phaseT >= 1) {
+        if (this.pendingEnd) {
+          this.phase = 'end';
+          this.phaseT = 0;
+        } else {
+          this.phase = 'loop';
+          this.phaseT = 0;
+          this.loopIndex = 0;
+        }
+      }
+    } else if (this.phase === 'loop') {
+      this.phaseT += step / Math.max(0.01, st.loop);
+      while (this.phaseT >= 1) {
+        this.phaseT -= 1;
+        this.loopIndex++;
+        if (this.pendingEnd) {
+          this.phase = 'end';
+          this.phaseT = 0;
+          break;
+        }
+      }
+    } else if (this.phase === 'end') {
+      this.phaseT += step / Math.max(0.01, st.end);
+      if (this.phaseT >= 1) {
+        this.phaseT = 1;
+        this.playing = false;
+        this.ended = true;
+        if (this._onEnd) this._onEnd();
+      }
+    }
+    this.t = clamp01(this.time / Math.max(0.01, this.meta.duration));
+  };
+
+  Player.prototype.renderStatus = function () {
+    var ctx = this.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    backdrop(ctx, W, H, this.opts.bg);
+    if (!this.instance || this.instance.error) return;
+
+    var st = this.status;
+    var phase = this.phase;
+    var pt = this.phaseT;
+    if (!this.started) {
+      // preview mode: start -> 3 loops -> end, driven by t
+      var p = this.t * this.meta.duration;
+      if (p < st.start) {
+        phase = 'start';
+        pt = st.start ? p / st.start : 1;
+      } else if (p < st.start + st.loop * 3) {
+        phase = 'loop';
+        pt = ((p - st.start) % st.loop) / st.loop;
+      } else {
+        phase = 'end';
+        pt = clamp01((p - st.start - st.loop * 3) / st.end);
+      }
+    }
+
+    var fn = this.instance[phase];
+    ctx.save();
+    ctx.globalCompositeOperation = this.meta.blend === 'source-over' ? 'source-over' : 'lighter';
+    if (fn) fn.call(this.instance, ctx, clamp01(pt));
+    ctx.restore();
   };
 
   Player.prototype.ensure = function () {
@@ -575,7 +683,9 @@
   };
 
   Player.prototype.update = function (dt) {
-    if (!this.playing || !this.instance || this.instance.error) return;
+    if (!this.instance || this.instance.error) return;
+    if (this.status && this.started) { this.updateStatus(dt); return; }
+    if (!this.playing) return;
     var dur = Math.max(0.08, this.meta.duration);
     var cycle = dur + (this.opts.gap || 0);
     var prev = this.t;
@@ -672,6 +782,7 @@
   };
 
   Player.prototype.render = function () {
+    if (this.status) return this.renderStatus();
     var ctx = this.ctx;
     var w = W, h = H;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -722,6 +833,7 @@
     },
     get: function (id) { return registry.get(id); },
     player: function (canvas, meta, opts) { return new Player(canvas, meta, opts); },
+    status: function (canvas, meta, opts) { return new Player(canvas, meta, opts); },
     Player: Player,
     has: function (id) { return registry.has(id); },
     rng: rng, clamp01: clamp01, lerp: lerp, span: span, smoothstep: smoothstep, mix: mix,

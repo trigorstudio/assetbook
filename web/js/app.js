@@ -531,6 +531,25 @@
     var baseHits = (e.impact && e.impact.count) || 1;
     var baseSpread = (e.impact && e.impact.spread) || 0;
     var times = (e.impact && e.impact.times) || [];
+    if (e.status) {
+      return [
+        '<!-- ASSET BOOK · ' + e.name + ' (status) -->',
+        '<script src="web/js/core.js"><\\/script>',
+        '<script src="' + e.file + '"><\\/script>',
+        '',
+        '<canvas id="fx" width="320" height="180"></canvas>',
+        '<script>',
+        '  const meta = {',
+        '    id: "' + e.id + '", duration: ' + e.duration + ',',
+        '    status: { start: ' + e.status.start + ', loop: ' + e.status.loop + ', end: ' + e.status.end + ' }',
+        '  };',
+        '  const fx = EffectLab.status(document.getElementById("fx"), meta);',
+        '  fx.onEnd(() => { /* the effect is gone */ });',
+        '  fx.begin();        // appear, then loop until finish()',
+        '  // fx.finish();    // waits for the current loop, then plays the end state',
+        '<\\/script>'
+      ].join('\n');
+    }
     return [
       '<!-- ASSET BOOK · ' + e.name + ' -->',
       '<script src="web/js/core.js"><\/script>',

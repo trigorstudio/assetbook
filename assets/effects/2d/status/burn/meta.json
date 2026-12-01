@@ -1,0 +1,14 @@
+{
+  "id": "burn",
+  "name": "Burn",
+  "category": "status",
+  "tags": ["status", "burn", "fire", "dots"],
+  "description": "Flames ignite at the target, keep licking upward, then smoke out. Start / loop / end states.",
+  "duration": 2.5,
+  "blend": "lighter",
+  "order": 3,
+  "colors": { "primary": "#ff8a3c", "secondary": "#ffd9a0" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.25, "loop": 0.6, "end": 0.45 },
+  "sfx": "fire"
+}

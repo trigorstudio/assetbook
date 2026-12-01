@@ -1,0 +1,14 @@
+{
+  "id": "poison",
+  "name": "Poison",
+  "category": "status",
+  "tags": ["status", "poison", "dots", "debuff"],
+  "description": "Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states.",
+  "duration": 3.25,
+  "blend": "lighter",
+  "order": 2,
+  "colors": { "primary": "#7be07a", "secondary": "#d6ffb0" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.35, "loop": 0.8, "end": 0.5 },
+  "sfx": "nature"
+}

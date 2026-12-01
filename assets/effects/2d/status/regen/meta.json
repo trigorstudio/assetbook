@@ -1,0 +1,14 @@
+{
+  "id": "regen",
+  "name": "Regen",
+  "category": "status",
+  "tags": ["status", "regen", "heal", "buff"],
+  "description": "A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states.",
+  "duration": 3.1,
+  "blend": "lighter",
+  "order": 6,
+  "colors": { "primary": "#9dffb0", "secondary": "#fff0b0" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.4, "loop": 0.75, "end": 0.45 },
+  "sfx": "holy"
+}

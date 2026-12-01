@@ -12,8 +12,8 @@ previews, retune the two colours, inspect the impact timeline, then drop the fil
 
 ## Why
 
-- **43 effects, 9 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
-  dark, nature, chaos.
+- **49 effects, 11 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
+  dark, nature, chaos and status auras.
 - **Agent-readable** — a JSON manifest and an effect contract an LLM can follow without opening
   a canvas.
 - **Playable parameters** — two hex colours per effect, hit count, random spread *and* starting
@@ -111,6 +111,7 @@ Rules:
 | `impact.times` | `number[] \| {t,x,y}[]` | Impact moments. A plain `0.34` hits the stage centre; `{ "t": 0.28, "x": 0.22, "y": 0.84 }` pins the hit to the actual visual impact (stage-local coordinates 0–1). Several entries = several hits. Total impacts = entries × `hits`. |
 | `impact.count` | 1–16 | Default number of repetitions ("hits"). |
 | `impact.spread` | 0–120 | Max positional scatter (px) and starting rotation of each hit. |
+| `status` | `{start, loop, end}` | Status effects only: seconds for each state. `duration` must be ≥ start + 3 × loop + end. |
 | `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `dark`, `nature`, `utility`, `ambient`. |
 
 ## Runtime
@@ -142,6 +143,24 @@ fx.setSpread(40);
 
 `damage: true` draws sample damage numbers at each impact (gallery preview only). For engine
 use, keep it `false` and react to `onImpact`.
+
+## Status effects
+
+Status effects have three states — `start`, `loop`, `end` — and no impact schedule. The gallery
+preview plays start → three loops → end. In a game you only say "begin" and "finish":
+
+```js
+const stun = EffectLab.status(canvas, meta);
+
+stun.onEnd(() => removeFromScene(stun));
+stun.begin();     // appearance, then it loops forever
+// …later, when the debuff expires:
+stun.finish();    // waits for the current loop to end, then plays the end state
+```
+
+`finish()` never cuts a loop mid-way: the state machine flips to `end` at the next loop boundary,
+then fires `onEnd`. Each effect exposes `start(ctx,t)`, `loop(ctx,t)`, `end(ctx,t)`, all pure
+functions of a 0→1 progress.
 
 ### Helper reference
 

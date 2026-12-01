@@ -1,6 +1,6 @@
 # Catalogue — Effets 2D
 
-> Généré par `tools/build.mjs` le 2026-12-01 · 43 effets · 10 catégories · 42.04 s cumulées.
+> Généré par `tools/build.mjs` le 2026-12-01 · 49 effets · 11 catégories · 59.64 s cumulées.
 
 Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).
 
@@ -109,6 +109,19 @@ Poison, feuilles, lianes
 | **Chaos Bolt** — Un trait d'énergie instable qui zigzague vers la cible, avec une traînée qui crépite et un impact en étoile irrégulière. Le sort qui ne suit aucune règle. | `chaos-bolt` | 0.86s | `#ff4d8d` `#7dffd4` | 0.6 | dark | `assets/effects/2d/chaos/chaos-bolt/chaos-bolt.js` |
 | **Hex Burst** — Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique. | `hex-burst` | 0.85s | `#ff4d8d` `#ffd27a` | 0.16 | thunder | `assets/effects/2d/chaos/hex-burst/hex-burst.js` |
 | **Wild Surge** — Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe. | `wild-surge` | 1.15s | `#ff3d7f` `#9dffb0` | 0.28 · 0.52 · 0.76 | thunder | `assets/effects/2d/chaos/wild-surge/wild-surge.js` |
+
+## Status (6)
+
+Auras à trois états — début, loop, fin : stun, poison, brûlure, gel
+
+| Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Stun** — Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states. | `stun` | 2.7s | `#ffd76a` `#fff4c8` | — | utility | `assets/effects/2d/status/stun/stun.js` |
+| **Poison** — Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states. | `poison` | 3.25s | `#7be07a` `#d6ffb0` | — | nature | `assets/effects/2d/status/poison/poison.js` |
+| **Burn** — Flames ignite at the target, keep licking upward, then smoke out. Start / loop / end states. | `burn` | 2.5s | `#ff8a3c` `#ffd9a0` | — | fire | `assets/effects/2d/status/burn/burn.js` |
+| **Frozen** — Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states. | `frozen` | 3.15s | `#8fdcff` `#e8fbff` | — | ice | `assets/effects/2d/status/frozen/frozen.js` |
+| **Bleed** — A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states. | `bleed` | 2.9s | `#ff5964` `#ffc2c8` | — | impact | `assets/effects/2d/status/bleed/bleed.js` |
+| **Regen** — A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states. | `regen` | 3.1s | `#9dffb0` `#fff0b0` | — | holy | `assets/effects/2d/status/regen/regen.js` |
 
 ## Utilitaire (0)
 

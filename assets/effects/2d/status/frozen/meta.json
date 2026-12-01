@@ -1,0 +1,14 @@
+{
+  "id": "frozen",
+  "name": "Frozen",
+  "category": "status",
+  "tags": ["status", "frozen", "ice", "debuff"],
+  "description": "Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states.",
+  "duration": 3.15,
+  "blend": "lighter",
+  "order": 4,
+  "colors": { "primary": "#8fdcff", "secondary": "#e8fbff" },
+  "impact": { "times": [], "count": 1, "spread": 0 },
+  "status": { "start": 0.35, "loop": 0.75, "end": 0.55 },
+  "sfx": "ice"
+}

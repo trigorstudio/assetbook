@@ -88,6 +88,13 @@ for (const cat of categories) {
       if (meta.impact.count !== undefined && (meta.impact.count < 1 || meta.impact.count > 16)) fail(`${where}: impact.count hors bornes (1–16)`);
       if (meta.impact.spread !== undefined && (meta.impact.spread < 0 || meta.impact.spread > 120)) fail(`${where}: impact.spread hors bornes (0–120)`);
     }
+    if (meta.status) {
+      for (const k of ['start', 'loop', 'end']) {
+        const v = meta.status[k];
+        if (typeof v !== 'number' || v <= 0 || v > 4) fail(`${where}: status.${k} doit être un nombre > 0 (≤ 4 s)`);
+      }
+      if (typeof meta.duration !== 'number' || meta.duration <= 0) fail(`${where}: duration est requise pour un statut`);
+    }
     if (meta.sfx && !['slash', 'impact', 'weapon', 'fire', 'ice', 'thunder', 'holy', 'dark', 'nature', 'utility', 'ambient'].includes(meta.sfx)) {
       fail(`${where}: sfx inconnu "${meta.sfx}"`);
     }
@@ -112,6 +119,7 @@ for (const cat of categories) {
       loopable: meta.loopable !== false,
       colors: meta.colors || { primary: '#ffb35c', secondary: '#ffe9c4' },
       impact: meta.impact || { times: [], count: 1, spread: 0 },
+      status: meta.status || null,
       sfx: meta.sfx || 'impact',
       engine: meta.engine || 'canvas2d',
       stage: meta.stage || '320x180',
