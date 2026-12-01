@@ -157,6 +157,7 @@
 
   window.ALGO.register({
     id: 'maze',
+    file: 'js/algos/maze.js',
     name: 'Maze',
     badge: 'GRID',
     kind: 'layout',

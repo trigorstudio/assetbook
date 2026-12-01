@@ -250,7 +250,8 @@ textures as the rest of the library:
 | **WFC Terrain 3D** | same terrain collapse, extruded into voxel columns | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
 
 Every card opens a drawer with live parameters (scale, octaves, density, room count…) plus a
-seed, a reroll button and fullscreen. Sliders regenerate immediately; the seed drives every
+seed, a reroll button, fullscreen, and **Open .js / Download** links to the algorithm source
+file, just like the 2D effects drawer. Sliders regenerate immediately; the seed drives every
 layout so a result is reproducible.
 
 Files: `web/js/algos/core.js` (noise, texture access, isometric helpers) and one file per

@@ -53,6 +53,7 @@
 
   window.ALGO.register({
     id: 'wfc-2d',
+    file: 'js/algos/wfc2d.js',
     name: 'WFC Terrain 2D',
     badge: 'WFC',
     kind: 'generation',

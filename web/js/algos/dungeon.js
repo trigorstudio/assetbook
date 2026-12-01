@@ -171,6 +171,7 @@
 
   window.ALGO.register({
     id: 'dungeon',
+    file: 'js/algos/dungeon.js',
     name: 'Dungeon',
     badge: 'GRAPH',
     kind: 'layout',

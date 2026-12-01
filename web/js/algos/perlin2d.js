@@ -59,6 +59,7 @@
 
   window.ALGO.register({
     id: 'perlin-2d',
+    file: 'js/algos/perlin2d.js',
     name: 'Perlin 2D',
     badge: 'NOISE',
     kind: 'noise',

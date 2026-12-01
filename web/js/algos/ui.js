@@ -122,6 +122,10 @@
     el('a-id').textContent = type.id;
     el('a-desc').textContent = type.description;
     el('a-tags').innerHTML = type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    var openLink = el('a-open');
+    var dlLink = el('a-dl');
+    if (openLink && type.file) openLink.href = type.file;
+    if (dlLink && type.file) dlLink.href = type.file;
     var hint = el('a-hint');
     if (hint) hint.textContent = type.orbit ? 'Drag to orbit · scroll to zoom · sliders regenerate live' : 'Sliders regenerate live · seed drives every layout';
     canvas.classList.toggle('is-orbit', !!type.orbit);
