@@ -378,6 +378,15 @@ body.view-voxel .foot,
 body.view-voxel .search,
 body.view-voxel .leveler { display: none !important; }
 
+body.view-3d .resultbar,
+body.view-3d #grid,
+body.view-3d #empty,
+body.view-3d .search,
+body.view-3d .leveler,
+body.view-3d #motion,
+body.view-3d .modeswitch,
+body.view-3d #composer-btn { display: none !important; }
+
 .leveler {
   display: flex;
   align-items: center;

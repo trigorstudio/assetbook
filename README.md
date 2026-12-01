@@ -195,6 +195,21 @@ generated at `web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table 
 `streak`, `bolt`, `motion`, `streakPoint` — all take the canvas context first. They accept hex
 colours and are palette-aware.
 
+## 3D buildings
+
+A third tab hosts four **procedural building generators**: Castle, Temple, House and Tower / Office.
+Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
+with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
+
+The generators assemble coherent module sets, so elements always belong together: castles place
+curtain walls between corner towers with a gate aligned to the approach path, temples stack platform
+tiers, a colonnade and a pediment roof, houses get a gable roof, chimney and garden path, towers
+stack window bands, balconies and a parapet. Paths, doors and props come from the same kit as the
+building they serve.
+
+Rendering lives in `web/js/build3d.js`: a painter's-algorithm Canvas 2D renderer with near-plane
+clipping, per-face lighting and a generated sky — no WebGL, no dependencies.
+
 ## Sounds
 
 `web/js/sfx.js` synthesizes one-shots with WebAudio (oscillator chords, melodies, filtered noise and a generated reverb), so there are

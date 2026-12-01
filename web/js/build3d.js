@@ -1,0 +1,808 @@
+/* ASSET BOOK · procedural 3D buildings
+   Castles, temples, houses and towers assembled from coherent module sets.
+   Rendered with a tiny painter's-algorithm 3D engine on Canvas 2D. No deps. */
+(function () {
+  'use strict';
+
+  var W = 640, H = 360;
+
+  /* ---------------------------------------------------------------- rng -- */
+  function rng(seed) {
+    var t = seed >>> 0;
+    return function () {
+      t += 0x6D2B79F5;
+      var r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function rgb(hex) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function css(c) {
+    return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
+  }
+
+  function shade(hex, f) {
+    var c = rgb(hex);
+    return 'rgb(' + Math.min(255, c[0] * f | 0) + ',' + Math.min(255, c[1] * f | 0) + ',' + Math.min(255, c[2] * f | 0) + ')';
+  }
+
+  /* -------------------------------------------------------------- model -- */
+  function mesh() { return { faces: [], bounds: null }; }
+
+  function track(m, pts) {
+    if (!m.bounds) m.bounds = { minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9, minZ: 1e9, maxZ: -1e9 };
+    var b = m.bounds;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (p[0] < b.minX) b.minX = p[0];
+      if (p[0] > b.maxX) b.maxX = p[0];
+      if (p[1] < b.minY) b.minY = p[1];
+      if (p[1] > b.maxY) b.maxY = p[1];
+      if (p[2] < b.minZ) b.minZ = p[2];
+      if (p[2] > b.maxZ) b.maxZ = p[2];
+    }
+  }
+
+  function face(m, v, color, tag) {
+    m.faces.push({ v: v, c: color, tag: tag || null });
+    track(m, v);
+    return m;
+  }
+
+  function box(m, x, y, z, w, h, d, color, tag) {
+    var x1 = x + w, y1 = y + h, z1 = z + d;
+    var v = [
+      [x, y, z], [x1, y, z], [x1, y1, z], [x, y1, z],
+      [x, y, z1], [x1, y, z1], [x1, y1, z1], [x, y1, z1]
+    ];
+    face(m, [v[4], v[5], v[6], v[7]], color, tag);           // +z
+    face(m, [v[1], v[0], v[3], v[2]], shade(color, 0.92), tag); // -z
+    face(m, [v[5], v[1], v[2], v[6]], shade(color, 0.86), tag); // +x
+    face(m, [v[0], v[4], v[7], v[3]], shade(color, 0.80), tag); // -x
+    face(m, [v[3], v[7], v[6], v[2]], shade(color, 1.06), tag); // +y
+    face(m, [v[0], v[1], v[5], v[4]], shade(color, 0.62), tag); // -y
+    return m;
+  }
+
+  // triangular prism / gable roof: ridge along X
+  function gable(m, x, y, z, w, d, h, color) {
+    var x1 = x + w, z1 = z + d, zc = z + d / 2, y1 = y + h;
+    face(m, [[x, y, z1], [x1, y, z1], [x1, y1, zc], [x, y1, zc]], shade(color, 1.02));
+    face(m, [[x1, y, z], [x, y, z], [x, y1, zc], [x1, y1, zc]], shade(color, 0.84));
+    face(m, [[x, y, z], [x, y, z1], [x, y1, zc]], shade(color, 0.74));
+    face(m, [[x1, y, z1], [x1, y, z], [x1, y1, zc]], shade(color, 0.9));
+    return m;
+  }
+
+  // pyramid roof: 4-sided hip
+  function pyramid(m, x, y, z, w, d, h, color) {
+    var x1 = x + w, z1 = z + d, xc = x + w / 2, zc = z + d / 2, y1 = y + h;
+    face(m, [[x, y, z1], [x1, y, z1], [xc, y1, zc]], shade(color, 1.0));
+    face(m, [[x1, y, z], [x, y, z], [xc, y1, zc]], shade(color, 0.82));
+    face(m, [[x, y, z], [x, y, z1], [xc, y1, zc]], shade(color, 0.74));
+    face(m, [[x1, y, z1], [x1, y, z], [xc, y1, zc]], shade(color, 0.9));
+    return m;
+  }
+
+  function cyl(m, cx, y, cz, r, h, sides, color) {
+    for (var s = 0; s < sides; s++) {
+      var a0 = (s / sides) * Math.PI * 2;
+      var a1 = ((s + 1) / sides) * Math.PI * 2;
+      var p0 = [cx + Math.cos(a0) * r, y, cz + Math.sin(a0) * r];
+      var p1 = [cx + Math.cos(a1) * r, y, cz + Math.sin(a1) * r];
+      face(m, [p0, p1, [p1[0], y + h, p1[2]], [p0[0], y + h, p0[2]]], shade(color, 0.8 + 0.18 * Math.cos(a0)));
+    }
+    // cap
+    var capVerts = [];
+    for (var i = 0; i < sides; i++) {
+      var a = (i / sides) * Math.PI * 2;
+      capVerts.push([cx + Math.cos(a) * r, y + h, cz + Math.sin(a) * r]);
+    }
+    face(m, capVerts, shade(color, 1.06));
+    return m;
+  }
+
+  /* ----------------------------------------------------------- palettes -- */
+  var PAL = {
+    castle: { stone: '#b7a98d', stone2: '#9a8c70', trim: '#d9c9a4', roof: '#6b5a49', accent: '#4f9d95', path: '#c7b492', grass: '#78985c' },
+    temple: { stone: '#d9cfad', stone2: '#b9ab86', trim: '#eadcb4', roof: '#4e918a', accent: '#2f6f6a', path: '#d6c69f', grass: '#82a166' },
+    house:  { stone: '#d8c5a0', stone2: '#b49d76', trim: '#6f4a2f', roof: '#a4553f', accent: '#e3bd7c', path: '#c9b690', grass: '#7c9b5e' },
+    tower:  { stone: '#bcc6cc', stone2: '#8f9ba3', trim: '#e2e8ea', roof: '#5e6a72', accent: '#6fb3c8', path: '#b9b3a6', grass: '#7c9b5e' }
+  };
+
+  /* ------------------------------------------------------------- ground -- */
+  function ground(m, rnd, pal) {
+    box(m, -28, -0.5, -28, 56, 0.5, 56, pal.grass, 'ground');
+    // scattered flat stones so the ground is not a perfect plate
+    for (var i = 0; i < 6; i++) {
+      var gx = -18 + rnd() * 36, gz = -18 + rnd() * 36;
+      box(m, gx, 0.0, gz, 1 + rnd() * 2, 0.06, 0.8 + rnd() * 1.6, shade(pal.grass, 0.94), 'ground');
+    }
+  }
+
+  function path(m, rnd, x, z0, z1, width, color) {
+    var z = z0;
+    while (z < z1) {
+      var len = Math.min(1.0, z1 - z);
+      var zz = z + len * 0.94;
+      var c = shade(color, 1.0 + rnd() * 0.06);
+      // flat quad instead of a box: no self-overlap on the ground
+      face(m, [
+        [x - width / 2, 0.18, zz],
+        [x + width / 2, 0.18, zz],
+        [x + width / 2, 0.18, z],
+        [x - width / 2, 0.18, z]
+      ], c);
+      z += 1.1;
+    }
+  }
+
+  function steps(m, cx, z, width, rise, count, color) {
+    for (var i = 0; i < count; i++) {
+      box(m, cx - width / 2 + i * 0.18, 0, z + i * 0.55, width - i * 0.36, rise * (count - i), 0.6, shade(color, 0.9 + i * 0.02));
+    }
+  }
+
+  function crenellations(m, x, y, z, w, d, size, color) {
+    var t = size;
+    var n = Math.max(2, Math.round(w / (t * 2)));
+    for (var i = 0; i < n; i++) {
+      box(m, x + (i / n) * w, y, z, t, t, t, color);
+      box(m, x + (i / n) * w, y, z + d - t, t, t, t, color);
+    }
+    var nd = Math.max(2, Math.round(d / (t * 2)));
+    for (var j = 0; j < nd; j++) {
+      box(m, x, y, z + (j / nd) * d, t, t, t, color);
+      box(m, x + w - t, y, z + (j / nd) * d, t, t, t, color);
+    }
+  }
+
+  function windowGrid(m, x, y, z, w, h, rows, cols, color) {
+    var ww = w / (cols * 1.9), hh = h / (rows * 2.4);
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var wx = x + w * (0.18 + c * (0.64 / Math.max(1, cols - 1)));
+        var wy = y + h * (0.16 + r * (0.68 / Math.max(1, rows - 1)));
+        box(m, wx - ww / 2, wy, z, ww, hh, 0.1, color);
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------- house -- */
+  function house(p, rnd) {
+    var pal = PAL.house, m = mesh();
+    ground(m, rnd, pal);
+    var w = p.width, d = p.depth, f = p.floors;
+    var bodyH = 1.4 + f * 2.1;
+    var wall = shade(pal.stone, 0.98 + rnd() * 0.05);
+
+    box(m, -w / 2 - 0.2, 0, -d / 2 - 0.2, w + 0.4, 0.45, d + 0.4, pal.stone2);
+    box(m, -w / 2, 0.45, -d / 2, w, bodyH, d, wall);
+
+    // corner timber posts
+    box(m, -w / 2, 0.45, d / 2 - 0.18, 0.32, bodyH, 0.32, pal.trim);
+    box(m, w / 2 - 0.32, 0.45, d / 2 - 0.18, 0.32, bodyH, 0.32, pal.trim);
+
+    // windows (front + back), door on the front
+    var rows = Math.max(1, f), cols = Math.max(2, Math.round(w / 2.2));
+    if (p.detail > 1) {
+      windowGrid(m, -w / 2, 1.2, d / 2 + 0.02, w, bodyH - 1.3, rows, cols, '#3c3a33');
+      windowGrid(m, -w / 2, 1.2, -d / 2 - 0.12, w, bodyH - 1.3, rows, cols, '#33322c');
+    }
+    box(m, -0.85, 0.45, d / 2 - 0.05, 1.7, 2.2, 0.16, pal.trim);
+    box(m, -0.55, 0.9, d / 2 + 0.1, 1.1, 1.7, 0.06, shade(pal.trim, 0.55));
+
+    // roof + chimney
+    var roofH = 1.4 + Math.min(1.8, w * 0.12);
+    gable(m, -w / 2 - 0.55, 0.45 + bodyH, -d / 2 - 0.55, w + 1.1, d + 1.1, roofH, pal.roof);
+    if (p.detail > 2) {
+      var chx = w / 2 - 1.4;
+      box(m, chx, 0.45 + bodyH + roofH * 0.4, -0.5, 0.7, roofH * 1.1, 0.7, pal.stone2);
+    }
+
+    steps(m, 0, d / 2 + 0.5, 2.0, 0.16, 2, pal.stone2);
+    path(m, rnd, 0, d / 2 + 1.6, d / 2 + 8.5, 1.5, pal.path);
+
+    // fence posts when detailed
+    var fence = 0;
+    if (p.detail > 4) {
+      for (var i = 0; i < 6; i++) {
+        var fx = -w / 2 - 2 + i * 1.2;
+        box(m, fx, 0, d / 2 + 2.5, 0.18, 0.9, 0.18, pal.trim);
+        fence++;
+      }
+    }
+    return { m: m, elements: { walls: 1, roofs: 1, windows: rows * cols * 2, props: fence + 2, path: 1 } };
+  }
+
+  /* -------------------------------------------------------------- castle -- */
+  function castle(p, rnd) {
+    var pal = PAL.castle, m = mesh();
+    ground(m, rnd, pal);
+    var w = p.width, d = p.depth, f = p.floors;
+    var wallH = 1.4 + f * 1.9;
+    var tw = 2.2 + p.detail * 0.05, th = wallH + 1.6;
+
+    // curtain walls with a gate gap at the front
+    box(m, -w / 2, 0, -d / 2 - 0.4, w, wallH * 0.82, 0.8, pal.stone);
+    box(m, -w / 2 - 0.4, 0, -d / 2, 0.8, wallH * 0.82, d, pal.stone);
+    box(m, w / 2 - 0.4, 0, -d / 2, 0.8, wallH * 0.82, d, pal.stone);
+    box(m, -w / 2, 0, d / 2 - 0.4, w * 0.28, wallH * 0.82, 0.8, pal.stone);
+    box(m, w / 2 - w * 0.28, 0, d / 2 - 0.4, w * 0.28, wallH * 0.82, 0.8, pal.stone);
+    crenellations(m, -w / 2, wallH * 0.82, -d / 2 - 0.4, w, 0.8, 0.42, pal.stone2);
+
+    // gate arch frame
+    box(m, -1.1, 0, d / 2 - 0.5, 2.2, 2.4, 0.9, pal.trim);
+    box(m, -0.7, 0.05, d / 2 - 0.08, 1.4, 2.0, 0.12, shade(pal.trim, 0.45));
+
+    // corner towers
+    var towers = [[-w / 2 + 0.4, -d / 2 + 0.4], [w / 2 - 0.4, -d / 2 + 0.4], [-w / 2 + 0.4, d / 2 - 0.4], [w / 2 - 0.4, d / 2 - 0.4]];
+    for (var t = 0; t < towers.length; t++) {
+      var tx = towers[t][0], tz = towers[t][1];
+      box(m, tx - tw / 2, 0, tz - tw / 2, tw, th, tw, t === 2 ? shade(pal.stone, 0.97) : pal.stone);
+      crenellations(m, tx - tw / 2, th, tz - tw / 2, tw, tw, 0.3, pal.stone2);
+      if (p.detail > 3 && t < 2) {
+        box(m, tx - 0.06, th, tz - 0.06, 0.12, 1.6, 0.12, pal.trim);
+        box(m, tx + 0.06, th + 1.2, tz - 0.06, 1.2, 0.6, 0.06, pal.accent);
+      }
+    }
+
+    // central keep
+    var kw = Math.max(3, w * 0.34), kd = Math.max(3, d * 0.34), kh = th + f * 0.55;
+    box(m, -kw / 2, 0, -kd / 2, kw, kh, kd, shade(pal.stone, 1.02));
+    crenellations(m, -kw / 2, kh, -kd / 2, kw, kd, 0.34, pal.stone2);
+    windowGrid(m, -kw / 2, kh * 0.32, kd / 2 + 0.02, kw, kh * 0.5, Math.max(1, f - 1), 2, '#2f2b26');
+    box(m, -0.65, 0, kd / 2 - 0.02, 1.3, 2.1, 0.1, shade(pal.trim, 0.5));
+
+    steps(m, 0, d / 2 + 0.5, 2.2, 0.15, 2, pal.stone2);
+    path(m, rnd, 0, d / 2 + 1.4, d / 2 + 9, 1.6, pal.path);
+
+    return { m: m, elements: { walls: 5, roofs: 4, towers: 4, windows: f * 2, props: 2, path: 1 } };
+  }
+
+  /* -------------------------------------------------------------- temple -- */
+  function temple(p, rnd) {
+    var pal = PAL.temple, m = mesh();
+    ground(m, rnd, pal);
+    var w = p.width, d = p.depth, f = p.floors;
+
+    // stepped platform
+    var tiers = 2 + Math.min(2, Math.round(p.detail / 4));
+    for (var i = 0; i < tiers; i++) {
+      var inset = i * 0.55;
+      box(m, -w / 2 - 1.2 + inset, i * 0.45, -d / 2 - 1.2 + inset, w + 2.4 - inset * 2, 0.45, d + 2.4 - inset * 2, i % 2 ? pal.stone2 : pal.stone);
+    }
+    var baseY = tiers * 0.45;
+
+    // cella
+    var cw = w * 0.55, cd = d * 0.6, ch = 2.2 + f * 1.25;
+    box(m, -cw / 2, baseY, -cd / 2, cw, ch, cd, shade(pal.stone, 0.99));
+    box(m, -0.9, baseY, cd / 2 - 0.04, 1.8, ch * 0.6, 0.12, shade(pal.trim, 0.5));
+
+    // colonnade around the cella
+    var cols = Math.max(2, Math.round(w / 1.6));
+    for (var c = 0; c < cols; c++) {
+      var cx = -w / 2 + 0.6 + (c / Math.max(1, cols - 1)) * (w - 1.2);
+      box(m, cx - 0.22, baseY, d / 2 - 0.6, 0.44, ch, 0.44, pal.stone);
+      box(m, cx - 0.22, baseY, -d / 2 + 0.16, 0.44, ch, 0.44, pal.stone);
+    }
+    for (var s = 0; s < Math.max(2, Math.round(d / 2)); s++) {
+      var cz = -d / 2 + 0.6 + (s / Math.max(1, Math.round(d / 2) - 1)) * (d - 1.2);
+      box(m, -w / 2 + 0.16, baseY, cz - 0.22, 0.44, ch, 0.44, pal.stone);
+      box(m, w / 2 - 0.6, baseY, cz - 0.22, 0.44, ch, 0.44, pal.stone);
+    }
+
+    // entablature + pediments
+    box(m, -w / 2 - 0.5, baseY + ch, -d / 2 - 0.5, w + 1.0, 0.6, d + 1.0, pal.trim);
+    var roofH = 1.5 + Math.min(1.4, d * 0.1);
+    gable(m, -w / 2 - 1.0, baseY + ch + 0.6, -d / 2 - 0.5, w + 2.0, d + 1.0, roofH, pal.roof);
+
+    // wide stairs at the front
+    steps(m, 0, d / 2 + 1.3, 4.2, 0.2, Math.max(2, tiers), pal.stone2);
+    path(m, rnd, 0, d / 2 + 2.2, d / 2 + 9, 2.0, pal.path);
+
+    // braziers
+    if (p.detail > 3) {
+      box(m, -2.6, 0, d / 2 + 2.6, 0.5, 1.0, 0.5, pal.stone2);
+      box(m, 2.1, 0, d / 2 + 2.6, 0.5, 1.0, 0.5, pal.stone2);
+    }
+
+    return { m: m, elements: { walls: 1, roofs: 1, columns: cols * 2 + 4, props: 2, path: 1 } };
+  }
+
+  /* --------------------------------------------------------------- tower -- */
+  function tower(p, rnd) {
+    var pal = PAL.tower, m = mesh();
+    ground(m, rnd, pal);
+    var w = p.width * 0.9, d = p.depth * 0.9, f = p.floors;
+    var fh = 2.0;
+
+    // podium
+    box(m, -w / 2 - 1.4, 0, -d / 2 - 1.4, w + 2.8, 1.1, d + 2.8, pal.stone2);
+    box(m, -w / 2 - 0.9, 1.1, -d / 2 - 0.9, w + 1.8, 0.25, d + 1.8, pal.trim);
+
+    // shaft
+    var total = f * fh;
+    box(m, -w / 2, 1.35, -d / 2, w, total, d, shade(pal.stone, 0.98));
+
+    // window bands + balcony ledges
+    var bands = Math.max(1, f);
+    for (var b = 0; b < bands; b++) {
+      var y = 1.35 + 0.6 + b * fh;
+      box(m, -w / 2 + 0.3, y, d / 2 + 0.01, w - 0.6, 0.9, 0.08, pal.accent);
+      box(m, -w / 2 + 0.3, y, -d / 2 - 0.09, w - 0.6, 0.9, 0.08, shade(pal.accent, 0.85));
+      if (b % 3 === 2 && p.detail > 2) {
+        box(m, -w / 2 - 0.5, y + 1.2, -d / 2 - 0.5, w + 1.0, 0.18, d + 1.0, pal.trim);
+      }
+    }
+
+    // vertical mullions
+    var mull = Math.max(2, Math.round(w / 1.6));
+    for (var i = 0; i < mull; i++) {
+      var mx = -w / 2 + (i / Math.max(1, mull - 1)) * w;
+      box(m, mx - 0.12, 1.35, d / 2, 0.24, total, 0.12, pal.trim);
+    }
+
+    // entrance canopy + path
+    box(m, -1.4, 0, d / 2 + 0.4, 2.8, 0.25, 1.6, pal.roof);
+    box(m, -1.2, 0, d / 2 + 0.3, 0.22, 1.0, 0.22, pal.trim);
+    box(m, 0.98, 0, d / 2 + 0.3, 0.22, 1.0, 0.22, pal.trim);
+    box(m, -0.9, 0.9, d / 2 + 0.02, 1.8, 2.0, 0.1, shade(pal.accent, 0.55));
+    steps(m, 0, d / 2 + 1.4, 2.6, 0.14, 2, pal.stone2);
+    path(m, rnd, 0, d / 2 + 2.4, d / 2 + 9, 1.8, pal.path);
+
+    // parapet + antenna
+    var top = 1.35 + total;
+    crenellations(m, -w / 2, top, -d / 2, w, d, 0.28, pal.stone2);
+    if (p.detail > 2) {
+      box(m, -0.08, top, -0.08, 0.16, 2.6, 0.16, pal.trim);
+      box(m, -0.5, top + 2.4, -0.02, 1.0, 0.08, 0.08, pal.accent);
+    }
+
+    return { m: m, elements: { walls: 1, roofs: 1, windows: f * mull, props: 3, path: 1 } };
+  }
+
+  var GEN = { house: house, castle: castle, temple: temple, tower: tower };
+
+  var TYPES = [
+    { id: 'castle', name: 'Castle', desc: 'Keep, curtain walls, four corner towers, gate and approach path.', accent: '#c9b48a' },
+    { id: 'temple', name: 'Temple', desc: 'Stepped platform, colonnade, entablature and pediment roof.', accent: '#7fd7c4' },
+    { id: 'house', name: 'House', desc: 'Timber-framed body, gable roof, chimney and garden path.', accent: '#e0a373' },
+    { id: 'tower', name: 'Tower / Office', desc: 'Stacked floors, glass bands, balconies and a parapet roof.', accent: '#8fbfd6' }
+  ];
+
+  var DEFAULTS = { house: { width: 7, depth: 6, floors: 2 }, castle: { width: 11, depth: 9, floors: 2 }, temple: { width: 10, depth: 8, floors: 2 }, tower: { width: 6, depth: 6, floors: 6 } };
+
+  function build(type, opts) {
+    var t = null;
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === type) t = TYPES[i];
+    if (!t) t = TYPES[0];
+    var d = DEFAULTS[t.id];
+    var params = {
+      seed: opts.seed || 1,
+      width: opts.width || d.width,
+      depth: opts.depth || d.depth,
+      floors: opts.floors || d.floors,
+      detail: opts.detail === undefined ? 6 : opts.detail
+    };
+    var rnd = rng(params.seed);
+    var res = GEN[t.id](params, rnd);
+    res.params = params;
+    res.type = t;
+    var maxY = res.m.bounds ? res.m.bounds.maxY : 6;
+    res.fit = Math.max(params.width + 3, params.depth + 3, maxY * 0.85);
+    return res;
+  }
+
+  /* ------------------------------------------------------------ renderer -- */
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function norm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+
+  function Renderer(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.scale = canvas.width / W;
+    this.yaw = 0.65;
+    this.pitch = 0.34;
+    this.zoom = 1;
+  }
+
+  Renderer.prototype.camera = function (target, dist) {
+    var cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    var dir = [Math.sin(this.yaw) * cp, sp, Math.cos(this.yaw) * cp];
+    var pos = [target[0] + dir[0] * dist, target[1] + dir[1] * dist, target[2] + dir[2] * dist];
+    var fwd = norm(sub(target, pos));
+    var right = norm(cross(fwd, [0, 1, 0]));
+    var up = cross(right, fwd);
+    return { pos: pos, fwd: fwd, right: right, up: up };
+  };
+
+  Renderer.prototype.render = function (model, opts) {
+    opts = opts || {};
+    var ctx = this.ctx;
+    var s = this.scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#16233a');
+    sky.addColorStop(0.55, '#0d1726');
+    sky.addColorStop(1, '#080d16');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    var sun = ctx.createRadialGradient(470, 64, 3, 470, 64, 90);
+    sun.addColorStop(0, 'rgba(255,224,168,0.45)');
+    sun.addColorStop(1, 'rgba(255,200,130,0)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,236,206,0.75)';
+    ctx.beginPath();
+    ctx.arc(470, 64, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(220,232,250,0.07)';
+    for (var c = 0; c < 4; c++) {
+      var cx = 40 + c * 160, cy = 52 + (c % 2) * 24;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 34, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 20, cy - 4, 18, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    var b = model.m.bounds;
+    var cx = (b.minX + b.maxX) / 2;
+    var cz = (b.minZ + b.maxZ) / 2;
+    var maxY = Math.max(3, b.maxY);
+    var size = model.fit || Math.max(b.maxX - b.minX, b.maxZ - b.minZ, maxY * 1.2, 6);
+    var target = [cx, maxY * 0.42, cz];
+    var dist = (size * 2.0 + 5) / (opts.zoom || 1);
+    var cam = this.camera(target, dist);
+    var focal = 560;
+
+    // ground shadow
+    var gp = this.project([cx, 0.02, cz], cam, focal);
+    if (gp) {
+      var rr = size * 9 * (focal / dist) / s;
+      ctx.beginPath();
+      ctx.ellipse(gp[0], gp[1] + 2, Math.min(170, rr), Math.min(28, rr * 0.16), 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fill();
+    }
+
+    var light = norm([0.45, 0.95, 0.4]);
+    var list = [];
+    var base = [];
+    for (var i = 0; i < model.m.faces.length; i++) {
+      var f = model.m.faces[i];
+      var n = norm(cross(sub(f.v[1], f.v[0]), sub(f.v[2], f.v[0])));
+      var cen = [0, 0, 0];
+      for (var k = 0; k < f.v.length; k++) {
+        cen[0] += f.v[k][0]; cen[1] += f.v[k][1]; cen[2] += f.v[k][2];
+      }
+      cen[0] /= f.v.length; cen[1] /= f.v.length; cen[2] /= f.v.length;
+      if (dot(n, sub(cam.pos, cen)) <= 0) continue;
+
+      // camera-space polygon with near-plane clipping so big ground faces never vanish
+      var poly = [], needClip = false;
+      for (var p = 0; p < f.v.length; p++) {
+        var cv = this.toCam(f.v[p], cam);
+        poly.push(cv);
+        if (cv[2] < 0.12) needClip = true;
+      }
+      if (needClip) poly = clipNear(poly);
+      if (poly.length < 3) continue;
+
+      var pts = [], depth = 0;
+      for (var pp = 0; pp < poly.length; pp++) {
+        var pr = this.projCam(poly[pp], focal);
+        pts.push(pr);
+        depth += pr[2];
+      }
+      var lit = 0.5 + 0.55 * Math.max(0, dot(n, light));
+      var item = { pts: pts, depth: depth / poly.length, y: cen[1], color: f.c, lit: lit };
+      if (f.tag === 'ground') base.push(item); else list.push(item);
+    }
+    base.sort(function (a, b) { return b.depth - a.depth; });
+    list.sort(function (a, b) {
+      if (Math.abs(a.depth - b.depth) < 0.25) return a.y - b.y;
+      return b.depth - a.depth;
+    });
+    var ordered = base.concat(list);
+
+    for (var q = 0; q < ordered.length; q++) {
+      var it = ordered[q];
+      // multiply stored rgb() colour by the lighting factor
+      var mcol = it.color.match(/\d+(\.\d+)?/g);
+      if (!mcol || mcol.length < 3) continue;
+      var col = 'rgb(' + Math.min(255, mcol[0] * it.lit | 0) + ',' + Math.min(255, mcol[1] * it.lit | 0) + ',' + Math.min(255, mcol[2] * it.lit | 0) + ')';
+      ctx.beginPath();
+      ctx.moveTo(it.pts[0][0], it.pts[0][1]);
+      for (var v = 1; v < it.pts.length; v++) ctx.lineTo(it.pts[v][0], it.pts[v][1]);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(12,14,18,0.18)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 1.0);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.4)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  };
+
+  Renderer.prototype.project = function (p, cam, focal) {
+    var d = sub(p, cam.pos);
+    var x = dot(d, cam.right);
+    var y = dot(d, cam.up);
+    var z = dot(d, cam.fwd);
+    if (z <= 0.08) return null;
+    return [W / 2 + (x * focal) / z, H / 2 - (y * focal) / z, z];
+  };
+
+  Renderer.prototype.toCam = function (p, cam) {
+    var d = sub(p, cam.pos);
+    return [dot(d, cam.right), dot(d, cam.up), dot(d, cam.fwd)];
+  };
+
+  Renderer.prototype.projCam = function (c, focal) {
+    var z = Math.max(0.12, c[2]);
+    return [W / 2 + (c[0] * focal) / z, H / 2 - (c[1] * focal) / z, z];
+  };
+
+  function clipNear(poly) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var ain = a[2] >= 0.12, bin = b[2] >= 0.12;
+      if (ain) out.push(a);
+      if (ain !== bin) {
+        var t = (0.12 - a[2]) / (b[2] - a[2]);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.12]);
+      }
+    }
+    return out;
+  }
+
+  /* ----------------------------------------------------------------- ui -- */
+  var types = TYPES;
+  var cards = [];
+  var mounted = false;
+  var active = false;
+  var open = false;
+  var currentType = null;
+  var renderer = null;
+  var params = null;
+  var seed = 1;
+  var model = null;
+  var raf = null;
+  var last = 0;
+  var dragging = false;
+  var dragX = 0, dragY = 0;
+
+  function el(id) { return document.getElementById(id); }
+
+  function renderCard(type) {
+    var m = build(type.id, { seed: 1337 + type.id.length * 91, width: DEFAULTS[type.id].width, depth: DEFAULTS[type.id].depth, floors: DEFAULTS[type.id].floors, detail: 6 });
+    return m;
+  }
+
+  function buildCards() {
+    var grid = el('three-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    cards = [];
+    types.forEach(function (t) {
+      var card = document.createElement('article');
+      card.className = 'card voxel-card';
+      card.innerHTML =
+        '<div class="card__stage"><canvas width="640" height="360" aria-hidden="true"></canvas>' +
+          '<div class="card__badges"><span class="badge badge--cat" style="--c:' + t.accent + '"><i class="dot" style="--c:' + t.accent + '"></i>3D</span><span class="badge badge--dur">PROCEDURAL</span></div>' +
+        '</div>' +
+        '<div class="card__body"><h3 class="card__name">' + t.name + '</h3>' +
+        '<p class="card__id">' + t.id + '</p>' +
+        '<p class="card__tags"><span>procedural</span><span>modules</span><span>canvas 2d</span></p></div>';
+      grid.appendChild(card);
+      var canvas = card.querySelector('canvas');
+      var r = new Renderer(canvas);
+      r.yaw = 0.55 + Math.random() * 0.4;
+      r.pitch = 0.33;
+      var md = renderCard(t);
+      r.render(md);
+      cards.push({ type: t, renderer: r, model: md });
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', 'Open ' + t.name + ' generator');
+      card.addEventListener('click', function () { openType(t.id); });
+      card.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openType(t.id); }
+      });
+    });
+    var count = el('three-count');
+    if (count) count.textContent = types.length + ' generators · infinite variations';
+    var rail = el('nav-3d-count');
+    if (rail) rail.textContent = String(types.length);
+  }
+
+  function updateParamsUI() {
+    if (!params) return;
+    var set = function (id, val) { var e = el(id); if (e) e.textContent = val; };
+    set('t-floors-v', params.floors);
+    set('t-width-v', params.width);
+    set('t-depth-v', params.depth);
+    set('t-detail-v', params.detail);
+    var fe = el('t-floors'); if (fe) fe.value = params.floors;
+    var we = el('t-width'); if (we) we.value = params.width;
+    var de = el('t-depth'); if (de) de.value = params.depth;
+    var xe = el('t-detail'); if (xe) xe.value = params.detail;
+    var sd = el('t-seed'); if (sd) sd.textContent = 'seed ' + seed;
+  }
+
+  function rebuild() {
+    if (!currentType || !renderer) return;
+    model = build(currentType, { seed: seed, width: params.width, depth: params.depth, floors: params.floors, detail: params.detail });
+    updateParamsUI();
+    var f = el('t-elements');
+    if (f && model.elements) {
+      var parts = [];
+      for (var k in model.elements) parts.push(model.elements[k] + ' ' + k);
+      f.textContent = parts.join(' · ');
+    }
+    renderer.render(model);
+  }
+
+  function openType(id) {
+    var t = null;
+    for (var i = 0; i < types.length; i++) if (types[i].id === id) t = types[i];
+    if (!t) return;
+    currentType = t.id;
+    seed = (Date.now() % 100000) + Math.floor(Math.random() * 9999);
+    var d = DEFAULTS[t.id];
+    params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6 };
+    var el2 = el('tdrawer');
+    el('t-cat').textContent = 'PROCEDURAL 3D';
+    el('t-name').textContent = t.name;
+    el('t-desc').textContent = t.desc;
+    var canvas = el('t-canvas');
+    renderer = new Renderer(canvas);
+    renderer.yaw = 0.6;
+    renderer.pitch = 0.33;
+    open = true;
+    el2.classList.add('is-open');
+    el2.setAttribute('aria-hidden', 'false');
+    el('tscrim').hidden = false;
+    document.body.classList.add('no-scroll');
+    rebuild();
+    el2.focus({ preventScroll: true });
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+
+  function closeType() {
+    if (!open) return;
+    open = false;
+    var el2 = el('tdrawer');
+    el2.classList.remove('is-open');
+    el2.setAttribute('aria-hidden', 'true');
+    el('tscrim').hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  function loop(now) {
+    raf = null;
+    if (!open) return;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (renderer && model && !dragging) {
+      renderer.yaw += dt * 0.12;
+      renderer.render(model);
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function wire() {
+    var close = el('t-close');
+    if (close) close.addEventListener('click', closeType);
+    var scrim = el('tscrim');
+    if (scrim) scrim.addEventListener('click', closeType);
+    var reroll = el('t-reroll');
+    if (reroll) reroll.addEventListener('click', function () {
+      seed = Math.floor(Math.random() * 1e9);
+      rebuild();
+    });
+    var reset = el('t-reset');
+    if (reset) reset.addEventListener('click', function () {
+      var d = DEFAULTS[currentType];
+      params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6 };
+      rebuild();
+    });
+    ['floors', 'width', 'depth', 'detail'].forEach(function (key) {
+      var input = el('t-' + key);
+      if (!input) return;
+      input.addEventListener('input', function () {
+        params[key] = Number(this.value);
+        rebuild();
+      });
+    });
+
+    var canvas = el('t-canvas');
+    if (canvas) {
+      canvas.addEventListener('pointerdown', function (ev) {
+        dragging = true;
+        dragX = ev.clientX;
+        dragY = ev.clientY;
+        canvas.setPointerCapture(ev.pointerId);
+      });
+      canvas.addEventListener('pointermove', function (ev) {
+        if (!dragging) return;
+        renderer.yaw -= (ev.clientX - dragX) * 0.01;
+        renderer.pitch = Math.max(0.08, Math.min(1.15, renderer.pitch + (ev.clientY - dragY) * 0.006));
+        dragX = ev.clientX;
+        dragY = ev.clientY;
+        renderer.render(model);
+      });
+      var up = function (ev) {
+        dragging = false;
+        try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+      };
+      canvas.addEventListener('pointerup', up);
+      canvas.addEventListener('pointercancel', up);
+      canvas.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        renderer.zoom = Math.max(0.6, Math.min(2.2, renderer.zoom * (ev.deltaY > 0 ? 0.92 : 1.08)));
+        renderer.render(model);
+      }, { passive: false });
+    }
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && open) closeType();
+    });
+  }
+
+  function repaintCards() {
+    for (var i = 0; i < cards.length; i++) cards[i].renderer.render(cards[i].model);
+  }
+
+  function mount() {
+    if (mounted) return;
+    mounted = true;
+    buildCards();
+    wire();
+    // Chrome can drop the initial paint of canvases built in a hidden view
+    requestAnimationFrame(function () { requestAnimationFrame(repaintCards); });
+    setTimeout(repaintCards, 120);
+  }
+
+  function setActive(on) {
+    active = on;
+    if (on) {
+      mount();
+      repaintCards();
+      setTimeout(repaintCards, 120);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (location.hash === '#/3d') {
+      setActive(true);
+      if (window.ASSETBOOK && window.ASSETBOOK.setView) window.ASSETBOOK.setView('3d');
+    }
+  });
+
+  window.BuildLab = { mount: mount, setActive: setActive, types: function () { return types; } };
+})();
