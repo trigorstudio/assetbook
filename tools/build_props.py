@@ -180,8 +180,6 @@ def build_campfire(mats):
         a = i * math.pi / 3
         cyl('log%d' % i, (0, 0, 0.14), 0.075, 1.05, mats['log'], verts=6,
             rot=(math.pi / 2, 0, a))
-    cone('flame1', (0, 0, 0.62), 0.3, 0.0, 0.8, mats['flame'], verts=7)
-    cone('flame2', (0.02, 0.02, 0.5), 0.18, 0.0, 0.5, mats['flame2'], verts=6)
 
 
 def build_house(mats):
@@ -219,6 +217,140 @@ def build_bench(mats):
         cube('leg', (x, 0, 0.22), (0.08, 0.34, 0.44), mats['iron'])
 
 
+
+def build_dead_tree(mats):
+    cyl('trunk', (0, 0, 0.7), 0.13, 1.4, mats['bark'], verts=5)
+    cyl('branch-a', (-0.32, 0, 1.0), 0.07, 0.7, mats['bark2'], verts=5, rot=(0, 0.9, 0.5))
+    cyl('branch-b', (0.3, 0.05, 1.2), 0.06, 0.6, mats['bark2'], verts=5, rot=(0.2, -1.0, 0.6))
+    cyl('branch-c', (0.05, -0.25, 1.35), 0.05, 0.5, mats['bark2'], verts=5, rot=(1.1, 0, 0.2))
+
+
+def build_cactus(mats):
+    cyl('body', (0, 0, 0.62), 0.27, 1.25, mats['cactus'], verts=8)
+    cyl('arm-l', (-0.34, 0, 0.62), 0.13, 0.55, mats['cactus'], verts=8, rot=(0, 1.5708, 0))
+    cyl('arm-l-up', (-0.55, 0, 0.82), 0.13, 0.5, mats['cactus2'], verts=8)
+    cyl('arm-r', (0.32, 0, 0.44), 0.12, 0.5, mats['cactus'], verts=8, rot=(0, 1.5708, 0))
+    cyl('arm-r-up', (0.5, 0, 0.62), 0.12, 0.45, mats['cactus2'], verts=8)
+    cube('flower', (0, 0, 1.28), (0.16, 0.16, 0.1), mats['flower'])
+
+
+def build_fern(mats):
+    for i in range(6):
+        a = i * math.pi / 3
+        cone('frond%d' % i, (math.cos(a) * 0.24, math.sin(a) * 0.24, 0.34), 0.11, 0.0, 0.8, mats['fern'] if i % 2 else mats['fern2'], verts=5,
+             rot=(math.sin(a) * 0.5, math.cos(a) * 0.5, 0))
+    ico('heart', (0, 0, 0.16), (0.22, 0.22, 0.12), mats['fern2'])
+
+
+def build_flowers(mats):
+    for i, (x, y, col) in enumerate([(-0.28, -0.14, 'red'), (0.22, -0.2, 'yellow'), (0.05, 0.2, 'white'), (0.35, 0.16, 'red'), (-0.3, 0.22, 'yellow')]):
+        cyl('stem%d' % i, (x, y, 0.24), 0.025, 0.48, mats['stem'], verts=5)
+        ico('petal%d' % i, (x, y, 0.5), (0.1, 0.1, 0.07), mats[col])
+
+
+def build_stump(mats):
+    cyl('stump', (0, 0, 0.22), 0.4, 0.44, mats['bark'], verts=10)
+    cyl('stump-top', (0, 0, 0.45), 0.33, 0.03, mats['rings'], verts=10)
+    ico('moss', (0.3, -0.16, 0.4), (0.16, 0.12, 0.07), mats['moss'])
+
+
+def build_cart(mats):
+    cube('tray', (0, 0, 0.5), (1.5, 0.9, 0.18), mats['wood'])
+    for y in (-0.46, 0.46):
+        cube('rail', (0, y, 0.66), (1.5, 0.07, 0.26), mats['wood_dark'])
+    cube('back', (-0.72, 0, 0.66), (0.07, 0.9, 0.3), mats['wood_dark'])
+    for y in (-0.5, 0.5):
+        cyl('wheel', (-0.32, y, 0.34), 0.3, 0.1, mats['wood_dark'], verts=10, rot=(1.5708, 0, 0))
+    cube('handle-a', (0.85, -0.18, 0.5), (0.5, 0.07, 0.07), mats['wood_dark'])
+    cube('handle-b', (0.85, 0.18, 0.5), (0.5, 0.07, 0.07), mats['wood_dark'])
+
+
+def build_well(mats):
+    cyl('ring', (0, 0, 0.26), 0.6, 0.52, mats['stone'], verts=10)
+    cyl('water', (0, 0, 0.5), 0.47, 0.04, mats['water'], verts=10)
+    for x in (-0.48, 0.48):
+        cube('post', (x, 0, 0.95), (0.1, 0.1, 0.95), mats['wood'])
+    cone('roof', (0, 0, 1.5), 0.75, 0.0, 0.45, mats['roof'], verts=4, rot=(0, 0, 0.785))
+    cube('bar', (0, 0, 0.95), (0.9, 0.07, 0.07), mats['wood_dark'])
+
+
+def build_haystack(mats):
+    cyl('stack', (0, 0, 0.4), 0.55, 0.8, mats['hay'], verts=10)
+    cone('cap', (0, 0, 1.0), 0.57, 0.0, 0.55, mats['hay2'], verts=10)
+
+
+def build_fence(mats):
+    for x in (-0.95, 0, 0.95):
+        cube('post', (x, 0, 0.5), (0.12, 0.12, 1.0), mats['wood'])
+    for z in (0.35, 0.75):
+        cube('rail', (0, 0, z), (2.1, 0.08, 0.12), mats['wood_dark'])
+
+
+def build_signpost(mats):
+    cyl('post', (0, 0, 0.8), 0.07, 1.6, mats['wood_dark'], verts=6)
+    cube('board-a', (0.22, 0, 1.25), (0.75, 0.07, 0.26), mats['wood'], rot=(0, 0, 0.12))
+    cube('board-b', (-0.2, 0, 0.95), (0.65, 0.07, 0.24), mats['wood'], rot=(0, 0, -0.18))
+
+
+def build_anvil(mats):
+    cube('base', (0, 0, 0.12), (0.55, 0.42, 0.24), mats['iron'])
+    cube('waist', (0, 0, 0.33), (0.32, 0.3, 0.2), mats['iron2'])
+    cube('body', (0, 0, 0.52), (0.85, 0.34, 0.24), mats['iron'])
+    cube('horn', (0.5, 0, 0.56), (0.28, 0.22, 0.16), mats['iron2'], rot=(0, 0, 0.25))
+
+
+def build_townhouse(mats):
+    cube('walls', (0, 0, 1.0), (1.5, 1.3, 1.8), mats['wall'])
+    cube('band', (0, 0, 1.55), (1.56, 1.36, 0.08), mats['trim'])
+    cone('roof', (0, 0, 2.12), 1.05, 0.0, 0.6, mats['roof'], verts=4, rot=(0, 0, 0.785))
+    cube('door', (0, -0.68, 0.45), (0.32, 0.08, 0.85), mats['door'])
+    for z in (0.7, 1.2):
+        for x in (-0.42, 0.42):
+            cube('win', (x, -0.67, z), (0.3, 0.06, 0.3), mats['glass'])
+    cube('chimney', (0.45, 0.25, 2.15), (0.2, 0.2, 0.55), mats['brick'])
+
+
+def build_shop(mats):
+    cube('walls', (0, 0, 0.75), (1.8, 1.3, 1.3), mats['wall'])
+    cube('roof', (0, 0, 1.45), (1.9, 1.4, 0.15), mats['trim'])
+    cube('window', (0, -0.67, 0.7), (1.1, 0.06, 0.55), mats['glass'])
+    cube('door', (-0.6, -0.68, 0.4), (0.3, 0.06, 0.75), mats['door'])
+    cube('awning', (0, -0.8, 1.05), (1.7, 0.45, 0.08), mats['awning'], rot=(0.25, 0, 0))
+    cube('sign', (0.45, -0.7, 1.3), (0.5, 0.08, 0.22), mats['wood'])
+
+
+def build_fountain(mats):
+    cyl('base', (0, 0, 0.15), 0.95, 0.3, mats['stone'], verts=12)
+    cyl('basin', (0, 0, 0.34), 0.75, 0.18, mats['stone2'], verts=12)
+    cyl('water', (0, 0, 0.42), 0.66, 0.04, mats['water'], verts=12)
+    cyl('pedestal', (0, 0, 0.72), 0.15, 0.6, mats['stone'], verts=8)
+    cyl('bowl', (0, 0, 1.04), 0.36, 0.1, mats['stone2'], verts=10)
+    cyl('water-top', (0, 0, 1.1), 0.3, 0.03, mats['water'], verts=10)
+
+
+def build_mailbox(mats):
+    cube('post', (0, 0, 0.45), (0.1, 0.1, 0.9), mats['wood'])
+    cube('box', (0, 0, 1.0), (0.4, 0.28, 0.34), mats['paint'])
+    cyl('lid', (0, 0, 1.17), 0.2, 0.28, mats['paint2'], verts=8, rot=(1.5708, 0, 0))
+    cube('flag', (0.24, 0, 1.12), (0.05, 0.16, 0.02), mats['flag'])
+
+
+def build_trafficlight(mats):
+    cyl('pole', (0, 0, 1.0), 0.07, 2.0, mats['iron'], verts=8)
+    cube('head', (0, 0, 1.85), (0.3, 0.26, 0.62), mats['iron2'])
+    cube('red', (0, -0.14, 2.02), (0.16, 0.03, 0.14), mats['red'])
+    cube('yellow', (0, -0.14, 1.84), (0.16, 0.03, 0.14), mats['yellow'])
+    cube('green', (0, -0.14, 1.66), (0.16, 0.03, 0.14), mats['green'])
+
+
+def build_planter(mats):
+    cube('box', (0, 0, 0.22), (0.85, 0.5, 0.4), mats['wood'])
+    cube('soil', (0, 0, 0.43), (0.76, 0.42, 0.05), mats['soil'])
+    ico('bush', (0, 0, 0.56), (0.28, 0.22, 0.18), mats['leaf'])
+    ico('flower-a', (-0.2, -0.08, 0.62), (0.07, 0.07, 0.06), mats['flower'])
+    ico('flower-b', (0.18, 0.1, 0.6), (0.06, 0.06, 0.05), mats['flower2'])
+
+
 # ----------------------------------------------------------------------- props --
 PROPS = [
     {
@@ -253,8 +385,8 @@ PROPS = [
     },
     {
         'slug': 'campfire', 'name': 'Campfire', 'theme': 'medieval', 'build': build_campfire,
-        'tags': ['light', 'camp'], 'description': 'Log pile inside a stone ring with a layered flame.',
-        'colors': {'rock': '#7f8488', 'log': '#6b4a2f', 'flame': '#e8863b', 'flame2': '#f4c34a'},
+        'tags': ['light', 'camp'], 'description': 'Log pile inside a stone ring — add your own VFX flame on top.',
+        'colors': {'rock': '#7f8488', 'log': '#6b4a2f'},
     },
     {
         'slug': 'house', 'name': 'House', 'theme': 'town', 'build': build_house,
@@ -275,6 +407,91 @@ PROPS = [
         'slug': 'bench', 'name': 'Bench', 'theme': 'town', 'build': build_bench,
         'tags': ['street', 'park'], 'description': 'Wooden bench with iron legs for parks and sidewalks.',
         'colors': {'wood': '#a8794a', 'iron': '#4b5058'},
+    },
+    {
+        'slug': 'dead-tree', 'name': 'Dead tree', 'theme': 'nature', 'build': build_dead_tree,
+        'tags': ['foliage', 'spooky'], 'description': 'Bare trunk with broken branches for wastelands and swamps.',
+        'colors': {'bark': '#5b4630', 'bark2': '#4a3826'},
+    },
+    {
+        'slug': 'cactus', 'name': 'Cactus', 'theme': 'nature', 'build': build_cactus,
+        'tags': ['desert', 'plant'], 'description': 'Ribbed cactus with two arms and a small flower.',
+        'colors': {'cactus': '#5c9349', 'cactus2': '#6da55a', 'flower': '#d4625a'},
+    },
+    {
+        'slug': 'fern', 'name': 'Fern', 'theme': 'nature', 'build': build_fern,
+        'tags': ['forest', 'detail'], 'description': 'Radial fern for forest floors and river banks.',
+        'colors': {'fern': '#3f7d3a', 'fern2': '#4f9147'},
+    },
+    {
+        'slug': 'flowers', 'name': 'Flower patch', 'theme': 'nature', 'build': build_flowers,
+        'tags': ['detail', 'meadow'], 'description': 'Five wildflowers in red, yellow and white.',
+        'colors': {'stem': '#4d7a3e', 'red': '#c1495a', 'yellow': '#e7c35a', 'white': '#efe9d6'},
+    },
+    {
+        'slug': 'stump', 'name': 'Stump', 'theme': 'nature', 'build': build_stump,
+        'tags': ['wood', 'detail'], 'description': 'Cut trunk with visible rings and a mossy side.',
+        'colors': {'bark': '#6b4a2f', 'rings': '#c9a16b', 'moss': '#5c8a44'},
+    },
+    {
+        'slug': 'cart', 'name': 'Cart', 'theme': 'medieval', 'build': build_cart,
+        'tags': ['travel', 'wood'], 'description': 'Two-wheel wooden cart with rails and handles.',
+        'colors': {'wood': '#a8794a', 'wood_dark': '#6f4c2c'},
+    },
+    {
+        'slug': 'well', 'name': 'Well', 'theme': 'medieval', 'build': build_well,
+        'tags': ['water', 'village'], 'description': 'Stone well with a small roof and water inside.',
+        'colors': {'stone': '#8a8f93', 'water': '#5b8fb8', 'wood': '#8a5f38', 'wood_dark': '#6f4c2c', 'roof': '#b25a3f'},
+    },
+    {
+        'slug': 'haystack', 'name': 'Haystack', 'theme': 'medieval', 'build': build_haystack,
+        'tags': ['farm', 'village'], 'description': 'Round haystack with a conical cap.',
+        'colors': {'hay': '#c9a35a', 'hay2': '#d9b46a'},
+    },
+    {
+        'slug': 'fence', 'name': 'Fence', 'theme': 'medieval', 'build': build_fence,
+        'tags': ['farm', 'wood'], 'description': 'Three-post fence section with two rails.',
+        'colors': {'wood': '#9a7047', 'wood_dark': '#6f4c2c'},
+    },
+    {
+        'slug': 'signpost', 'name': 'Signpost', 'theme': 'medieval', 'build': build_signpost,
+        'tags': ['travel', 'detail'], 'description': 'Wooden signpost with two angled boards.',
+        'colors': {'wood': '#a8794a', 'wood_dark': '#5f4326'},
+    },
+    {
+        'slug': 'anvil', 'name': 'Anvil', 'theme': 'medieval', 'build': build_anvil,
+        'tags': ['smith', 'craft'], 'description': 'Iron anvil on a block, for smithies and forges.',
+        'colors': {'iron': '#4b5058', 'iron2': '#5a606a'},
+    },
+    {
+        'slug': 'townhouse', 'name': 'Townhouse', 'theme': 'town', 'build': build_townhouse,
+        'tags': ['building', 'street'], 'description': 'Two-storey townhouse with banded facade and lit windows.',
+        'colors': {'wall': '#cfc0a4', 'trim': '#8d6b5a', 'roof': '#a34f3b', 'door': '#5b3a25', 'glass': '#8fc7d8', 'brick': '#8d6b5a'},
+    },
+    {
+        'slug': 'shop', 'name': 'Shop', 'theme': 'town', 'build': build_shop,
+        'tags': ['building', 'street'], 'description': 'Corner shop with a big window, awning and sign board.',
+        'colors': {'wall': '#d9c9a8', 'trim': '#7b6a58', 'glass': '#9fd6e8', 'door': '#5b3a25', 'awning': '#b25a3f', 'wood': '#a8794a'},
+    },
+    {
+        'slug': 'fountain', 'name': 'Fountain', 'theme': 'town', 'build': build_fountain,
+        'tags': ['water', 'plaza'], 'description': 'Round stone fountain with a central pedestal and water.',
+        'colors': {'stone': '#9a9ea2', 'stone2': '#8a8f93', 'water': '#5b8fb8'},
+    },
+    {
+        'slug': 'mailbox', 'name': 'Mailbox', 'theme': 'town', 'build': build_mailbox,
+        'tags': ['street', 'detail'], 'description': 'Post-mounted mailbox with a rounded lid and flag.',
+        'colors': {'wood': '#6f4c2c', 'paint': '#4a6fa8', 'paint2': '#5a80ba', 'flag': '#c1495a'},
+    },
+    {
+        'slug': 'trafficlight', 'name': 'Traffic light', 'theme': 'town', 'build': build_trafficlight,
+        'tags': ['street', 'detail'], 'description': 'Pole-mounted traffic light with red, yellow and green lenses.',
+        'colors': {'iron': '#5a606a', 'iron2': '#6a707b', 'red': '#c1493f', 'yellow': '#e7c35a', 'green': '#5da05a'},
+    },
+    {
+        'slug': 'planter', 'name': 'Planter', 'theme': 'town', 'build': build_planter,
+        'tags': ['street', 'detail'], 'description': 'Wooden planter with soil, a bush and two flowers.',
+        'colors': {'wood': '#96683e', 'soil': '#5b4530', 'leaf': '#4f8a44', 'flower': '#c1495a', 'flower2': '#e7c35a'},
     },
 ]
 

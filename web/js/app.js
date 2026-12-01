@@ -334,7 +334,8 @@
     } else if (three) {
       $('#view-title').textContent = '3D props';
       $('#view-sub').textContent = 'Low-poly GLB props with retro pixel textures — nature, medieval and town kits.';
-      $('#rail-note').textContent = '11 props · GLB + .blend';
+      var pcount = (window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) ? PROP3D_MANIFEST.stats.props : 0;
+      $('#rail-note').textContent = pcount + ' props · GLB + .blend';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);

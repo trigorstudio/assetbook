@@ -113,16 +113,14 @@
       "light",
       "camp"
     ],
-    "description": "Log pile inside a stone ring with a layered flame.",
+    "description": "Log pile inside a stone ring \u2014 add your own VFX flame on top.",
     "colors": {
       "rock": "#7f8488",
-      "log": "#6b4a2f",
-      "flame": "#e8863b",
-      "flame2": "#f4c34a"
+      "log": "#6b4a2f"
     },
     "glb": "3d/glb/campfire.glb",
     "blend": "3d/blender/campfire.blend",
-    "bytes": 30952
+    "bytes": 24984
   },
   {
     "id": "house",
@@ -197,5 +195,318 @@
     "glb": "3d/glb/bench.glb",
     "blend": "3d/blender/bench.blend",
     "bytes": 8824
+  },
+  {
+    "id": "dead-tree",
+    "name": "Dead tree",
+    "theme": "nature",
+    "tags": [
+      "foliage",
+      "spooky"
+    ],
+    "description": "Bare trunk with broken branches for wastelands and swamps.",
+    "colors": {
+      "bark": "#5b4630",
+      "bark2": "#4a3826"
+    },
+    "glb": "3d/glb/dead-tree.glb",
+    "blend": "3d/blender/dead-tree.blend",
+    "bytes": 9816
+  },
+  {
+    "id": "cactus",
+    "name": "Cactus",
+    "theme": "nature",
+    "tags": [
+      "desert",
+      "plant"
+    ],
+    "description": "Ribbed cactus with two arms and a small flower.",
+    "colors": {
+      "cactus": "#5c9349",
+      "cactus2": "#6da55a",
+      "flower": "#d4625a"
+    },
+    "glb": "3d/glb/cactus.glb",
+    "blend": "3d/blender/cactus.blend",
+    "bytes": 17256
+  },
+  {
+    "id": "fern",
+    "name": "Fern",
+    "theme": "nature",
+    "tags": [
+      "forest",
+      "detail"
+    ],
+    "description": "Radial fern for forest floors and river banks.",
+    "colors": {
+      "fern": "#3f7d3a",
+      "fern2": "#4f9147"
+    },
+    "glb": "3d/glb/fern.glb",
+    "blend": "3d/blender/fern.blend",
+    "bytes": 14456
+  },
+  {
+    "id": "flowers",
+    "name": "Flower patch",
+    "theme": "nature",
+    "tags": [
+      "detail",
+      "meadow"
+    ],
+    "description": "Five wildflowers in red, yellow and white.",
+    "colors": {
+      "stem": "#4d7a3e",
+      "red": "#c1495a",
+      "yellow": "#e7c35a",
+      "white": "#efe9d6"
+    },
+    "glb": "3d/glb/flowers.glb",
+    "blend": "3d/blender/flowers.blend",
+    "bytes": 27524
+  },
+  {
+    "id": "stump",
+    "name": "Stump",
+    "theme": "nature",
+    "tags": [
+      "wood",
+      "detail"
+    ],
+    "description": "Cut trunk with visible rings and a mossy side.",
+    "colors": {
+      "bark": "#6b4a2f",
+      "rings": "#c9a16b",
+      "moss": "#5c8a44"
+    },
+    "glb": "3d/glb/stump.glb",
+    "blend": "3d/blender/stump.blend",
+    "bytes": 12400
+  },
+  {
+    "id": "cart",
+    "name": "Cart",
+    "theme": "medieval",
+    "tags": [
+      "travel",
+      "wood"
+    ],
+    "description": "Two-wheel wooden cart with rails and handles.",
+    "colors": {
+      "wood": "#a8794a",
+      "wood_dark": "#6f4c2c"
+    },
+    "glb": "3d/glb/cart.glb",
+    "blend": "3d/blender/cart.blend",
+    "bytes": 17400
+  },
+  {
+    "id": "well",
+    "name": "Well",
+    "theme": "medieval",
+    "tags": [
+      "water",
+      "village"
+    ],
+    "description": "Stone well with a small roof and water inside.",
+    "colors": {
+      "stone": "#8a8f93",
+      "water": "#5b8fb8",
+      "wood": "#8a5f38",
+      "wood_dark": "#6f4c2c",
+      "roof": "#b25a3f"
+    },
+    "glb": "3d/glb/well.glb",
+    "blend": "3d/blender/well.blend",
+    "bytes": 17888
+  },
+  {
+    "id": "haystack",
+    "name": "Haystack",
+    "theme": "medieval",
+    "tags": [
+      "farm",
+      "village"
+    ],
+    "description": "Round haystack with a conical cap.",
+    "colors": {
+      "hay": "#c9a35a",
+      "hay2": "#d9b46a"
+    },
+    "glb": "3d/glb/haystack.glb",
+    "blend": "3d/blender/haystack.blend",
+    "bytes": 7976
+  },
+  {
+    "id": "fence",
+    "name": "Fence",
+    "theme": "medieval",
+    "tags": [
+      "farm",
+      "wood"
+    ],
+    "description": "Three-post fence section with two rails.",
+    "colors": {
+      "wood": "#9a7047",
+      "wood_dark": "#6f4c2c"
+    },
+    "glb": "3d/glb/fence.glb",
+    "blend": "3d/blender/fence.blend",
+    "bytes": 10132
+  },
+  {
+    "id": "signpost",
+    "name": "Signpost",
+    "theme": "medieval",
+    "tags": [
+      "travel",
+      "detail"
+    ],
+    "description": "Wooden signpost with two angled boards.",
+    "colors": {
+      "wood": "#a8794a",
+      "wood_dark": "#5f4326"
+    },
+    "glb": "3d/glb/signpost.glb",
+    "blend": "3d/blender/signpost.blend",
+    "bytes": 8052
+  },
+  {
+    "id": "anvil",
+    "name": "Anvil",
+    "theme": "medieval",
+    "tags": [
+      "smith",
+      "craft"
+    ],
+    "description": "Iron anvil on a block, for smithies and forges.",
+    "colors": {
+      "iron": "#4b5058",
+      "iron2": "#5a606a"
+    },
+    "glb": "3d/glb/anvil.glb",
+    "blend": "3d/blender/anvil.blend",
+    "bytes": 8780
+  },
+  {
+    "id": "townhouse",
+    "name": "Townhouse",
+    "theme": "town",
+    "tags": [
+      "building",
+      "street"
+    ],
+    "description": "Two-storey townhouse with banded facade and lit windows.",
+    "colors": {
+      "wall": "#cfc0a4",
+      "trim": "#8d6b5a",
+      "roof": "#a34f3b",
+      "door": "#5b3a25",
+      "glass": "#8fc7d8",
+      "brick": "#8d6b5a"
+    },
+    "glb": "3d/glb/townhouse.glb",
+    "blend": "3d/blender/townhouse.blend",
+    "bytes": 21132
+  },
+  {
+    "id": "shop",
+    "name": "Shop",
+    "theme": "town",
+    "tags": [
+      "building",
+      "street"
+    ],
+    "description": "Corner shop with a big window, awning and sign board.",
+    "colors": {
+      "wall": "#d9c9a8",
+      "trim": "#7b6a58",
+      "glass": "#9fd6e8",
+      "door": "#5b3a25",
+      "awning": "#b25a3f",
+      "wood": "#a8794a"
+    },
+    "glb": "3d/glb/shop.glb",
+    "blend": "3d/blender/shop.blend",
+    "bytes": 16676
+  },
+  {
+    "id": "fountain",
+    "name": "Fountain",
+    "theme": "town",
+    "tags": [
+      "water",
+      "plaza"
+    ],
+    "description": "Round stone fountain with a central pedestal and water.",
+    "colors": {
+      "stone": "#9a9ea2",
+      "stone2": "#8a8f93",
+      "water": "#5b8fb8"
+    },
+    "glb": "3d/glb/fountain.glb",
+    "blend": "3d/blender/fountain.blend",
+    "bytes": 21524
+  },
+  {
+    "id": "mailbox",
+    "name": "Mailbox",
+    "theme": "town",
+    "tags": [
+      "street",
+      "detail"
+    ],
+    "description": "Post-mounted mailbox with a rounded lid and flag.",
+    "colors": {
+      "wood": "#6f4c2c",
+      "paint": "#4a6fa8",
+      "paint2": "#5a80ba",
+      "flag": "#c1495a"
+    },
+    "glb": "3d/glb/mailbox.glb",
+    "blend": "3d/blender/mailbox.blend",
+    "bytes": 12328
+  },
+  {
+    "id": "trafficlight",
+    "name": "Traffic light",
+    "theme": "town",
+    "tags": [
+      "street",
+      "detail"
+    ],
+    "description": "Pole-mounted traffic light with red, yellow and green lenses.",
+    "colors": {
+      "iron": "#5a606a",
+      "iron2": "#6a707b",
+      "red": "#c1493f",
+      "yellow": "#e7c35a",
+      "green": "#5da05a"
+    },
+    "glb": "3d/glb/trafficlight.glb",
+    "blend": "3d/blender/trafficlight.blend",
+    "bytes": 15048
+  },
+  {
+    "id": "planter",
+    "name": "Planter",
+    "theme": "town",
+    "tags": [
+      "street",
+      "detail"
+    ],
+    "description": "Wooden planter with soil, a bush and two flowers.",
+    "colors": {
+      "wood": "#96683e",
+      "soil": "#5b4530",
+      "leaf": "#4f8a44",
+      "flower": "#c1495a",
+      "flower2": "#e7c35a"
+    },
+    "glb": "3d/glb/planter.glb",
+    "blend": "3d/blender/planter.blend",
+    "bytes": 17704
   }
 ]

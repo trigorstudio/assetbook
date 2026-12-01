@@ -202,7 +202,7 @@ colours and are palette-aware.
 
 ## 3D props
 
-A second library of low-poly props, exported as **GLB** with embedded retro pixel textures
+A second library of **28** low-poly props, exported as **GLB** with embedded retro pixel textures
 (32×32 nearest-filtered images generated per palette material). One folder per prop:
 
 ```
@@ -213,9 +213,9 @@ A second library of low-poly props, exported as **GLB** with embedded retro pixe
 
 | Theme | Props |
 | --- | --- |
-| Nature | tree, bush, stone, mushroom |
-| Medieval | crate, barrel, campfire |
-| Town | house, car, street lamp, bench |
+| Nature (9) | tree, dead tree, bush, fern, cactus, flowers, mushroom, stone, stump |
+| Medieval (9) | crate, barrel, cart, campfire, well, haystack, fence, signpost, anvil |
+| Town (10) | house, townhouse, shop, car, street lamp, bench, fountain, mailbox, traffic light, planter |
 
 Regenerate the set (Blender 5.x headless):
 
