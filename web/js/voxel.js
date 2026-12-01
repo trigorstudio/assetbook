@@ -1148,8 +1148,18 @@
 
   /* --------------------------------------------------------- voxel drawer -- */
   function blockById(id) {
+    if (!blocks.length && window.VOXEL_MANIFEST) blocks = window.VOXEL_MANIFEST.blocks || [];
     for (var i = 0; i < blocks.length; i++) if (blocks[i].id === id) return blocks[i];
     return null;
+  }
+
+  var algoFaceCache = {};
+  function faceOf(id, side, frame) {
+    var meta = blockById(id);
+    if (!meta) return null;
+    var key = id + '|' + side + '|' + (frame || 0);
+    if (!algoFaceCache[key]) algoFaceCache[key] = makeFace(meta, side || 'top', frame || 0);
+    return algoFaceCache[key];
   }
 
   function fillVoxelDrawer(meta) {
@@ -1648,7 +1658,7 @@
     });
   }
 
-  window.VoxelLab = { mount: mount, setActive: setActive, blocks: function () { return blocks; } };
+  window.VoxelLab = { mount: mount, setActive: setActive, blocks: function () { return blocks; }, face: faceOf };
 
   document.addEventListener('DOMContentLoaded', function () {
     wireVoxelDrawer();

@@ -43,3 +43,16 @@
 - Thèmes : `nature` (tree, bush, stone, mushroom), `medieval` (crate, barrel, campfire),
   `town` (house, car, streetlamp, bench).
 - Régénération : `blender --background --python tools/build_props.py` puis `node tools/build.mjs`.
+
+## Algorithmes
+
+Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`).
+
+- `web/js/algos/perlin2d.js` — heightmap fBm, falloff île, colonnes isométriques.
+- `web/js/algos/perlin3d.js` — volume fBm 3D, île flottante, cubes exposés.
+- `web/js/algos/maze.js` — recursive backtracker + braiding.
+- `web/js/algos/dungeon.js` — graphe de salles + couloirs en L + portes (façon Edgar).
+- `web/js/algos/wfc.js` — 16 modules de route (connecteurs N/E/S/W), collapse min-entropie,
+  tours et parcs (façon marian42).
+- `web/js/algos/core.js` — bruit 2D/3D, helpers iso, textures.
+- `web/js/algos/ui.js` — cartes, drawer, paramètres live + seed/reroll.

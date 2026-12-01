@@ -40,6 +40,10 @@
         <span class="nav__name"><i class="dot" style="--c:#e7c37d"></i><span data-i18n="nav.3d">3D props</span></span>
         <span class="nav__count" id="nav-3d-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-algo">
+        <span class="nav__name"><i class="dot" style="--c:#9db8ff"></i><span data-i18n="nav.algo">Algorithms</span></span>
+        <span class="nav__count" id="nav-algo-count">0</span>
+      </button>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.shaders">Shaders</span><span class="soon" data-i18n="nav.soon">soon</span></span>
     </nav>
 
@@ -135,6 +139,13 @@
     </section>
 
 
+
+    <section class="props" id="algo-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="algo-count">—</p>
+      </div>
+      <div class="algo-grid" id="algo-grid"></div>
+    </section>
 
     <section class="props" id="props-view" hidden>
       <div class="props__bar">
@@ -400,6 +411,45 @@
   </div>
 </aside>
 
+<div class="scrim" id="ascrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="adrawer" aria-hidden="true" aria-labelledby="a-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">ALGORITHM</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="a-reset" type="button" aria-label="Reset parameters" title="Reset parameters">↺</button>
+      <button class="icon-btn" id="a-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="a-canvas" width="800" height="450" aria-label="Algorithm preview"></canvas>
+    <div class="drawer__hud"><span id="a-seed">seed 1337</span></div>
+    <button class="icon-btn fullbtn" id="a-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading">
+      <h2 id="a-name">—</h2>
+    </div>
+    <p class="mono dim" id="a-id">—</p>
+    <p class="drawer__desc" id="a-desc"></p>
+    <p class="card__tags" id="a-tags"></p>
+
+    <div id="a-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="a-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="a-reroll" type="button">Reroll</button>
+      </div>
+    </div>
+
+    <p class="mono dim">Sliders regenerate live · seed drives every layout</p>
+  </div>
+</aside>
+
 <script src="data/manifest.js"></script>
 <script src="data/props3d.js"></script>
 <!-- EFFECTS:START -->
@@ -503,11 +553,57 @@
   </div>
 </aside>
 
+<div class="scrim" id="ascrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="adrawer" aria-hidden="true" aria-labelledby="a-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">ALGORITHM</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="a-reset" type="button" aria-label="Reset parameters" title="Reset parameters">↺</button>
+      <button class="icon-btn" id="a-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="a-canvas" width="800" height="450" aria-label="Algorithm preview"></canvas>
+    <div class="drawer__hud"><span id="a-seed">seed 1337</span></div>
+    <button class="icon-btn fullbtn" id="a-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading">
+      <h2 id="a-name">—</h2>
+    </div>
+    <p class="mono dim" id="a-id">—</p>
+    <p class="drawer__desc" id="a-desc"></p>
+    <p class="card__tags" id="a-tags"></p>
+
+    <div id="a-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="a-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="a-reroll" type="button">Reroll</button>
+      </div>
+    </div>
+
+    <p class="mono dim">Sliders regenerate live · seed drives every layout</p>
+  </div>
+</aside>
+
 <script src="data/manifest.js"></script>
 <script src="data/props3d.js"></script>
 <script src="data/voxels.js"></script>
 <script src="js/app.js"></script>
 <script src="js/voxel.js"></script>
+<script src="js/algos/core.js"></script>
+<script src="js/algos/perlin2d.js"></script>
+<script src="js/algos/perlin3d.js"></script>
+<script src="js/algos/maze.js"></script>
+<script src="js/algos/dungeon.js"></script>
+<script src="js/algos/wfc.js"></script>
+<script src="js/algos/ui.js"></script>
 <script src="js/glb.js"></script>
 <script src="js/props3d.js"></script>
 </body>

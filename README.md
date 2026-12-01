@@ -56,6 +56,7 @@ assets/effects/2d/
   <category>/<slug>/
     meta.json              # card + parameters
     <slug>.js              # implementation
+web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
@@ -233,6 +234,28 @@ The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom,
 turntable and fullscreen.
+
+## Algorithms
+
+Five generative building blocks useful in any game, each previewed with the same voxel block
+textures as the rest of the library:
+
+| Algorithm | Technique | Reference |
+| --- | --- | --- |
+| **Perlin 2D** | fBm heightmap + island falloff, 26×26 columns | classic Perlin / value noise |
+| **Perlin 3D** | 3D fBm volume, radial + vertical bias, exposed cubes only | 3D noise |
+| **Maze** | recursive backtracker, optional braiding to add loops | — |
+| **Dungeon** | graph of rooms + L-shaped corridors + doors, room types | [Edgar](https://github.com/OndrejNepozitek/Edgar-DotNet) |
+| **WFC** | 16 road modules with N/E/S/W connectors, min-entropy collapse, glass towers and parks | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
+
+Every card opens a drawer with live parameters (scale, octaves, density, room count…) plus a
+seed, a reroll button and fullscreen. Sliders regenerate immediately; the seed drives every
+layout so a result is reproducible.
+
+Files: `web/js/algos/core.js` (noise, texture access, isometric helpers) and one file per
+algorithm (`perlin2d.js`, `perlin3d.js`, `maze.js`, `dungeon.js`, `wfc.js`); `ui.js` builds
+the cards and the drawer. Algorithms read the voxel textures through
+`window.VoxelLab.face(id, side)`, so they render the same blocks as the Voxels & sprites tab.
 
 ## Sounds
 

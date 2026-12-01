@@ -1,0 +1,199 @@
+/* ASSET BOOK · Algorithms tab UI */
+(function () {
+  'use strict';
+
+  var el = function (id) { return document.getElementById(id); };
+  var mounted = false;
+  var drawer = null, canvas = null;
+  var active = null;
+  var seed = 1337;
+  var values = {};
+  var timer = null;
+
+  function defaults(type) {
+    if (!values[type.id]) {
+      var v = {};
+      (type.params || []).forEach(function (p) { v[p.key] = p.value; });
+      values[type.id] = v;
+    }
+    return values[type.id];
+  }
+
+  function renderTo(cv, type, w, h) {
+    cv.width = w;
+    cv.height = h;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    try { type.render(ctx, w, h, defaults(type), seed); }
+    catch (err) {
+      ctx.fillStyle = '#e05a4a';
+      ctx.font = '12px monospace';
+      ctx.fillText('render error: ' + err.message, 12, 22);
+    }
+  }
+
+  function card(type) {
+    var art = document.createElement('article');
+    art.className = 'card algo-card';
+    art.tabIndex = 0;
+    art.setAttribute('role', 'button');
+    art.setAttribute('aria-label', 'Open ' + type.name);
+    art.innerHTML =
+      '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
+        '<div class="card__badges"><span class="badge badge--cat" style="--c:#9db8ff"><i class="dot" style="--c:#9db8ff"></i>' + type.badge + '</span><span class="badge badge--dur">' + type.kind + '</span></div>' +
+      '</div>' +
+      '<div class="card__body"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
+      '<p class="card__tags">' + type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p></div>';
+    renderTo(art.querySelector('canvas'), type, 320, 180);
+    art.addEventListener('click', function () { open(type); });
+    art.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(type); }
+    });
+    return art;
+  }
+
+  function buildGrid() {
+    var grid = el('algo-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    (window.ALGO ? window.ALGO.types : []).forEach(function (type) { grid.appendChild(card(type)); });
+    var count = el('algo-count');
+    if (count) count.textContent = (window.ALGO ? window.ALGO.types.length : 0) + ' algorithms';
+    var rail = el('nav-algo-count');
+    if (rail) rail.textContent = String(window.ALGO ? window.ALGO.types.length : 0);
+  }
+
+  function paramsUI(type) {
+    var box = el('a-params');
+    box.innerHTML = '';
+    var v = defaults(type);
+    (type.params || []).forEach(function (p) {
+      var row = document.createElement('label');
+      row.className = 'ctl';
+      row.innerHTML = '<span><span>' + p.label + '</span> <b data-for="' + p.key + '">' + v[p.key] + '</b></span>' +
+        '<input type="range" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + v[p.key] + '">';
+      var input = row.querySelector('input');
+      var out = row.querySelector('b');
+      input.addEventListener('input', function () {
+        v[p.key] = Number(input.value);
+        out.textContent = input.value;
+        schedule();
+      });
+      box.appendChild(row);
+    });
+    if (!(type.params || []).length) box.innerHTML = '<p class="mono dim">No parameters — reroll the seed.</p>';
+  }
+
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; draw(); }, 70);
+  }
+
+  function draw() {
+    if (!active || !canvas) return;
+    renderTo(canvas, active, 800, 450);
+    var meta = el('a-seed');
+    if (meta) meta.textContent = 'seed ' + seed;
+  }
+
+  function open(type) {
+    if (!drawer) return;
+    active = type;
+    seed = Number((el('a-seed-input') || {}).value) || seed;
+    el('a-name').textContent = type.name;
+    el('a-id').textContent = type.id;
+    el('a-desc').textContent = type.description;
+    el('a-tags').innerHTML = type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    paramsUI(type);
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+    el('ascrim').hidden = false;
+    document.body.classList.add('no-scroll');
+    draw();
+  }
+
+  function close() {
+    if (!drawer) return;
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    el('ascrim').hidden = true;
+    document.body.classList.remove('no-scroll');
+    active = null;
+  }
+
+  function reroll() {
+    seed = Math.floor(Math.random() * 1e6);
+    var input = el('a-seed-input');
+    if (input) input.value = seed;
+    draw();
+    // refresh card previews of the active algorithm
+    var current = values[active ? active.id : ''];
+    if (current) {
+      var grid = el('algo-grid');
+      if (grid) grid.innerHTML = '' ;
+      buildGrid();
+    }
+  }
+
+  function wire() {
+    drawer = el('adrawer');
+    canvas = el('a-canvas');
+    if (!drawer || !canvas) return;
+
+    el('a-close').addEventListener('click', close);
+    el('ascrim').addEventListener('click', close);
+    el('a-reroll').addEventListener('click', reroll);
+    el('a-reset').addEventListener('click', function () {
+      if (!active) return;
+      var v = values[active.id];
+      (active.params || []).forEach(function (p) { v[p.key] = p.value; });
+      paramsUI(active);
+      draw();
+    });
+    var seedInput = el('a-seed-input');
+    if (seedInput) seedInput.addEventListener('change', function () {
+      seed = Number(seedInput.value) || 1337;
+      draw();
+    });
+
+    var full = el('a-full');
+    if (full) full.addEventListener('click', function () {
+      var prev = document.querySelector('#adrawer .drawer__preview');
+      if (prev.classList.contains('is-fullscreen')) {
+        prev.classList.remove('is-fullscreen');
+        renderTo(canvas, active, 800, 450);
+      } else {
+        prev.classList.add('is-fullscreen');
+        renderTo(canvas, active, 1280, 720);
+      }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (!active) return;
+      if (ev.key === 'Escape') {
+        var prev = document.querySelector('#adrawer .drawer__preview');
+        if (prev && prev.classList.contains('is-fullscreen')) {
+          prev.classList.remove('is-fullscreen');
+          renderTo(canvas, active, 800, 450);
+          return;
+        }
+        close();
+      }
+    });
+  }
+
+  function mount() {
+    if (mounted) return;
+    mounted = true;
+    buildGrid();
+    wire();
+  }
+
+  function setActive(on) {
+    if (on) mount();
+    else close();
+  }
+
+  window.AlgoLab = { mount: mount, setActive: setActive, open: open };
+})();
