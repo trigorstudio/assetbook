@@ -201,12 +201,13 @@ A third tab hosts four **procedural building generators**: Castle, Temple, House
 Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
 with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
 
-A **Simple / Perlin + WFC** toggle switches the generator. *Simple* shows the building alone on a flat
-plate. *Perlin + WFC* grows a 16×16 heightfield from Perlin noise, flattens a pad for the building and
-runs a small wave-function-collapse pass. The **building itself is generated the same way**: a Perlin
-field gives the footprint and per-cell massing heights, then WFC assigns solid blocks, courtyards and
-towers with adjacency rules; the surrounding WFC pass places roads, trees, rocks and lamps (roads
-meet roads/lamps, trees stay on grass, rocks cling to slopes). A **Terrain** slider drives the relief.
+A **Simple / Perlin + WFC** toggle switches the generator. *Simple* shows the building alone on a
+flat plate. *Perlin + WFC* turns the card into a **procedural level**, with no terrain heightmap:
+
+- **Room level** (castle, temple) — BSP rooms and corridors, walls, pillars, torches and a south
+  entrance, laid out on a flat plan.
+- **Biome level** (house, tower) — Perlin-driven grass / sand / water / rock tiles, a path to the
+  map edge, trees, rocks, reeds and a central stone plaza.
 
 The generators assemble coherent module sets, so elements always belong together: castles place
 curtain walls between corner towers with a gate aligned to the approach path, temples stack platform

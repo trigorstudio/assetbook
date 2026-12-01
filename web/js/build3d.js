@@ -628,180 +628,242 @@
     }
 
   function buildLevel(type, opts) {
+    var roomy = type === 'castle' || type === 'temple';
+    return roomy ? buildRoomLevel(type, opts) : buildBiomeLevel(type, opts);
+  }
+
+  /* ---------------------------------------------------------- room level -- */
+  function buildRoomLevel(type, opts) {
     var pal = PAL[type];
-    var rnd = rng(opts.seed);
-    var N = 16;
-    var cell = 1.7;
-    var noise = makePerlin(opts.seed + 17);
-    var amp = 1.0 + (opts.terrain === undefined ? 6 : opts.terrain) / 10 * 3.0;
-
-    var heights = [];
-    for (var gz = 0; gz < N; gz++) {
-      var row = [];
-      for (var gx = 0; gx < N; gx++) {
-        var raw = fbm2(noise, gx * 0.26 + 3, gz * 0.26 + 7);
-        var h = 1 + Math.round((raw * 0.5 + 0.5) * amp);
-        row.push(Math.max(1, Math.min(4, h)));
-      }
-      heights.push(row);
-    }
-
+    var rnd = rng(opts.seed + 91);
+    var N = Math.max(12, Math.min(22, 12 + Math.round(opts.width * 0.6)));
+    var cell = 1.25;
     var m = mesh();
-    var cx = Math.floor(N / 2), cz = Math.floor(N / 2);
+    var floorMap = [], wallH = 1.15;
 
-    // the building layout itself is Perlin massing + WFC modules
-    var mass = buildPerlinMass(type, opts);
-    var padR = Math.max(1, Math.ceil((mass.half + 1.6) / cell));
-    var padLevel = heights[cz][cx];
-
-    // flatten the building pad so the 3D element sits properly
-    for (var pz = 0; pz < N; pz++) {
-      for (var px = 0; px < N; px++) {
-        if (Math.abs(px - cx) <= padR && Math.abs(pz - cz) <= padR) heights[pz][px] = padLevel;
-      }
+    for (var z0 = 0; z0 < N; z0++) {
+      var fr = [];
+      for (var x0 = 0; x0 < N; x0++) fr.push(false);
+      floorMap.push(fr);
     }
 
-    // WFC domains, seeded by slope / pad / main avenue
-    var domains = [];
-    var pad = [];
-    for (var z = 0; z < N; z++) {
-      var drow = [], prow = [];
-      for (var x = 0; x < N; x++) {
-        var inPad = Math.abs(x - cx) <= padR && Math.abs(z - cz) <= padR;
-        var slope = 0;
-        var hh = heights[z][x];
-        if (x > 0) slope = Math.max(slope, Math.abs(hh - heights[z][x - 1]));
-        if (x < N - 1) slope = Math.max(slope, Math.abs(hh - heights[z][x + 1]));
-        if (z > 0) slope = Math.max(slope, Math.abs(hh - heights[z - 1][x]));
-        if (z < N - 1) slope = Math.max(slope, Math.abs(hh - heights[z + 1][x]));
-
-        var opts2 = slope >= 1 ? [T_ROCK, T_GRASS] : [T_GRASS, T_TREE, T_ROAD, T_LAMP];
-        if (inPad) opts2 = [T_GRASS];
-        var ring = Math.max(Math.abs(x - cx), Math.abs(z - cz)) === padR + 1;
-        if (ring && !inPad) opts2 = [T_ROAD, T_GRASS];
-        if (x === cx && z >= cz + padR) opts2 = [T_ROAD];
-        drow.push(opts2);
-        prow.push(inPad);
+    // BSP rooms
+    var rooms = [];
+    (function split(x, z, w, h, depth) {
+      if (depth <= 0 || w < 6 || h < 6) { rooms.push({ x: x, z: z, w: w, h: h }); return; }
+      if (w >= h) {
+        var cut = 3 + Math.floor(rnd() * (w - 5));
+        if (cut < 3 || w - cut < 3) { rooms.push({ x: x, z: z, w: w, h: h }); return; }
+        split(x, z, cut, h, depth - 1);
+        split(x + cut, z, w - cut, h, depth - 1);
+      } else {
+        var cutz = 3 + Math.floor(rnd() * (h - 5));
+        if (cutz < 3 || h - cutz < 3) { rooms.push({ x: x, z: z, w: w, h: h }); return; }
+        split(x, z, w, cutz, depth - 1);
+        split(x, z + cutz, w, h - cutz, depth - 1);
       }
-      domains.push(drow);
-      pad.push(prow);
+    })(0, 0, N, N, 3);
+
+    rooms.forEach(function (r) {
+      for (var z = r.z + 1; z < r.z + r.h - 1; z++) {
+        for (var x = r.x + 1; x < r.x + r.w - 1; x++) floorMap[z][x] = true;
+      }
+    });
+
+    function carve(x, z) {
+      if (x > 0 && z > 0 && x < N - 1 && z < N - 1) floorMap[z][x] = true;
+    }
+    function carveCorridor(a, b) {
+      var x = a.x, z = a.z;
+      while (x !== b.x) { carve(x, z); x += x < b.x ? 1 : -1; }
+      while (z !== b.z) { carve(x, z); z += z < b.z ? 1 : -1; }
+    }
+    for (var ri = 1; ri < rooms.length; ri++) {
+      var A = rooms[ri - 1], B = rooms[ri];
+      carveCorridor(
+        { x: A.x + (A.w >> 1), z: A.z + (A.h >> 1) },
+        { x: B.x + (B.w >> 1), z: B.z + (B.h >> 1) }
+      );
     }
 
-    // collapse lowest-entropy cells, propagating adjacency constraints
-    var guard = 0;
-    while (guard++ < 4000) {
-      var best = null, bestLen = 9;
-      for (var cz2 = 0; cz2 < N; cz2++) {
-        for (var cx2 = 0; cx2 < N; cx2++) {
-          var dl = domains[cz2][cx2].length;
-          if (dl > 1 && dl < bestLen) { bestLen = dl; best = [cx2, cz2]; }
-        }
-      }
-      if (!best) break;
-      var bx = best[0], bz = best[1];
-      var dom = domains[bz][bx];
-      var weights = [0.12, 0.46, 0.2, 0.18, 0.04];
-      var total = 0;
-      for (var di = 0; di < dom.length; di++) total += weights[dom[di]];
-      var pickv = rnd() * total, acc = 0, choice = dom[0];
-      for (var dj = 0; dj < dom.length; dj++) {
-        acc += weights[dom[dj]];
-        if (pickv <= acc) { choice = dom[dj]; break; }
-      }
-      domains[bz][bx] = [choice];
+    var floorCount = 0, pillarCount = 0, torchCount = 0;
+    var floorCol = pal.path, wallCol = pal.stone, trimCol = pal.trim;
 
-      var nb = [[bx - 1, bz], [bx + 1, bz], [bx, bz - 1], [bx, bz + 1]];
-      for (var ni = 0; ni < nb.length; ni++) {
-        var nx = nb[ni][0], nz = nb[ni][1];
-        if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-        if (domains[nz][nx].length === 1) continue;
-        var filtered = [];
-        for (var fi = 0; fi < domains[nz][nx].length; fi++) {
-          if (compat(choice, domains[nz][nx][fi])) filtered.push(domains[nz][nx][fi]);
-        }
-        if (filtered.length) domains[nz][nx] = filtered;
-      }
-    }
-
-    // render terrain columns, roads and props
-    var counts = { terrain: 0, roads: 0, trees: 0, rocks: 0, lamps: 0 };
-    for (var rz = 0; rz < N; rz++) {
-      for (var rx = 0; rx < N; rx++) {
-        var h2 = heights[rz][rx];
-        var wx = (rx - (N - 1) / 2) * cell;
-        var wz = (rz - (N - 1) / 2) * cell;
-        var topY = h2 * 0.8;
-        box(m, wx - cell / 2, 0, wz - cell / 2, cell * 0.98, topY, cell * 0.98, pal.stone2, 'ground');
+    // floor tiles
+    for (var z1 = 0; z1 < N; z1++) {
+      for (var x1 = 0; x1 < N; x1++) {
+        if (!floorMap[z1][x1]) continue;
+        var wx = (x1 - (N - 1) / 2) * cell;
+        var wz = (z1 - (N - 1) / 2) * cell;
+        var c = shade(floorCol, 0.94 + (x1 + z1) % 2 * 0.06);
         face(m, [
-          [wx - cell / 2, topY + 0.01, wz + cell / 2],
-          [wx + cell / 2, topY + 0.01, wz + cell / 2],
-          [wx + cell / 2, topY + 0.01, wz - cell / 2],
-          [wx - cell / 2, topY + 0.01, wz - cell / 2]
-        ], pal.grass, 'ground');
-        counts.terrain++;
-
-        if (pad[rz][rx]) continue;
-        var tile = domains[rz][rx][0];
-        var tx = wx, tz = wz;
-
-        if (tile === T_ROAD) {
-          face(m, [
-            [tx - cell * 0.46, topY + 0.06, tz + cell * 0.46],
-            [tx + cell * 0.46, topY + 0.06, tz + cell * 0.46],
-            [tx + cell * 0.46, topY + 0.06, tz - cell * 0.46],
-            [tx - cell * 0.46, topY + 0.06, tz - cell * 0.46]
-          ], pal.path);
-          counts.roads++;
-        } else if (tile === T_TREE) {
-          box(m, tx - 0.12, topY, tz - 0.12, 0.24, 1.1, 0.24, '#6b4a2f');
-          box(m, tx - 0.62, topY + 1.0, tz - 0.62, 1.24, 0.5, 1.24, '#4f7f45');
-          box(m, tx - 0.42, topY + 1.5, tz - 0.42, 0.84, 0.5, 0.84, '#5d9450');
-          counts.trees++;
-        } else if (tile === T_ROCK) {
-          box(m, tx - 0.34, topY, tz - 0.28, 0.68, 0.42, 0.56, pal.stone2);
-          box(m, tx - 0.18, topY + 0.4, tz - 0.16, 0.38, 0.24, 0.32, pal.stone);
-          counts.rocks++;
-        } else if (tile === T_LAMP) {
-          box(m, tx - 0.06, topY, tz - 0.06, 0.12, 1.9, 0.12, '#4a4238');
-          box(m, tx - 0.2, topY + 1.9, tz - 0.2, 0.4, 0.3, 0.4, '#ffd48a');
-          counts.lamps++;
-        }
+          [wx - cell / 2, 0.03, wz + cell / 2],
+          [wx + cell / 2, 0.03, wz + cell / 2],
+          [wx + cell / 2, 0.03, wz - cell / 2],
+          [wx - cell / 2, 0.03, wz - cell / 2]
+        ], c);
+        floorCount++;
       }
     }
 
-    // the building itself, raised to the flattened pad
-    var padY = padLevel * 0.8;
-    mergeModel(m, mass.m, padY);
-
-    // short approach from the door to the WFC avenue on the pad edge
-    var doorZ = mass.doorZ + 0.9;
-    var doorX = mass.doorX;
-    var frontZ = (cz + padR + 0.5 - (N - 1) / 2) * cell;
-    if (frontZ > doorZ) {
-      face(m, [
-        [doorX - 0.85, padY + 0.07, frontZ],
-        [doorX + 0.85, padY + 0.07, frontZ],
-        [doorX + 0.85, padY + 0.07, doorZ],
-        [doorX - 0.85, padY + 0.07, doorZ]
-      ], pal.path);
+    // walls on every floor/non-floor edge
+    for (var z2 = 0; z2 < N; z2++) {
+      for (var x2 = 0; x2 < N; x2++) {
+        if (!floorMap[z2][x2]) continue;
+        var wx2 = (x2 - (N - 1) / 2) * cell;
+        var wz2 = (z2 - (N - 1) / 2) * cell;
+        if (z2 === 0 || !floorMap[z2 - 1][x2]) box(m, wx2 - cell / 2, 0.03, wz2 - cell / 2 - 0.08, cell, wallH, 0.16, wallCol);
+        if (z2 === N - 1 || !floorMap[z2 + 1][x2]) box(m, wx2 - cell / 2, 0.03, wz2 + cell / 2 - 0.08, cell, wallH, 0.16, wallCol);
+        if (x2 === 0 || !floorMap[z2][x2 - 1]) box(m, wx2 - cell / 2 - 0.08, 0.03, wz2 - cell / 2, 0.16, wallH, cell, wallCol);
+        if (x2 === N - 1 || !floorMap[z2][x2 + 1]) box(m, wx2 + cell / 2 - 0.08, 0.03, wz2 - cell / 2, 0.16, wallH, cell, wallCol);
+      }
     }
 
-    var maxY = m.bounds ? m.bounds.maxY : 5;
-    var fit = N * cell * 0.74;
+    // pillars inside larger rooms, torches along walls
+    rooms.forEach(function (r) {
+      var rw = r.w - 2, rh = r.h - 2;
+      if (rw >= 4 && rh >= 4) {
+        var px = r.x + 2, pz = r.z + 2;
+        [[px, pz], [px + rw - 3, pz], [px, pz + rh - 3], [px + rw - 3, pz + rh - 3]].forEach(function (pp) {
+          if (!floorMap[pp[1]] || !floorMap[pp[1]][pp[0]]) return;
+          var wx3 = (pp[0] - (N - 1) / 2) * cell;
+          var wz3 = (pp[1] - (N - 1) / 2) * cell;
+          box(m, wx3 - 0.16, 0.03, wz3 - 0.16, 0.32, wallH + 0.25, 0.32, trimCol);
+          pillarCount++;
+        });
+      }
+      for (var tz = r.z + 2; tz < r.z + r.h - 2; tz += 3) {
+        for (var tx = r.x + 2; tx < r.x + r.w - 2; tx += 4) {
+          if (!floorMap[tz] || !floorMap[tz][tx]) continue;
+          if ((tx + tz) % 5 !== 0) continue;
+          var wx4 = (tx - (N - 1) / 2) * cell;
+          var wz4 = (tz - (N - 1) / 2) * cell;
+          box(m, wx4 - 0.05, 0.03, wz4 - 0.05, 0.1, 1.15, 0.1, '#4a4238');
+          box(m, wx4 - 0.14, 1.18, wz4 - 0.14, 0.28, 0.22, 0.28, '#ffd48a');
+          torchCount++;
+          if (opts.detail > 5) {
+            box(m, wx4 - 0.24, 1.45, wz4 - 0.02, 0.48, 0.06, 0.06, trimCol);
+          }
+        }
+      }
+    });
+
+    // south entrance: carve an opening and add steps
+    var entranceX = Math.floor(N / 2), entranceZ = -1;
+    for (var ez = N - 1; ez >= 0; ez--) {
+      if (floorMap[ez] && floorMap[ez][entranceX]) { entranceZ = ez; break; }
+    }
+    if (entranceZ >= 0) {
+      var ex = (entranceX - (N - 1) / 2) * cell;
+      var ez2 = (entranceZ - (N - 1) / 2) * cell + cell / 2;
+      box(m, ex - 0.6, 0.03, ez2 - 0.02, 1.2, 1.9, 0.12, '#5d4226', 'ground');
+      box(m, ex - 0.9, 0, ez2 + 0.2, 1.8, 0.18, 0.7, trimCol);
+    }
+
+    var size = N * cell;
     return {
       m: m,
-      fit: fit,
+      fit: size * 0.72,
       level: true,
-      elements: {
-        terrain: counts.terrain,
-        roads: counts.roads + 1,
-        trees: counts.trees,
-        rocks: counts.rocks,
-        lamps: counts.lamps,
-        blocks: mass.elements.blocks,
-        courts: mass.elements.courtyards,
-        towers: mass.elements.towers
+      kind: 'room',
+      viewPitch: 0.95,
+      elements: { rooms: rooms.length, floor: floorCount, pillars: pillarCount, torches: torchCount }
+    };
+  }
+
+  /* --------------------------------------------------------- biome level -- */
+  function buildBiomeLevel(type, opts) {
+    var pal = PAL[type];
+    var rnd = rng(opts.seed + 71);
+    var N = Math.max(12, Math.min(22, 12 + Math.round(opts.width * 0.6)));
+    var cell = 1.3;
+    var m = mesh();
+    var noise = makePerlin(opts.seed + 23);
+    var moist = makePerlin(opts.seed + 41);
+
+    var WATER = 0, SAND = 1, GRASS = 2, ROCK = 3, PATH = 4;
+    var tiles = [];
+    for (var z = 0; z < N; z++) {
+      var row = [];
+      for (var x = 0; x < N; x++) {
+        var h = fbm2(noise, x * 0.22 + 5, z * 0.22 + 2);
+        var mo = fbm2(moist, x * 0.18 + 11, z * 0.18 + 7);
+        var t = h < -0.28 ? WATER : h < -0.12 ? SAND : h > 0.34 ? ROCK : GRASS;
+        if (t === GRASS && mo < -0.35) t = SAND;
+        row.push(t);
       }
+      tiles.push(row);
+    }
+
+    // main path from the centre to the south edge
+    var cx0 = Math.floor(N / 2);
+    for (var pz = cx0; pz < N; pz++) {
+      var jitter = Math.round(Math.sin(pz * 0.7) * 1.2);
+      var px = Math.max(1, Math.min(N - 2, cx0 + jitter));
+      if (tiles[pz][px] === WATER) tiles[pz][px] = SAND;
+      tiles[pz][px] = PATH;
+    }
+
+    var counts = { water: 0, grass: 0, sand: 0, rock: 0, trees: 0, rocks: 0, reeds: 0 };
+    var colors = { 0: '#2f7f9e', 1: '#d9c393', 2: '#6f9a4f', 3: '#8d8f8a', 4: '#c9b08a' };
+
+    for (var z2 = 0; z2 < N; z2++) {
+      for (var x2 = 0; x2 < N; x2++) {
+        var tile = tiles[z2][x2];
+        if (tile === WATER) counts.water++;
+        else if (tile === GRASS) counts.grass++;
+        else if (tile === SAND) counts.sand++;
+        else if (tile === ROCK) counts.rock++;
+
+        var wx = (x2 - (N - 1) / 2) * cell;
+        var wz = (z2 - (N - 1) / 2) * cell;
+        var col = shade(colors[tile], 0.95 + ((x2 * 7 + z2 * 3) % 5) * 0.015);
+        var y = tile === WATER ? 0.01 : 0.04;
+        face(m, [
+          [wx - cell / 2, y, wz + cell / 2],
+          [wx + cell / 2, y, wz + cell / 2],
+          [wx + cell / 2, y, wz - cell / 2],
+          [wx - cell / 2, y, wz - cell / 2]
+        ], col);
+
+        // props with simple biome constraints (no trees in water/on paths, etc.)
+        if (tile === GRASS && rnd() < 0.12 + opts.detail * 0.01 && !(x2 === cx0 && z2 > N * 0.5)) {
+          box(m, wx - 0.1, 0.04, wz - 0.1, 0.2, 0.9, 0.2, '#6b4a2f');
+          box(m, wx - 0.5, 0.9, wz - 0.5, 1.0, 0.55, 1.0, '#4f7f45');
+          box(m, wx - 0.32, 1.4, wz - 0.32, 0.64, 0.4, 0.64, '#5d9450');
+          counts.trees++;
+        } else if (tile === ROCK && rnd() < 0.2) {
+          box(m, wx - 0.25, 0.04, wz - 0.2, 0.5, 0.32, 0.4, '#8d8f8a');
+          counts.rocks++;
+        } else if (tile === SAND && rnd() < 0.1 + opts.detail * 0.005) {
+          box(m, wx - 0.03, 0.04, wz - 0.03, 0.06, 0.8, 0.06, '#6f7f3f');
+          counts.reeds++;
+        }
+      }
+    }
+
+    // stone plaza at the centre
+    var plaza = 2;
+    for (var pz2 = -plaza; pz2 <= plaza; pz2++) {
+      for (var px2 = -plaza; px2 <= plaza; px2++) {
+        var wx2 = px2 * cell, wz2 = pz2 * cell;
+        face(m, [
+          [wx2 - cell / 2, 0.06, wz2 + cell / 2],
+          [wx2 + cell / 2, 0.06, wz2 + cell / 2],
+          [wx2 + cell / 2, 0.06, wz2 - cell / 2],
+          [wx2 - cell / 2, 0.06, wz2 - cell / 2]
+        ], pal.stone2);
+      }
+    }
+
+    var size = N * cell;
+    return {
+      m: m,
+      fit: size * 0.74,
+      level: true,
+      kind: 'biome',
+      viewPitch: 0.72,
+      elements: { grass: counts.grass, sand: counts.sand, water: counts.water, rock: counts.rock, trees: counts.trees, rocks: counts.rocks, reeds: counts.reeds }
     };
   }
 
@@ -1080,9 +1142,6 @@
     var we = el('t-width'); if (we) we.value = params.width;
     var de = el('t-depth'); if (de) de.value = params.depth;
     var xe = el('t-detail'); if (xe) xe.value = params.detail;
-    set('t-terrain-v', params.terrain);
-    var te = el('t-terrain'); if (te) te.value = params.terrain;
-    var tw = el('t-terrain-wrap'); if (tw) tw.hidden = params.mode !== 'perlin';
     var modeBtns = document.querySelectorAll('#t-mode button');
     for (var mi = 0; mi < modeBtns.length; mi++) modeBtns[mi].classList.toggle('is-on', modeBtns[mi].dataset.mode === params.mode);
     var sd = el('t-seed'); if (sd) sd.textContent = 'seed ' + seed;
@@ -1090,8 +1149,9 @@
 
   function rebuild() {
     if (!currentType || !renderer) return;
-    var opts = { seed: seed, width: params.width, depth: params.depth, floors: params.floors, detail: params.detail, terrain: params.terrain };
+    var opts = { seed: seed, width: params.width, depth: params.depth, floors: params.floors, detail: params.detail };
     model = params.mode === 'perlin' ? buildLevel(currentType, opts) : build(currentType, opts);
+    if (model.viewPitch) renderer.pitch = model.viewPitch;
     updateParamsUI();
     var f = el('t-elements');
     if (f && model.elements) {
@@ -1100,7 +1160,7 @@
       f.textContent = parts.join(' · ');
     }
     var lay = el('t-layout');
-    if (lay) lay.textContent = params.mode === 'perlin' ? 'Perlin terrain + WFC' : 'Simple';
+    if (lay) lay.textContent = params.mode === 'perlin' ? (model.kind === 'room' ? 'Room level · WFC' : 'Biome level · WFC') : 'Simple';
     renderer.render(model);
   }
 
@@ -1111,7 +1171,7 @@
     currentType = t.id;
     seed = (Date.now() % 100000) + Math.floor(Math.random() * 9999);
     var d = DEFAULTS[t.id];
-    params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6, terrain: 6, mode: mode };
+    params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6, mode: mode };
     var el2 = el('tdrawer');
     el('t-cat').textContent = 'PROCEDURAL 3D';
     el('t-name').textContent = t.name;
@@ -1166,7 +1226,7 @@
     var reset = el('t-reset');
     if (reset) reset.addEventListener('click', function () {
       var d = DEFAULTS[currentType];
-      params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6, terrain: 6, mode: mode };
+      params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6, mode: mode };
       rebuild();
     });
     var modeBox = el('t-mode');
@@ -1183,11 +1243,6 @@
         });
       }
     }
-    var terr = el('t-terrain');
-    if (terr) terr.addEventListener('input', function () {
-      params.terrain = Number(this.value);
-      rebuild();
-    });
     ['floors', 'width', 'depth', 'detail'].forEach(function (key) {
       var input = el('t-' + key);
       if (!input) return;
