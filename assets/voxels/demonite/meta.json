@@ -1,0 +1,17 @@
+{
+  "id": "demonite",
+  "name": "Demonite Ore",
+  "pattern": "ore",
+  "tags": [
+    "terraria",
+    "ore",
+    "corruption"
+  ],
+  "description": "Purple demonite veins in dark stone.",
+  "palette": {
+    "base": "#3a3448",
+    "shade": "#2a2535",
+    "light": "#524a66",
+    "accent": "#7a5cff"
+  }
+}

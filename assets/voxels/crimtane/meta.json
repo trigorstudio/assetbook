@@ -1,0 +1,17 @@
+{
+  "id": "crimtane",
+  "name": "Crimtane Ore",
+  "pattern": "ore",
+  "tags": [
+    "terraria",
+    "ore",
+    "crimson"
+  ],
+  "description": "Blood-red crimtane ore.",
+  "palette": {
+    "base": "#5a2a34",
+    "shade": "#3f1c24",
+    "light": "#7a3a48",
+    "accent": "#b03030"
+  }
+}

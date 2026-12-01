@@ -1,0 +1,17 @@
+{
+  "id": "gold-block",
+  "name": "Block of Gold",
+  "pattern": "metal",
+  "tags": [
+    "metal",
+    "storage",
+    "gold"
+  ],
+  "description": "Solid gold, the flex block of every vault.",
+  "palette": {
+    "base": "#f4d24a",
+    "shade": "#c9a42e",
+    "light": "#ffe98a",
+    "accent": "#fff3c4"
+  }
+}

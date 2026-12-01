@@ -175,8 +175,10 @@ assets/voxels/<slug>/meta.json   # id, name, pattern, palette, tags
 ```
 
 Patterns: `grass`, `noise`, `cobble`, `sand`, `gravel`, `planks`, `log`, `ore`, `snow`, `ice`,
-`liquid`, `obsidian`, `glow`, `mossy`, `bricks`, `tnt`. The machine-readable list is generated at
-`web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table at `assets/voxels/CATALOG.md`.
+`liquid`, `obsidian`, `glow`, `mossy`, `bricks`, `tnt`, `leaves`, `metal`, `gem`, `books`, `table`,
+`furnace`, `chest`, `wool`, `glass`, `terracotta`, `wavy`, `column`. The machine-readable list is
+generated at `web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table at
+`assets/voxels/CATALOG.md`.
 
 ### Helper reference
 

@@ -1,0 +1,17 @@
+{
+  "id": "chest",
+  "name": "Chest",
+  "pattern": "chest",
+  "tags": [
+    "furniture",
+    "storage",
+    "wood"
+  ],
+  "description": "Wooden chest with an iron band and latch.",
+  "palette": {
+    "base": "#a5743f",
+    "shade": "#7f5528",
+    "light": "#c08a4d",
+    "accent": "#e0c060"
+  }
+}

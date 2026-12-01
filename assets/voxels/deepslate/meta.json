@@ -1,0 +1,17 @@
+{
+  "id": "deepslate",
+  "name": "Deepslate",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "deep",
+    "stone"
+  ],
+  "description": "Dark layered stone from the deepest caves.",
+  "palette": {
+    "base": "#4a4d55",
+    "shade": "#34363c",
+    "light": "#5f636c",
+    "accent": "#2a2c31"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "hellstone",
+  "name": "Hellstone",
+  "pattern": "glow",
+  "tags": [
+    "terraria",
+    "nether",
+    "lava"
+  ],
+  "description": "Terraria's molten hellstone, hot to the touch.",
+  "palette": {
+    "base": "#e8621f",
+    "shade": "#b93f10",
+    "light": "#ffb13d",
+    "accent": "#ffd76a"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "chlorophyte",
+  "name": "Chlorophyte Ore",
+  "pattern": "ore",
+  "tags": [
+    "terraria",
+    "ore",
+    "jungle"
+  ],
+  "description": "Living green ore that grows in the jungle.",
+  "palette": {
+    "base": "#3f7a4a",
+    "shade": "#2a5a34",
+    "light": "#5fa86a",
+    "accent": "#4fd86a"
+  }
+}

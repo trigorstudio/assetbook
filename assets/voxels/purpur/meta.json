@@ -1,0 +1,17 @@
+{
+  "id": "purpur",
+  "name": "Purpur",
+  "pattern": "noise",
+  "tags": [
+    "end",
+    "build",
+    "purple"
+  ],
+  "description": "End stone fused into pale purple blocks.",
+  "palette": {
+    "base": "#a97aa9",
+    "shade": "#835883",
+    "light": "#c89ec8",
+    "accent": "#6b456b"
+  }
+}

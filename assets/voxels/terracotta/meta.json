@@ -1,0 +1,17 @@
+{
+  "id": "terracotta",
+  "name": "Terracotta",
+  "pattern": "terracotta",
+  "tags": [
+    "build",
+    "clay",
+    "desert"
+  ],
+  "description": "Fired clay with warm layered bands.",
+  "palette": {
+    "base": "#a1553f",
+    "shade": "#7d3f2f",
+    "light": "#bd6f55",
+    "accent": "#5f2f22"
+  }
+}

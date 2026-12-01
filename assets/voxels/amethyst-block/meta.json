@@ -1,0 +1,17 @@
+{
+  "id": "amethyst-block",
+  "name": "Amethyst Block",
+  "pattern": "gem",
+  "tags": [
+    "gem",
+    "crystal",
+    "purple"
+  ],
+  "description": "Faceted purple crystal fused into a block.",
+  "palette": {
+    "base": "#8f6bd8",
+    "shade": "#6b4aa8",
+    "light": "#c0a0ff",
+    "accent": "#e8d6ff"
+  }
+}

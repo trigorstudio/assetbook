@@ -1,0 +1,17 @@
+{
+  "id": "netherrack",
+  "name": "Netherrack",
+  "pattern": "noise",
+  "tags": [
+    "nether",
+    "terrain",
+    "blood"
+  ],
+  "description": "Crumbling crimson rock from the Nether.",
+  "palette": {
+    "base": "#7a2e2e",
+    "shade": "#5a1e1e",
+    "light": "#9a4040",
+    "accent": "#4a1414"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "basalt",
+  "name": "Basalt",
+  "pattern": "column",
+  "tags": [
+    "nether",
+    "volcanic",
+    "stone"
+  ],
+  "description": "Dark columns of cooled lava.",
+  "palette": {
+    "base": "#3a3d44",
+    "shade": "#262830",
+    "light": "#525660",
+    "accent": "#1c1e24"
+  }
+}

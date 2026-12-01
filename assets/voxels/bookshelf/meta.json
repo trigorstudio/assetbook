@@ -1,0 +1,17 @@
+{
+  "id": "bookshelf",
+  "name": "Bookshelf",
+  "pattern": "books",
+  "tags": [
+    "furniture",
+    "books",
+    "enchant"
+  ],
+  "description": "Wood shelves packed with colourful spines.",
+  "palette": {
+    "base": "#b08a57",
+    "shade": "#8a6a3f",
+    "light": "#c9a26a",
+    "accent": "#b04a3a"
+  }
+}

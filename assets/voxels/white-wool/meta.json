@@ -1,0 +1,17 @@
+{
+  "id": "white-wool",
+  "name": "White Wool",
+  "pattern": "wool",
+  "tags": [
+    "wool",
+    "soft",
+    "white"
+  ],
+  "description": "Soft white wool, the default pillow block.",
+  "palette": {
+    "base": "#eeeeee",
+    "shade": "#d0d0d0",
+    "light": "#ffffff",
+    "accent": "#c0c0c0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "marble",
+  "name": "Marble",
+  "pattern": "noise",
+  "tags": [
+    "terraria",
+    "stone",
+    "white"
+  ],
+  "description": "Smooth white marble for halls and temples.",
+  "palette": {
+    "base": "#e8e6df",
+    "shade": "#c8c6bf",
+    "light": "#ffffff",
+    "accent": "#b0aea8"
+  }
+}

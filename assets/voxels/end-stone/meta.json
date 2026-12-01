@@ -1,0 +1,17 @@
+{
+  "id": "end-stone",
+  "name": "End Stone",
+  "pattern": "noise",
+  "tags": [
+    "end",
+    "terrain",
+    "yellow"
+  ],
+  "description": "Pale yellow stone from the End islands.",
+  "palette": {
+    "base": "#d8dca8",
+    "shade": "#b8bc88",
+    "light": "#eef0c8",
+    "accent": "#a0a478"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "ash",
+  "name": "Ash Block",
+  "pattern": "noise",
+  "tags": [
+    "terraria",
+    "volcanic",
+    "grey"
+  ],
+  "description": "Grey ash from the underworld.",
+  "palette": {
+    "base": "#4a4543",
+    "shade": "#332f2e",
+    "light": "#5f5957",
+    "accent": "#2a2624"
+  }
+}

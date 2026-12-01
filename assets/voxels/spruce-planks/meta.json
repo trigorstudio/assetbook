@@ -1,0 +1,17 @@
+{
+  "id": "spruce-planks",
+  "name": "Spruce Planks",
+  "pattern": "planks",
+  "tags": [
+    "build",
+    "wood",
+    "spruce"
+  ],
+  "description": "Dark spruce boards for nordic roofs and cabins.",
+  "palette": {
+    "base": "#6b4f2f",
+    "shade": "#4e3820",
+    "light": "#7d5f3a",
+    "accent": "#3f2d18"
+  }
+}

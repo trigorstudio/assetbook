@@ -1,0 +1,17 @@
+{
+  "id": "dungeon-brick",
+  "name": "Dungeon Brick",
+  "pattern": "bricks",
+  "tags": [
+    "terraria",
+    "dungeon",
+    "blue"
+  ],
+  "description": "Blue-grey dungeon bricks laid by something old.",
+  "palette": {
+    "base": "#4a5568",
+    "shade": "#343c4a",
+    "light": "#62708a",
+    "accent": "#2a3140"
+  }
+}

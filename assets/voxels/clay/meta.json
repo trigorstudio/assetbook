@@ -1,0 +1,17 @@
+{
+  "id": "clay",
+  "name": "Clay",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "river",
+    "clay"
+  ],
+  "description": "Smooth blue-grey clay dug from river beds.",
+  "palette": {
+    "base": "#a4a8b8",
+    "shade": "#828695",
+    "light": "#c0c4d2",
+    "accent": "#6f7382"
+  }
+}

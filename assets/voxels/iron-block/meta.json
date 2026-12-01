@@ -1,0 +1,17 @@
+{
+  "id": "iron-block",
+  "name": "Block of Iron",
+  "pattern": "metal",
+  "tags": [
+    "metal",
+    "storage",
+    "iron"
+  ],
+  "description": "Nine ingots pressed into a cold steel block.",
+  "palette": {
+    "base": "#d8d8d8",
+    "shade": "#a8a8a8",
+    "light": "#f2f2f2",
+    "accent": "#b8b8b8"
+  }
+}

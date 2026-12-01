@@ -1,0 +1,17 @@
+{
+  "id": "birch-planks",
+  "name": "Birch Planks",
+  "pattern": "planks",
+  "tags": [
+    "build",
+    "wood",
+    "birch"
+  ],
+  "description": "Pale birch boards, bright and clean.",
+  "palette": {
+    "base": "#d8c793",
+    "shade": "#b8a56f",
+    "light": "#efe0b4",
+    "accent": "#a08a58"
+  }
+}

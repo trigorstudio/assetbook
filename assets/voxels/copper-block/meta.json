@@ -1,0 +1,17 @@
+{
+  "id": "copper-block",
+  "name": "Block of Copper",
+  "pattern": "metal",
+  "tags": [
+    "metal",
+    "storage",
+    "copper"
+  ],
+  "description": "Warm copper with a soft patina sheen.",
+  "palette": {
+    "base": "#c8794a",
+    "shade": "#9a5632",
+    "light": "#e19a6a",
+    "accent": "#ffd0a0"
+  }
+}

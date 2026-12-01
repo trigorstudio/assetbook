@@ -1,0 +1,17 @@
+{
+  "id": "calcite",
+  "name": "Calcite",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "white",
+    "stone"
+  ],
+  "description": "Chalky white stone for bright builds.",
+  "palette": {
+    "base": "#d9d9d4",
+    "shade": "#b8b8b2",
+    "light": "#f0f0ea",
+    "accent": "#a8a8a2"
+  }
+}

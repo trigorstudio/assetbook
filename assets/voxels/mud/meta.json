@@ -1,0 +1,17 @@
+{
+  "id": "mud",
+  "name": "Mud",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "wet",
+    "swamp"
+  ],
+  "description": "Wet packed mud from mangrove swamps.",
+  "palette": {
+    "base": "#4b3a2f",
+    "shade": "#352820",
+    "light": "#5f4a3a",
+    "accent": "#2a1f18"
+  }
+}

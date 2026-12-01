@@ -1,0 +1,17 @@
+{
+  "id": "soul-sand",
+  "name": "Soul Sand",
+  "pattern": "wavy",
+  "tags": [
+    "nether",
+    "terrain",
+    "slow"
+  ],
+  "description": "Wavy brown sand that drags at your boots.",
+  "palette": {
+    "base": "#5a4230",
+    "shade": "#3f2d1f",
+    "light": "#7a5c42",
+    "accent": "#2a1d12"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "oak-leaves",
+  "name": "Oak Leaves",
+  "pattern": "leaves",
+  "tags": [
+    "nature",
+    "leaves",
+    "tree"
+  ],
+  "description": "Dense leafy canopy with gaps that let a little sky through.",
+  "palette": {
+    "base": "#4f8a3a",
+    "shade": "#356026",
+    "light": "#7fb85a",
+    "accent": "#1e2a18"
+  }
+}

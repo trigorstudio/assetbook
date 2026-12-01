@@ -1,0 +1,17 @@
+{
+  "id": "hive",
+  "name": "Hive",
+  "pattern": "bricks",
+  "tags": [
+    "terraria",
+    "jungle",
+    "honey"
+  ],
+  "description": "Beehive comb block from Terraria jungles.",
+  "palette": {
+    "base": "#b8862f",
+    "shade": "#8a5f1f",
+    "light": "#d8a84a",
+    "accent": "#6f4a12"
+  }
+}

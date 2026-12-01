@@ -1,0 +1,17 @@
+{
+  "id": "glass",
+  "name": "Glass",
+  "pattern": "glass",
+  "tags": [
+    "build",
+    "transparent",
+    "window"
+  ],
+  "description": "Clear pane with a faint blue tint.",
+  "palette": {
+    "base": "#bfe3ee",
+    "shade": "#8fc4d4",
+    "light": "#e8f8ff",
+    "accent": "#ffffff"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "granite",
+  "name": "Granite",
+  "pattern": "noise",
+  "tags": [
+    "terraria",
+    "stone",
+    "red"
+  ],
+  "description": "Speckled red granite from Terraria caves.",
+  "palette": {
+    "base": "#9a6b5a",
+    "shade": "#7a5042",
+    "light": "#b88a76",
+    "accent": "#5f3d32"
+  }
+}

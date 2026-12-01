@@ -1,0 +1,17 @@
+{
+  "id": "crafting-table",
+  "name": "Crafting Table",
+  "pattern": "table",
+  "tags": [
+    "furniture",
+    "craft",
+    "wood"
+  ],
+  "description": "The workbench every run starts on.",
+  "palette": {
+    "base": "#b08a57",
+    "shade": "#8a6a3f",
+    "light": "#c9a26a",
+    "accent": "#6f5233"
+  }
+}

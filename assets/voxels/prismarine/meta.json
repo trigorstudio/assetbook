@@ -1,0 +1,17 @@
+{
+  "id": "prismarine",
+  "name": "Prismarine",
+  "pattern": "noise",
+  "tags": [
+    "ocean",
+    "build",
+    "teal"
+  ],
+  "description": "Teal ocean stone that shimmers like scales.",
+  "palette": {
+    "base": "#5fa89a",
+    "shade": "#437f74",
+    "light": "#7fc4b4",
+    "accent": "#a8e0d4"
+  }
+}

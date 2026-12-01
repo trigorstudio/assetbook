@@ -1,0 +1,17 @@
+{
+  "id": "tuff",
+  "name": "Tuff",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "volcanic",
+    "stone"
+  ],
+  "description": "Green-grey volcanic rock, tough and speckled.",
+  "palette": {
+    "base": "#6f7468",
+    "shade": "#54584e",
+    "light": "#878c7e",
+    "accent": "#484b42"
+  }
+}

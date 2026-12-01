@@ -1,0 +1,17 @@
+{
+  "id": "red-wool",
+  "name": "Red Wool",
+  "pattern": "wool",
+  "tags": [
+    "wool",
+    "soft",
+    "red"
+  ],
+  "description": "Deep red wool for banners and beds.",
+  "palette": {
+    "base": "#b02e2e",
+    "shade": "#8a2020",
+    "light": "#d04a4a",
+    "accent": "#6f1616"
+  }
+}

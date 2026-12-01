@@ -1,0 +1,17 @@
+{
+  "id": "meteorite",
+  "name": "Meteorite",
+  "pattern": "ore",
+  "tags": [
+    "terraria",
+    "ore",
+    "space"
+  ],
+  "description": "Scaled meteorite rock fallen from the sky.",
+  "palette": {
+    "base": "#6b5a4a",
+    "shade": "#4f4234",
+    "light": "#8a7660",
+    "accent": "#c8b090"
+  }
+}

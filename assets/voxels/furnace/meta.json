@@ -1,0 +1,17 @@
+{
+  "id": "furnace",
+  "name": "Furnace",
+  "pattern": "furnace",
+  "tags": [
+    "furniture",
+    "smelt",
+    "stone"
+  ],
+  "description": "Stone furnace with a mouth still glowing.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#ff9a3c"
+  }
+}
