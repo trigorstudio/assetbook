@@ -254,6 +254,17 @@
   <div class="drawer__preview">
     <canvas id="v-canvas" width="960" height="540" aria-label="Voxel biome preview"></canvas>
     <div class="drawer__hud"><span>Perlin biome</span></div>
+    <button class="v-reroll" id="v-reroll" type="button" title="New biome" aria-label="New biome">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="5" cy="5" r="1.2" fill="currentColor"/>
+        <circle cx="11" cy="5" r="1.2" fill="currentColor"/>
+        <circle cx="8" cy="8" r="1.2" fill="currentColor"/>
+        <circle cx="5" cy="11" r="1.2" fill="currentColor"/>
+        <circle cx="11" cy="11" r="1.2" fill="currentColor"/>
+      </svg>
+      <span>New biome</span>
+    </button>
   </div>
 
   <div class="drawer__body">
@@ -271,7 +282,6 @@
     </dl>
 
     <div class="drawer__actions">
-      <button class="btn btn--primary" id="v-reroll" type="button">New biome</button>
       <a class="btn" id="v-meta" href="#" target="_blank" rel="noopener">Open meta.json</a>
       <button class="btn" id="v-copy" type="button">Copy path</button>
     </div>

@@ -348,6 +348,29 @@ button.nav__item:hover { background: #151821; color: var(--ink); }
 .voxel-card { cursor: pointer; }
 .voxel-card:hover .card__stage { transform: none; }
 
+.voxel-drawer .drawer__preview { position: relative; }
+.v-reroll {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 12, 17, 0.72);
+  color: var(--ink);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.v-reroll:hover { color: var(--gold); border-color: var(--gold); background: rgba(24, 27, 35, 0.9); }
+.v-reroll svg { width: 14px; height: 14px; }
+
 body.view-voxel .resultbar,
 body.view-voxel #grid,
 body.view-voxel #empty,
