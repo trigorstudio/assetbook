@@ -639,25 +639,32 @@
     if (rnd() < 0.55) box(m, x + w * 0.22, y + h + size * 0.3, z - d * 0.15, 0.3, size * 0.7, 0.3, pal.stone2);
   }
 
+  var STYLE = {
+    tower: { road: '#2f3136', walk: '#a7adb2', curb: '#d9dee0', lane: '#e8e6d8', glass: '#9fd6e8', wall: '#c4ccd2', roof: '#7c858c', lamp: '#bfe9ff' },
+    castle: { road: '#46413a', walk: '#b9ac93', curb: '#d8c9ac', lane: '#e2d7b8', glass: '#a9c9d5', wall: '#b7a98d', roof: '#6b5a49', lamp: '#ffd48a' },
+    temple: { road: '#5a5348', walk: '#d3c8ad', curb: '#eadcb4', lane: '#efe4c6', glass: '#b7d9e4', wall: '#d9cfad', roof: '#4e918a', lamp: '#ffe6b0' },
+    house: { road: '#4d483f', walk: '#c0b7a2', curb: '#ded3ba', lane: '#e8ddc2', glass: '#a3c9d6', wall: '#d8c5a0', roof: '#a4553f', lamp: '#ffd48a' }
+  };
+
   function buildLevel(type, opts) {
     var pal = PAL[type];
+    var sty = STYLE[type] || STYLE.castle;
     var rnd = rng(opts.seed + 91);
     var m = mesh();
     var N = 9, cell = 2.3;
-    var roadColor = type === 'tower' ? '#2f3136' : '#3b3a38';
     var cellRoad = {};
 
     // --- WFC over 16 road masks (N/E/S/W connectors) -----------------------
-    var MASKS = [];
-    for (var mask = 0; mask < 16; mask++) {
-      var bits = 0;
-      for (var b = 0; b < 4; b++) if (mask & (1 << b)) bits++;
-      var w = bits === 0 ? 0.07 : bits === 1 ? 0.22 : bits === 2 ? 1.7 : bits === 3 ? 0.9 : 0.55;
-      MASKS.push({ m: mask, w: w });
-    }
     function open(mask, dir) { return (mask & (1 << dir)) ? 1 : 0; }
     function opposite(dir) { return (dir + 2) % 4; }
     function compatible(a, b, dir) { return open(a, dir) === open(b, opposite(dir)); }
+
+    var weights = [];
+    for (var mask = 0; mask < 16; mask++) {
+      var bits = 0;
+      for (var b = 0; b < 4; b++) if (mask & (1 << b)) bits++;
+      weights.push(bits === 0 ? 0.07 : bits === 1 ? 0.22 : bits === 2 ? 1.7 : bits === 3 ? 0.9 : 0.55);
+    }
 
     var dom = [];
     for (var z0 = 0; z0 < N; z0++) {
@@ -669,7 +676,6 @@
       }
       dom.push(row);
     }
-    // frame the map: roads may not leave the outer border
     for (var xi = 0; xi < N; xi++) {
       dom[0][xi] = dom[0][xi].filter(function (v) { return !open(v, 0); });
       dom[N - 1][xi] = dom[N - 1][xi].filter(function (v) { return !open(v, 2); });
@@ -683,7 +689,7 @@
       dom[cz2][cx2] = [value];
       var stack = [[cx2, cz2]];
       var guard = 0;
-      while (stack.length && guard++ < 5000) {
+      while (stack.length && guard++ < 6000) {
         var c = stack.pop();
         var cx3 = c[0], cz3 = c[1];
         var val = dom[cz3][cx3][0];
@@ -704,7 +710,6 @@
       }
     }
 
-    // force a main avenue crossing the city, WFC fills the rest
     var mid = N >> 1;
     for (var ai = 0; ai < N; ai++) {
       dom[mid][ai] = [10];
@@ -725,26 +730,22 @@
       var bx = best[0], bz = best[1];
       var list = dom[bz][bx];
       var tot = 0;
-      for (var li = 0; li < list.length; li++) tot += MASKS[list[li]].w;
+      for (var li = 0; li < list.length; li++) tot += weights[list[li]];
       var pick = rnd() * tot, acc = 0, chosen = list[0];
       for (var lj = 0; lj < list.length; lj++) {
-        acc += MASKS[list[lj]].w;
+        acc += weights[list[lj]];
         if (pick <= acc) { chosen = list[lj]; break; }
       }
       collapse(bx, bz, chosen);
     }
 
     for (var cz4 = 0; cz4 < N; cz4++) {
-      for (var cx4 = 0; cx4 < N; cx4++) {
-        cellRoad[cz4 * N + cx4] = dom[cz4][cx4][0];
-      }
+      for (var cx4 = 0; cx4 < N; cx4++) cellRoad[cz4 * N + cx4] = dom[cz4][cx4][0];
     }
-    // guarantee a street at the centre
-    if (cellRoad[(N >> 1) * N + (N >> 1)] === 0) {
-      dom[N >> 1][N >> 1] = [15];
-      cellRoad[(N >> 1) * N + (N >> 1)] = 15;
+    if (cellRoad[mid * N + mid] === 0) {
+      dom[mid][mid] = [15];
+      cellRoad[mid * N + mid] = 15;
     }
-
     function isRoad(x, z) {
       if (x < 0 || z < 0 || x >= N || z >= N) return false;
       return cellRoad[z * N + x] > 0;
@@ -755,53 +756,78 @@
       return -1;
     }
 
-    // --- ground plate ------------------------------------------------------
-    box(m, -N * cell / 2, -0.3, -N * cell / 2, N * cell, 0.3, N * cell, '#8a8171', 'ground');
+    // --- base plate --------------------------------------------------------
+    box(m, -N * cell / 2, -0.35, -N * cell / 2, N * cell, 0.35, N * cell, sty.walk, 'ground');
 
-    var roads = 0, buildings = 0, parks = 0, floorsTotal = 0;
+    var roads = 0, buildings = 0, parks = 0, floorsTotal = 0, bridges = 0, cars = 0, lamps = 0;
+    var houseWalls = ['#e3d3ac', '#d7c6a4', '#cfd8c4', '#e0c6b1', '#d9c3a0'];
 
-    function cityBuilding(m, wx, wz, w, d, floors, faceDir) {
-      var H = floors * 1.9;
-      var wall = shade(pal.stone, 0.95 + rnd() * 0.1);
-      box(m, wx - w / 2, 0, wz - d / 2, w, H, d, wall);
+    function building(wx, wz, w, d, floors, faceDir, y0) {
+      var H = floors * 2.15;
+      var wall = type === 'house' ? houseWalls[Math.floor(rnd() * houseWalls.length)] : sty.wall;
+      wall = shade(wall, 0.94 + rnd() * 0.12);
 
-      // windows on the road-facing side
-      var faceZ = faceDir === 2 ? wz + d / 2 : faceDir === 0 ? wz - d / 2 : wz;
-      var faceX = faceDir === 1 ? wx + w / 2 : faceDir === 3 ? wx - w / 2 : wx;
+      box(m, wx - w / 2 - 0.16, y0, wz - d / 2 - 0.16, w + 0.32, 0.35, d + 0.32, pal.stone2);
+      var by = y0 + 0.35;
+      box(m, wx - w / 2, by, wz - d / 2, w, H, d, wall);
+
+      // glass bands + mullions on every floor
       for (var f = 0; f < floors; f++) {
-        var wy = 0.9 + f * 1.9;
-        if (faceDir === 1 || faceDir === 3) {
-          box(m, faceX + (faceDir === 1 ? 0.01 : -0.07), wy, wz - d * 0.22, 0.06, 0.6, d * 0.44, '#b7d9e4');
-        } else {
-          box(m, wx - w * 0.22, wy, faceZ + (faceDir === 2 ? 0.01 : -0.07), w * 0.44, 0.6, 0.06, '#b7d9e4');
+        var wy = by + 0.85 + f * 2.15;
+        box(m, wx - w / 2 + 0.18, wy, wz - d / 2 - 0.02, w - 0.36, 0.85, 0.06, sty.glass);
+        box(m, wx - w / 2 + 0.18, wy, wz + d / 2 - 0.04, w - 0.36, 0.85, 0.06, shade(sty.glass, 0.9));
+        box(m, wx - w / 2 - 0.02, wy, wz - d / 2 + 0.18, 0.06, 0.85, d - 0.36, shade(sty.glass, 0.95));
+        box(m, wx + w / 2 - 0.04, wy, wz - d / 2 + 0.18, 0.06, 0.85, d - 0.36, shade(sty.glass, 0.85));
+        if (type === 'tower' && f % 2 === 1) {
+          box(m, wx - w / 2 - 0.22, wy - 0.1, wz - d / 2 - 0.1, w + 0.44, 0.12, d + 0.44, pal.trim);
         }
       }
+      // vertical mullions on the road-facing face
+      var mulls = Math.max(2, Math.round(w / 0.8));
+      for (var mm = 1; mm < mulls; mm++) {
+        var mx = wx - w / 2 + (mm / mulls) * w;
+        if (faceDir === 1 || faceDir === 3) box(m, faceDir === 1 ? wx + w / 2 : wx - w / 2 - 0.04, by, wz - d / 2 + 0.1, 0.06, H, d - 0.2, pal.trim);
+        else box(m, mx - 0.03, by, faceDir === 2 ? wz + d / 2 : wz - d / 2 - 0.04, 0.06, H, 0.06, pal.trim);
+      }
 
+      // door
+      if (faceDir === 2) box(m, wx - 0.45, y0, wz + d / 2 + 0.01, 0.9, 2.0, 0.1, '#4f3a24');
+      else if (faceDir === 0) box(m, wx - 0.45, y0, wz - d / 2 - 0.08, 0.9, 2.0, 0.1, '#4f3a24');
+
+      // roof
+      var topY = by + H;
       if (type === 'house') {
-        gable(m, wx - w / 2 - 0.25, H, wz - d / 2 - 0.2, w + 0.5, d + 0.4, 0.9 + w * 0.1, pal.roof);
+        gable(m, wx - w / 2 - 0.28, topY, wz - d / 2 - 0.22, w + 0.56, d + 0.44, 0.85 + w * 0.1, pal.roof);
+        if (rnd() < 0.6) box(m, wx + w * 0.18, topY + 0.3, wz - d * 0.1, 0.35, 0.9, 0.35, pal.stone2);
       } else if (type === 'temple') {
-        var cols = Math.max(2, Math.round(w / 0.9));
+        var cols = Math.max(2, Math.round(w / 0.85));
         for (var c = 0; c < cols; c++) {
-          var cxp = wx - w / 2 + 0.25 + c * ((w - 0.5) / Math.max(1, cols - 1));
-          if (faceDir === 2) box(m, cxp - 0.12, 0, wz + d / 2 + 0.35, 0.24, H, 0.24, pal.trim);
-          else if (faceDir === 0) box(m, cxp - 0.12, 0, wz - d / 2 - 0.35, 0.24, H, 0.24, pal.trim);
+          var cxp = wx - w / 2 + 0.2 + c * ((w - 0.4) / Math.max(1, cols - 1));
+          if (faceDir === 2) box(m, cxp - 0.12, y0, wz + d / 2 + 0.4, 0.24, H, 0.24, pal.trim);
+          else if (faceDir === 0) box(m, cxp - 0.12, y0, wz - d / 2 - 0.4, 0.24, H, 0.24, pal.trim);
         }
-        box(m, wx - w / 2 - 0.3, H, wz - d / 2 - 0.3, w + 0.6, 0.4, d + 0.6, pal.trim);
-        gable(m, wx - w / 2 - 0.45, H + 0.4, wz - d / 2 - 0.35, w + 0.9, d + 0.7, 1.0, pal.roof);
+        box(m, wx - w / 2 - 0.3, topY, wz - d / 2 - 0.3, w + 0.6, 0.4, d + 0.6, pal.trim);
+        gable(m, wx - w / 2 - 0.45, topY + 0.4, wz - d / 2 - 0.35, w + 0.9, d + 0.7, 0.95, pal.roof);
       } else {
-        box(m, wx - w / 2 - 0.12, H, wz - d / 2 - 0.12, w + 0.24, 0.22, d + 0.24, pal.roof);
-        var t = 0.28;
+        box(m, wx - w / 2 - 0.12, topY, wz - d / 2 - 0.12, w + 0.24, 0.25, d + 0.24, pal.roof);
+        var t = 0.3;
         var n = Math.max(2, Math.round(w / 1.0));
-        for (var mx = 0; mx < n; mx++) {
-          box(m, wx - w / 2 + (mx / n) * w, H + 0.22, wz - d / 2, t, t, t, pal.stone2);
-          box(m, wx - w / 2 + (mx / n) * w, H + 0.22, wz + d / 2 - t, t, t, t, pal.stone2);
+        for (var mx2 = 0; mx2 < n; mx2++) {
+          box(m, wx - w / 2 + (mx2 / n) * w, topY + 0.25, wz - d / 2, t, t, t, pal.stone2);
+          box(m, wx - w / 2 + (mx2 / n) * w, topY + 0.25, wz + d / 2 - t, t, t, t, pal.stone2);
+        }
+        // rooftop details
+        box(m, wx - w * 0.2, topY + 0.25, wz - d * 0.15, w * 0.3, 0.4, d * 0.3, pal.stone2);
+        box(m, wx + w * 0.15, topY + 0.25, wz + d * 0.2, 0.18, 1.1, 0.18, pal.trim);
+        if (type === 'tower' && floors >= 5) {
+          var uw = w * 0.58, ud = d * 0.58, uH = 2.2;
+          box(m, wx - uw / 2, topY + 0.25, wz - ud / 2, uw, uH, ud, shade(wall, 1.04));
+          box(m, wx - uw / 2 + 0.1, topY + 0.8, wz - ud / 2 - 0.02, uw - 0.2, 0.7, 0.05, sty.glass);
+          box(m, wx - uw / 2 - 0.1, topY + 0.25 + uH, wz - ud / 2 - 0.1, uw + 0.2, 0.18, ud + 0.2, pal.roof);
         }
         if (type === 'castle' && floors >= 4) {
-          box(m, wx + w / 2 - 0.5, 0, wz - d / 2 - 0.2, 0.7, H + 1.4, 0.7, pal.stone);
-          pyramid(m, wx + w / 2 - 0.56, wz - d / 2 - 0.26, H + 1.4, 0.82, 0.82, 1.0, pal.roof);
-        }
-        if (type === 'tower') {
-          box(m, wx - 0.06, H + 0.22, wz - 0.06, 0.12, 1.8, 0.12, pal.trim);
+          box(m, wx + w / 2 - 0.5, y0, wz - d / 2 - 0.25, 0.75, H + 1.5, 0.75, pal.stone);
+          pyramid(m, wx + w / 2 - 0.56, wz - d / 2 - 0.31, y0 + H + 1.5, 0.87, 0.87, 1.1, pal.roof);
         }
       }
     }
@@ -818,46 +844,85 @@
             [wx + cell / 2, 0.02, wz + cell / 2],
             [wx + cell / 2, 0.02, wz - cell / 2],
             [wx - cell / 2, 0.02, wz - cell / 2]
-          ], roadColor);
-          // curbs along the street edges
-          var curb = '#c4bba7';
-          if (!isRoad(x2, z2 + 1)) box(m, wx - cell / 2, 0.02, wz + cell / 2 - 0.1, cell, 0.1, 0.1, curb);
-          if (!isRoad(x2, z2 - 1)) box(m, wx - cell / 2, 0.02, wz - cell / 2, cell, 0.1, 0.1, curb);
-          if (!isRoad(x2 + 1, z2)) box(m, wx + cell / 2 - 0.1, 0.02, wz - cell / 2, 0.1, 0.1, cell, curb);
-          if (!isRoad(x2 - 1, z2)) box(m, wx - cell / 2, 0.02, wz - cell / 2, 0.1, 0.1, cell, curb);
+          ], sty.road);
+
+          // lane dashes
+          if (mask & (1 | 4)) {
+            for (var dz = -0.6; dz <= 0.6; dz += 0.6) box(m, wx - 0.22, 0.03, wz + dz - 0.04, 0.44, 0.02, 0.08, sty.lane);
+          }
+          if (mask & (2 | 8)) {
+            for (var dx = -0.6; dx <= 0.6; dx += 0.6) box(m, wx + dx - 0.04, 0.03, wz - 0.22, 0.08, 0.02, 0.44, sty.lane);
+          }
+          // curbs
+          if (!isRoad(x2, z2 + 1)) box(m, wx - cell / 2, 0.02, wz + cell / 2 - 0.1, cell, 0.12, 0.1, sty.curb);
+          if (!isRoad(x2, z2 - 1)) box(m, wx - cell / 2, 0.02, wz - cell / 2, cell, 0.12, 0.1, sty.curb);
+          if (!isRoad(x2 + 1, z2)) box(m, wx + cell / 2 - 0.1, 0.02, wz - cell / 2, 0.1, 0.12, cell, sty.curb);
+          if (!isRoad(x2 - 1, z2)) box(m, wx - cell / 2, 0.02, wz - cell / 2, 0.1, 0.12, cell, sty.curb);
+
+          // parked car
+          if (rnd() < 0.16) {
+            var horiz = (mask & 2) || (mask & 8);
+            var cw = horiz ? 0.95 : 0.5, cd = horiz ? 0.5 : 0.95;
+            var carCol = ['#c96a4a', '#4a7fb5', '#d8c05a', '#777f86', '#8f4f9e'][Math.floor(rnd() * 5)];
+            box(m, wx - cw / 2, 0.05, wz - cd / 2, cw, 0.38, cd, carCol);
+            box(m, wx - cw / 2 + 0.12, 0.43, wz - cd / 2 + 0.1, cw - 0.24, 0.22, cd - 0.2, '#2b3036');
+            cars++;
+          }
+
+          // footbridges over straight streets
+          if ((mask === 5 || mask === 10) && rnd() < 0.1) {
+            var bh = 3.3;
+            if (mask === 5) {
+              box(m, wx - cell * 0.55, bh, wz - 0.36, cell * 1.1, 0.2, 0.72, pal.trim);
+              box(m, wx - cell * 0.55, bh + 0.2, wz - 0.42, cell * 1.1, 0.4, 0.06, pal.stone2);
+              box(m, wx - cell * 0.55, bh + 0.2, wz + 0.36, cell * 1.1, 0.4, 0.06, pal.stone2);
+            } else {
+              box(m, wx - 0.36, bh, wz - cell * 0.55, 0.72, 0.2, cell * 1.1, pal.trim);
+              box(m, wx - 0.42, bh + 0.2, wz - cell * 0.55, 0.06, 0.4, cell * 1.1, pal.stone2);
+              box(m, wx + 0.36, bh + 0.2, wz - cell * 0.55, 0.06, 0.4, cell * 1.1, pal.stone2);
+            }
+            bridges++;
+          }
           roads++;
           continue;
         }
-        // sidewalk / block platform
-        face(m, [
-          [wx - cell / 2, 0.025, wz + cell / 2],
-          [wx + cell / 2, 0.025, wz + cell / 2],
-          [wx + cell / 2, 0.025, wz - cell / 2],
-          [wx - cell / 2, 0.025, wz - cell / 2]
-        ], '#9d9484');
 
+        // raised sidewalk block
+        box(m, wx - cell / 2, 0.02, wz - cell / 2, cell, 0.12, cell, sty.walk);
         var dir = roadDir(x2, z2);
-        if (dir < 0 && rnd() < 0.14) {
-          // occasional park inside a block
-          var col = shade(pal.grass, 0.95 + rnd() * 0.1);
+
+        if (dir < 0 && rnd() < 0.16) {
           face(m, [
-            [wx - cell / 2, 0.03, wz + cell / 2],
-            [wx + cell / 2, 0.03, wz + cell / 2],
-            [wx + cell / 2, 0.03, wz - cell / 2],
-            [wx - cell / 2, 0.03, wz - cell / 2]
-          ], col);
-          if (rnd() < 0.6) {
-            box(m, wx - 0.1, 0.03, wz - 0.1, 0.2, 1.0, 0.2, '#6b4a2f');
-            box(m, wx - 0.45, 1.0, wz - 0.45, 0.9, 0.55, 0.9, '#4f7f45');
-          }
+            [wx - cell / 2 + 0.05, 0.145, wz + cell / 2 - 0.05],
+            [wx + cell / 2 - 0.05, 0.145, wz + cell / 2 - 0.05],
+            [wx + cell / 2 - 0.05, 0.145, wz - cell / 2 + 0.05],
+            [wx - cell / 2 + 0.05, 0.145, wz - cell / 2 + 0.05]
+          ], shade(pal.grass, 0.95 + rnd() * 0.08));
+          box(m, wx - 0.1, 0.14, wz - 0.1, 0.2, 1.0, 0.2, '#6b4a2f');
+          box(m, wx - 0.45, 1.1, wz - 0.45, 0.9, 0.55, 0.9, '#4f7f45');
           parks++;
           continue;
         }
-        if (dir < 0) dir = 2;
 
-        var floors = 1 + Math.round((fbm2(makePerlin(opts.seed + 7), x2 * 0.4, z2 * 0.4) * 0.5 + 0.5) * opts.floors * 0.55);
-        floors = Math.max(1, Math.min(8, floors));
-        cityBuilding(m, wx, wz, cell * 0.66, cell * 0.66, floors, dir);
+        // street lamp + planter on the sidewalk
+        if (dir >= 0 && rnd() < 0.28) {
+          var lx = wx + (rnd() < 0.5 ? -cell * 0.32 : cell * 0.32);
+          var lz = wz + (rnd() < 0.5 ? -cell * 0.32 : cell * 0.32);
+          box(m, lx - 0.05, 0.14, lz - 0.05, 0.1, 2.1, 0.1, '#4a4238');
+          box(m, lx - 0.16, 2.24, lz - 0.16, 0.32, 0.18, 0.32, sty.lamp);
+          lamps++;
+        } else if (dir >= 0 && rnd() < 0.14) {
+          box(m, wx - 0.28, 0.14, wz - 0.28, 0.56, 0.25, 0.56, pal.stone2);
+          box(m, wx - 0.4, 0.4, wz - 0.4, 0.8, 0.6, 0.8, '#557f43');
+        }
+
+        if (dir < 0) dir = 2;
+        var nd = Math.max(Math.abs(x2 - mid), Math.abs(z2 - mid));
+        var bias = Math.max(0, 2 - Math.floor(nd / 2));
+        var floors = 1 + Math.round((fbm2(makePerlin(opts.seed + 7), x2 * 0.4, z2 * 0.4) * 0.5 + 0.5) * opts.floors * 0.5) + bias;
+        if (type === 'tower') floors += 1;
+        floors = Math.max(1, Math.min(9, floors));
+        building(wx, wz, cell * 0.62, cell * 0.62, floors, dir, 0.14);
         buildings++;
         floorsTotal += floors;
       }
@@ -866,12 +931,12 @@
     var kindName = type === 'temple' ? 'Temple' : type === 'castle' ? 'Castle' : type === 'tower' ? 'Tower' : 'House';
     return {
       m: m,
-      fit: N * cell * 0.8,
+      fit: N * cell * 0.82,
       level: true,
       kind: 'city',
       kindName: kindName,
-      viewPitch: 0.5,
-      elements: { roads: roads, buildings: buildings, parks: parks, floors: floorsTotal }
+      viewPitch: 0.48,
+      elements: { roads: roads, buildings: buildings, parks: parks, lamps: lamps, cars: cars, bridges: bridges }
     };
   }
 

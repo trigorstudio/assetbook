@@ -203,9 +203,12 @@ with sliders for **floors, width, depth and detail**, plus *New version* and *Re
 
 A **Simple / WFC city** toggle switches the generator. *Simple* is one rectangular building.
 *WFC city* runs a wave-function-collapse pass over **16 road module masks** (straight, corners, T,
-crossroads, dead ends) with connector matching, forces a main avenue, then fills the blocks with
-type-themed buildings (castle crenellations, temple colonnades, house gables, tower glass), curbs,
-sidewalks and the occasional park — a modular city in the spirit of marian42's WFC demo.
+crossroads, dead ends) with connector matching, forces a main avenue, then builds a styled city:
+
+- raised sidewalks and curbs, asphalt with lane dashes, parked cars,
+- glass-banded towers with balconies, rooftop units and setbacks (tower),
+- crenellated stone blocks and turrets (castle), colonnades (temple), gabled cottages (house),
+- street lamps, planters, parks, and the occasional **footbridge** over a straight street.
 
 The generators assemble coherent module sets, so elements always belong together: castles place
 curtain walls between corner towers with a gate aligned to the approach path, temples stack platform
