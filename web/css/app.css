@@ -326,6 +326,42 @@ body.no-scroll { overflow: hidden; }
 .lang:hover { color: var(--ink); border-color: #3a404e; }
 .lang:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 
+.leveler {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 10px;
+  background: #111319;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.leveler__tag { color: #5d6373; font-size: 9px; letter-spacing: 0.08em; }
+.leveler input[type='range'] { width: 72px; height: 16px; }
+.leveler__val {
+  min-width: 26px;
+  text-align: center;
+  font: 500 10px var(--mono);
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.leveler.is-off .leveler__val { color: var(--dim); }
+.leveler__shuffle {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.leveler__shuffle:hover { color: var(--gold); background: #191c24; }
+.leveler__shuffle svg { width: 15px; height: 15px; }
+
 /* ----------------------------------------------------------------- filters -- */
 .filters {
   display: flex;
@@ -398,6 +434,30 @@ body.no-scroll { overflow: hidden; }
 
 /* -------------------------------------------------------------------- grid -- */
 .grid {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.level__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.level__head::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+.level__count { color: var(--dim); font-weight: 400; letter-spacing: 0.04em; }
+
+.level__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
   gap: 18px 16px;
@@ -856,7 +916,7 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
   .topbar { position: static; }
   .topbar__title p { display: none; }
   .hint { display: none; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px 10px; }
+  .level__grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px 10px; }
   .card__body { padding: 8px 9px 10px; }
   .card__tags { display: none; }
   .drawer { width: 100vw; }

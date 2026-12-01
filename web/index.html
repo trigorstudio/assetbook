@@ -77,6 +77,21 @@
           <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
           <span class="switch__label" data-i18n="motion">Animation</span>
         </button>
+        <div class="leveler" id="leveler" data-i18n-title="levels.title">
+          <span class="mono leveler__tag" data-i18n="levels.tag">LV</span>
+          <input id="levels" type="range" min="0" max="12" step="1" value="0" aria-label="Skills per level">
+          <b class="leveler__val" id="levels-val">OFF</b>
+          <button class="leveler__shuffle" id="shuffle" type="button" data-i18n-title="levels.shuffle" aria-label="Randomize levels" title="Randomize levels">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="5" cy="5" r="1.25" fill="currentColor"/>
+              <circle cx="11" cy="5" r="1.25" fill="currentColor"/>
+              <circle cx="8" cy="8" r="1.25" fill="currentColor"/>
+              <circle cx="5" cy="11" r="1.25" fill="currentColor"/>
+              <circle cx="11" cy="11" r="1.25" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 

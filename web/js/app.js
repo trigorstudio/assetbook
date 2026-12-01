@@ -61,7 +61,9 @@
     favs: new Set(sessionGet('assetbook:favs', [])),
     bg: store('assetbook:bg') || 'night',
     damage: store('assetbook:damage') !== '0',
-    sound: store('assetbook:sound') === '1'
+    sound: store('assetbook:sound') === '1',
+    levels: Math.max(0, Math.min(12, Number(store('assetbook:levels') || 0) || 0)),
+    levelSeed: Number(store('assetbook:levelseed') || 20261201) || 20261201
   };
 
   var view = { list: EFFECTS.slice() };
@@ -75,10 +77,15 @@
   var searchEl = $('#search');
   var motionBtn = $('#motion');
   var langEl = $('#lang');
+  var levelsEl = $('#levels');
+  var levelsVal = $('#levels-val');
+  var levelerEl = $('#leveler');
+  var shuffleBtn = $('#shuffle');
   var dEl = $('#drawer');
   var scrim = $('#scrim');
   var canvasD = $('#d-canvas');
   var toastEl = $('#toast');
+  var observed = [];
 
   /* ------------------------------------------------------------ language -- */
   function applyStaticLang() {
@@ -98,6 +105,12 @@
       var label = card.querySelector('[data-cat-label]');
       if (label && e) label.textContent = t('cat.' + e.category);
     });
+    $$('.level[data-level]').forEach(function (sec) {
+      var lv = Number(sec.dataset.level);
+      var head = sec.querySelector('.level__head > span');
+      if (lv && head) head.textContent = t('level', { n: lv });
+    });
+    updateLevelUI();
     if (drawer.effect) {
       $('#d-cat').textContent = t('cat.' + drawer.effect.category).toUpperCase();
       $('#d-cat').style.color = (catMap.get(drawer.effect.category) || {}).color || 'var(--dim)';
@@ -143,39 +156,122 @@
       '</div>';
   }
 
-  function buildCards() {
-    var frag = document.createDocumentFragment();
-    EFFECTS.forEach(function (e) {
-      var card = document.createElement('article');
-      card.className = 'card';
-      card.dataset.id = e.id;
-      card.innerHTML = cardHTML(e);
-      cards.set(e.id, card);
-      frag.appendChild(card);
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
-      $('.card__open', card).addEventListener('click', function () { openEffect(e.id); });
-      $('.card__fav', card).addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        toggleFav(e.id);
-      });
-      $('.card__replay', card).addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        var p = ensurePlayer(e);
-        if (p) { p.play(); p.render(); }
-      });
-      card.addEventListener('mouseenter', function () {
-        if (!state.motion || drawer.open) return;
-        var p = ensurePlayer(e);
-        if (p) p.play();
-      });
-      card.addEventListener('focusin', function () {
-        if (!state.motion || drawer.open) return;
-        var p = ensurePlayer(e);
-        if (p) p.play();
-      });
+  /* Shuffle the effects, then split them into tiers of ~state.levels skills. */
+  function levelPlan() {
+    if (!state.levels) return null;
+    var arr = EFFECTS.slice();
+    var rnd = mulberry32(state.levelSeed);
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    var count = Math.max(1, Math.ceil(arr.length / state.levels));
+    var base = Math.floor(arr.length / count);
+    var rem = arr.length % count;
+    var out = [];
+    var idx = 0;
+    for (var k = 0; k < count; k++) {
+      var size = base + (k < rem ? 1 : 0);
+      out.push(arr.slice(idx, idx + size));
+      idx += size;
+    }
+    return out;
+  }
+
+  function updateLevelUI() {
+    levelsEl.value = String(state.levels);
+    levelsVal.textContent = state.levels ? String(state.levels) : t('levels.off');
+    levelerEl.classList.toggle('is-off', !state.levels);
+  }
+
+  function makeCard(e) {
+    var card = document.createElement('article');
+    card.className = 'card';
+    card.dataset.id = e.id;
+    card.innerHTML = cardHTML(e);
+    cards.set(e.id, card);
+
+    $('.card__open', card).addEventListener('click', function () { openEffect(e.id); });
+    $('.card__fav', card).addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      toggleFav(e.id);
     });
-    grid.appendChild(frag);
+    $('.card__replay', card).addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var p = ensurePlayer(e);
+      if (p) { p.play(); p.render(); }
+    });
+    card.addEventListener('mouseenter', function () {
+      if (!state.motion || drawer.open) return;
+      var p = ensurePlayer(e);
+      if (p) p.play();
+    });
+    card.addEventListener('focusin', function () {
+      if (!state.motion || drawer.open) return;
+      var p = ensurePlayer(e);
+      if (p) p.play();
+    });
+    return card;
+  }
+
+  function buildSection(level, list) {
+    var sec = document.createElement('section');
+    sec.className = 'level';
+    sec.dataset.level = String(level || 0);
+    if (level) {
+      var head = document.createElement('h2');
+      head.className = 'level__head';
+      var label = document.createElement('span');
+      label.textContent = t('level', { n: level });
+      var count = document.createElement('span');
+      count.className = 'level__count';
+      count.textContent = String(list.length);
+      head.appendChild(label);
+      head.appendChild(count);
+      sec.appendChild(head);
+    }
+    var g = document.createElement('div');
+    g.className = 'level__grid';
+    list.forEach(function (e) { g.appendChild(makeCard(e)); });
+    sec.appendChild(g);
+    return sec;
+  }
+
+  function renderGrid() {
+    players.forEach(function (p) { p.pause(); });
+    observed.forEach(function (card) { io.unobserve(card); });
+    observed = [];
+    players.clear();
+    cards.clear();
+    inView.clear();
+    grid.innerHTML = '';
+
+    var plan = levelPlan();
+    if (!plan) {
+      grid.appendChild(buildSection(0, EFFECTS));
+    } else {
+      plan.forEach(function (list, i) { grid.appendChild(buildSection(i + 1, list)); });
+    }
+
+    cards.forEach(function (card) {
+      io.observe(card);
+      observed.push(card);
+    });
     syncFavUI();
+    updateLevelUI();
+    applyFilter();
   }
 
   function ensurePlayer(e) {
@@ -230,6 +326,9 @@
     var shown = new Set(list.map(function (e) { return e.id; }));
     cards.forEach(function (card, id) {
       card.classList.toggle('is-hidden', !shown.has(id));
+    });
+    $$('.level', grid).forEach(function (sec) {
+      sec.hidden = !sec.querySelector('.card:not(.is-hidden)');
     });
 
     players.forEach(function (p, id) {
@@ -502,6 +601,26 @@
     showToast(t(state.motion ? 'toast.animOn' : 'toast.animOff'));
   });
 
+  levelsEl.addEventListener('input', function () {
+    state.levels = Number(this.value);
+    store('assetbook:levels', String(state.levels));
+    updateLevelUI();
+  });
+
+  levelsEl.addEventListener('change', function () {
+    renderGrid();
+  });
+
+  shuffleBtn.addEventListener('click', function () {
+    state.levelSeed = Math.floor(Math.random() * 1e9) || 1;
+    store('assetbook:levelseed', String(state.levelSeed));
+    if (!state.levels) {
+      state.levels = 5;
+      store('assetbook:levels', '5');
+    }
+    renderGrid();
+  });
+
   $('#empty-reset').addEventListener('click', function () {
     state.q = '';
     searchEl.value = '';
@@ -652,7 +771,7 @@
   function boot() {
     $('#nav-count').textContent = String(EFFECTS.length);
     buildLangSelect();
-    buildCards();
+    renderGrid();
     applyStaticLang();
     motionBtn.setAttribute('aria-checked', String(state.motion));
 

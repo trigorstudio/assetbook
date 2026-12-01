@@ -37,6 +37,8 @@ runs from `file://` as long as the folder layout is preserved.
 - English by default; the interface switches between EN, FR, 中文, 日本語 and ES. Effect names,
   ids and tags stay English.
 - Search, favourites (kept for the browser session).
+- Progression slider (OFF by default): groups skills into shuffled LV tiers with an average of N
+  skills per level, plus a reroll button.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`.
