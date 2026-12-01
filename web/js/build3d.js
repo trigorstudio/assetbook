@@ -181,6 +181,50 @@
     }
   }
 
+  /* -------------------------------------------------------------- perlin -- */
+  function makePerlin(seed) {
+    var r = rng(seed);
+    var perm = [];
+    for (var i = 0; i < 256; i++) perm[i] = i;
+    for (var j = 255; j > 0; j--) {
+      var k = Math.floor(r() * (j + 1));
+      var t = perm[j]; perm[j] = perm[k]; perm[k] = t;
+    }
+    var p = perm.concat(perm);
+    function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+    function lerp2(a, b, t) { return a + (b - a) * t; }
+    function grad(h, x, y) {
+      switch (h & 3) {
+        case 0: return x + y;
+        case 1: return -x + y;
+        case 2: return x - y;
+        default: return -x - y;
+      }
+    }
+    return function (x, y) {
+      var X = Math.floor(x) & 255, Y = Math.floor(y) & 255;
+      var xf = x - Math.floor(x), yf = y - Math.floor(y);
+      var u = fade(xf), v = fade(yf);
+      var aa = p[p[X] + Y], ab = p[p[X] + Y + 1];
+      var ba = p[p[X + 1] + Y], bb = p[p[X + 1] + Y + 1];
+      return lerp2(
+        lerp2(grad(aa, xf, yf), grad(ba, xf - 1, yf), u),
+        lerp2(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u),
+        v
+      );
+    };
+  }
+
+  function fbm2(noise, x, y) {
+    var v = 0, amp = 0.5, f = 1;
+    for (var o = 0; o < 3; o++) {
+      v += noise(x * f, y * f) * amp;
+      f *= 2;
+      amp *= 0.5;
+    }
+    return v;
+  }
+
   /* --------------------------------------------------------------- house -- */
   function house(p, rnd) {
     var pal = PAL.house, m = mesh();
@@ -214,7 +258,7 @@
     }
 
     steps(m, 0, d / 2 + 0.5, 2.0, 0.16, 2, pal.stone2);
-    path(m, rnd, 0, d / 2 + 1.6, d / 2 + 8.5, 1.5, pal.path);
+    if (!p.inLevel) path(m, rnd, 0, d / 2 + 1.6, d / 2 + 8.5, 1.5, pal.path);
 
     // fence posts when detailed
     var fence = 0;
@@ -268,7 +312,7 @@
     box(m, -0.65, 0, kd / 2 - 0.02, 1.3, 2.1, 0.1, '#7a5632');
 
     steps(m, 0, d / 2 + 0.5, 2.2, 0.15, 2, pal.stone2);
-    path(m, rnd, 0, d / 2 + 1.4, d / 2 + 9, 1.6, pal.path);
+    if (!p.inLevel) path(m, rnd, 0, d / 2 + 1.4, d / 2 + 9, 1.6, pal.path);
 
     return { m: m, elements: { walls: 5, roofs: 4, towers: 4, windows: f * 2, props: 2, path: 1 } };
   }
@@ -312,7 +356,7 @@
 
     // wide stairs at the front
     steps(m, 0, d / 2 + 1.3, 4.2, 0.2, Math.max(2, tiers), pal.stone2);
-    path(m, rnd, 0, d / 2 + 2.2, d / 2 + 9, 2.0, pal.path);
+    if (!p.inLevel) path(m, rnd, 0, d / 2 + 2.2, d / 2 + 9, 2.0, pal.path);
 
     // braziers
     if (p.detail > 3) {
@@ -362,7 +406,7 @@
     box(m, 0.98, 0, d / 2 + 0.3, 0.22, 1.0, 0.22, pal.trim);
     box(m, -0.9, 0.9, d / 2 + 0.02, 1.8, 2.0, 0.1, '#b9e4ef');
     steps(m, 0, d / 2 + 1.4, 2.6, 0.14, 2, pal.stone2);
-    path(m, rnd, 0, d / 2 + 2.4, d / 2 + 9, 1.8, pal.path);
+    if (!p.inLevel) path(m, rnd, 0, d / 2 + 2.4, d / 2 + 9, 1.8, pal.path);
 
     // parapet + antenna
     var top = 1.35 + total;
@@ -385,6 +429,202 @@
   ];
 
   var DEFAULTS = { house: { width: 7, depth: 6, floors: 2 }, castle: { width: 11, depth: 9, floors: 2 }, temple: { width: 10, depth: 8, floors: 2 }, tower: { width: 6, depth: 6, floors: 6 } };
+
+  /* ------------------------------------------------------------- perlin level -- */
+  var T_ROAD = 0, T_GRASS = 1, T_TREE = 2, T_ROCK = 3, T_LAMP = 4;
+  var RULES = [
+    [0, 1, 4],       // road: road, grass, lamp
+    [0, 1, 2, 3, 4], // grass: anything
+    [2, 1],          // tree: tree, grass
+    [3, 1],          // rock: rock, grass
+    [4, 0, 1]        // lamp: lamp, road, grass
+  ];
+
+  function compat(a, b) {
+    return RULES[a].indexOf(b) >= 0 && RULES[b].indexOf(a) >= 0;
+  }
+
+  function mergeModel(dst, src, dy) {
+    for (var i = 0; i < src.faces.length; i++) {
+      var f = src.faces[i];
+      var v = [];
+      for (var k = 0; k < f.v.length; k++) v.push([f.v[k][0], f.v[k][1] + dy, f.v[k][2]]);
+      face(dst, v, f.c, f.tag);
+    }
+  }
+
+  function buildLevel(type, opts) {
+    var pal = PAL[type];
+    var rnd = rng(opts.seed);
+    var N = 16;
+    var cell = 1.7;
+    var noise = makePerlin(opts.seed + 17);
+    var amp = 1.0 + (opts.terrain === undefined ? 6 : opts.terrain) / 10 * 3.0;
+
+    var heights = [];
+    for (var gz = 0; gz < N; gz++) {
+      var row = [];
+      for (var gx = 0; gx < N; gx++) {
+        var raw = fbm2(noise, gx * 0.26 + 3, gz * 0.26 + 7);
+        var h = 1 + Math.round((raw * 0.5 + 0.5) * amp);
+        row.push(Math.max(1, Math.min(4, h)));
+      }
+      heights.push(row);
+    }
+
+    var m = mesh();
+    var cx = Math.floor(N / 2), cz = Math.floor(N / 2);
+    var padR = Math.max(1, Math.ceil((Math.max(opts.width, opts.depth) / 2 + 1.6) / cell));
+    var padLevel = heights[cz][cx];
+
+    // flatten the building pad so the 3D element sits properly
+    for (var pz = 0; pz < N; pz++) {
+      for (var px = 0; px < N; px++) {
+        if (Math.abs(px - cx) <= padR && Math.abs(pz - cz) <= padR) heights[pz][px] = padLevel;
+      }
+    }
+
+    // WFC domains, seeded by slope / pad / main avenue
+    var domains = [];
+    var pad = [];
+    for (var z = 0; z < N; z++) {
+      var drow = [], prow = [];
+      for (var x = 0; x < N; x++) {
+        var inPad = Math.abs(x - cx) <= padR && Math.abs(z - cz) <= padR;
+        var slope = 0;
+        var hh = heights[z][x];
+        if (x > 0) slope = Math.max(slope, Math.abs(hh - heights[z][x - 1]));
+        if (x < N - 1) slope = Math.max(slope, Math.abs(hh - heights[z][x + 1]));
+        if (z > 0) slope = Math.max(slope, Math.abs(hh - heights[z - 1][x]));
+        if (z < N - 1) slope = Math.max(slope, Math.abs(hh - heights[z + 1][x]));
+
+        var opts2 = slope >= 1 ? [T_ROCK, T_GRASS] : [T_GRASS, T_TREE, T_ROAD, T_LAMP];
+        if (inPad) opts2 = [T_GRASS];
+        var ring = Math.max(Math.abs(x - cx), Math.abs(z - cz)) === padR + 1;
+        if (ring && !inPad) opts2 = [T_ROAD, T_GRASS];
+        if (x === cx && z >= cz + padR) opts2 = [T_ROAD];
+        drow.push(opts2);
+        prow.push(inPad);
+      }
+      domains.push(drow);
+      pad.push(prow);
+    }
+
+    // collapse lowest-entropy cells, propagating adjacency constraints
+    var guard = 0;
+    while (guard++ < 4000) {
+      var best = null, bestLen = 9;
+      for (var cz2 = 0; cz2 < N; cz2++) {
+        for (var cx2 = 0; cx2 < N; cx2++) {
+          var dl = domains[cz2][cx2].length;
+          if (dl > 1 && dl < bestLen) { bestLen = dl; best = [cx2, cz2]; }
+        }
+      }
+      if (!best) break;
+      var bx = best[0], bz = best[1];
+      var dom = domains[bz][bx];
+      var weights = [0.12, 0.46, 0.2, 0.18, 0.04];
+      var total = 0;
+      for (var di = 0; di < dom.length; di++) total += weights[dom[di]];
+      var pickv = rnd() * total, acc = 0, choice = dom[0];
+      for (var dj = 0; dj < dom.length; dj++) {
+        acc += weights[dom[dj]];
+        if (pickv <= acc) { choice = dom[dj]; break; }
+      }
+      domains[bz][bx] = [choice];
+
+      var nb = [[bx - 1, bz], [bx + 1, bz], [bx, bz - 1], [bx, bz + 1]];
+      for (var ni = 0; ni < nb.length; ni++) {
+        var nx = nb[ni][0], nz = nb[ni][1];
+        if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+        if (domains[nz][nx].length === 1) continue;
+        var filtered = [];
+        for (var fi = 0; fi < domains[nz][nx].length; fi++) {
+          if (compat(choice, domains[nz][nx][fi])) filtered.push(domains[nz][nx][fi]);
+        }
+        if (filtered.length) domains[nz][nx] = filtered;
+      }
+    }
+
+    // render terrain columns, roads and props
+    var counts = { terrain: 0, roads: 0, trees: 0, rocks: 0, lamps: 0 };
+    for (var rz = 0; rz < N; rz++) {
+      for (var rx = 0; rx < N; rx++) {
+        var h2 = heights[rz][rx];
+        var wx = (rx - (N - 1) / 2) * cell;
+        var wz = (rz - (N - 1) / 2) * cell;
+        var topY = h2 * 0.8;
+        box(m, wx - cell / 2, 0, wz - cell / 2, cell * 0.98, topY, cell * 0.98, pal.stone2, 'ground');
+        face(m, [
+          [wx - cell / 2, topY + 0.01, wz + cell / 2],
+          [wx + cell / 2, topY + 0.01, wz + cell / 2],
+          [wx + cell / 2, topY + 0.01, wz - cell / 2],
+          [wx - cell / 2, topY + 0.01, wz - cell / 2]
+        ], pal.grass, 'ground');
+        counts.terrain++;
+
+        if (pad[rz][rx]) continue;
+        var tile = domains[rz][rx][0];
+        var tx = wx, tz = wz;
+
+        if (tile === T_ROAD) {
+          face(m, [
+            [tx - cell * 0.46, topY + 0.06, tz + cell * 0.46],
+            [tx + cell * 0.46, topY + 0.06, tz + cell * 0.46],
+            [tx + cell * 0.46, topY + 0.06, tz - cell * 0.46],
+            [tx - cell * 0.46, topY + 0.06, tz - cell * 0.46]
+          ], pal.path);
+          counts.roads++;
+        } else if (tile === T_TREE) {
+          box(m, tx - 0.12, topY, tz - 0.12, 0.24, 1.1, 0.24, '#6b4a2f');
+          box(m, tx - 0.62, topY + 1.0, tz - 0.62, 1.24, 0.5, 1.24, '#4f7f45');
+          box(m, tx - 0.42, topY + 1.5, tz - 0.42, 0.84, 0.5, 0.84, '#5d9450');
+          counts.trees++;
+        } else if (tile === T_ROCK) {
+          box(m, tx - 0.34, topY, tz - 0.28, 0.68, 0.42, 0.56, pal.stone2);
+          box(m, tx - 0.18, topY + 0.4, tz - 0.16, 0.38, 0.24, 0.32, pal.stone);
+          counts.rocks++;
+        } else if (tile === T_LAMP) {
+          box(m, tx - 0.06, topY, tz - 0.06, 0.12, 1.9, 0.12, '#4a4238');
+          box(m, tx - 0.2, topY + 1.9, tz - 0.2, 0.4, 0.3, 0.4, '#ffd48a');
+          counts.lamps++;
+        }
+      }
+    }
+
+    // the building itself, raised to the flattened pad
+    var padY = padLevel * 0.8;
+    var b = GEN[type]({ seed: opts.seed, width: opts.width, depth: opts.depth, floors: opts.floors, detail: opts.detail, inLevel: true }, rnd);
+    mergeModel(m, b.m, padY);
+
+    // short approach from the door to the WFC avenue on the pad edge
+    var doorZ = opts.depth / 2 + 1.0;
+    var frontZ = (cz + padR + 0.5 - (N - 1) / 2) * cell;
+    if (frontZ > doorZ) {
+      face(m, [
+        [-0.85, padY + 0.07, frontZ],
+        [0.85, padY + 0.07, frontZ],
+        [0.85, padY + 0.07, doorZ],
+        [-0.85, padY + 0.07, doorZ]
+      ], pal.path);
+    }
+
+    var maxY = m.bounds ? m.bounds.maxY : 5;
+    var fit = N * cell * 0.74;
+    return {
+      m: m,
+      fit: fit,
+      level: true,
+      elements: {
+        terrain: counts.terrain,
+        roads: counts.roads + 1,
+        trees: counts.trees,
+        rocks: counts.rocks,
+        lamps: counts.lamps,
+        building: 1
+      }
+    };
+  }
 
   function build(type, opts) {
     var t = null;
@@ -596,10 +836,13 @@
   var currentType = null;
   var renderer = null;
   var params = null;
+  var mode = 'simple';
+  try { if (localStorage.getItem('assetbook:build3d:mode') === 'perlin') mode = 'perlin'; } catch (e) {}
   var seed = 1;
   var model = null;
   var raf = null;
   var last = 0;
+  var lastRender = 0;
   var dragging = false;
   var dragX = 0, dragY = 0;
 
@@ -658,12 +901,18 @@
     var we = el('t-width'); if (we) we.value = params.width;
     var de = el('t-depth'); if (de) de.value = params.depth;
     var xe = el('t-detail'); if (xe) xe.value = params.detail;
+    set('t-terrain-v', params.terrain);
+    var te = el('t-terrain'); if (te) te.value = params.terrain;
+    var tw = el('t-terrain-wrap'); if (tw) tw.hidden = params.mode !== 'perlin';
+    var modeBtns = document.querySelectorAll('#t-mode button');
+    for (var mi = 0; mi < modeBtns.length; mi++) modeBtns[mi].classList.toggle('is-on', modeBtns[mi].dataset.mode === params.mode);
     var sd = el('t-seed'); if (sd) sd.textContent = 'seed ' + seed;
   }
 
   function rebuild() {
     if (!currentType || !renderer) return;
-    model = build(currentType, { seed: seed, width: params.width, depth: params.depth, floors: params.floors, detail: params.detail });
+    var opts = { seed: seed, width: params.width, depth: params.depth, floors: params.floors, detail: params.detail, terrain: params.terrain };
+    model = params.mode === 'perlin' ? buildLevel(currentType, opts) : build(currentType, opts);
     updateParamsUI();
     var f = el('t-elements');
     if (f && model.elements) {
@@ -671,6 +920,8 @@
       for (var k in model.elements) parts.push(model.elements[k] + ' ' + k);
       f.textContent = parts.join(' · ');
     }
+    var lay = el('t-layout');
+    if (lay) lay.textContent = params.mode === 'perlin' ? 'Perlin terrain + WFC' : 'Simple';
     renderer.render(model);
   }
 
@@ -681,7 +932,7 @@
     currentType = t.id;
     seed = (Date.now() % 100000) + Math.floor(Math.random() * 9999);
     var d = DEFAULTS[t.id];
-    params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6 };
+    params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6, terrain: 6, mode: mode };
     var el2 = el('tdrawer');
     el('t-cat').textContent = 'PROCEDURAL 3D';
     el('t-name').textContent = t.name;
@@ -715,9 +966,10 @@
     if (!open) return;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (renderer && model && !dragging) {
+    if (renderer && model && !dragging && now - lastRender > 33) {
       renderer.yaw += dt * 0.12;
       renderer.render(model);
+      lastRender = now;
     }
     raf = requestAnimationFrame(loop);
   }
@@ -735,7 +987,26 @@
     var reset = el('t-reset');
     if (reset) reset.addEventListener('click', function () {
       var d = DEFAULTS[currentType];
-      params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6 };
+      params = { floors: d.floors, width: d.width, depth: d.depth, detail: 6, terrain: 6, mode: mode };
+      rebuild();
+    });
+    var modeBox = el('t-mode');
+    if (modeBox) {
+      var modeBtns = modeBox.querySelectorAll('button');
+      for (var mb = 0; mb < modeBtns.length; mb++) {
+        modeBtns[mb].addEventListener('click', function () {
+          var next = this.dataset.mode;
+          if (next === params.mode) return;
+          params.mode = next;
+          mode = next;
+          try { localStorage.setItem('assetbook:build3d:mode', mode); } catch (e) {}
+          rebuild();
+        });
+      }
+    }
+    var terr = el('t-terrain');
+    if (terr) terr.addEventListener('input', function () {
+      params.terrain = Number(this.value);
       rebuild();
     });
     ['floors', 'width', 'depth', 'detail'].forEach(function (key) {

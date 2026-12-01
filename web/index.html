@@ -386,8 +386,22 @@
     <p class="drawer__desc" id="t-desc"></p>
     <p class="mono dim" style="margin:6px 0 12px">drag to orbit · scroll to zoom</p>
 
+    <div class="ctl">
+      <span>Mode</span>
+      <div class="seg" id="t-mode" role="group" aria-label="Generation mode">
+        <button type="button" data-mode="simple" class="is-on">Simple</button>
+        <button type="button" data-mode="perlin">Perlin + WFC</button>
+      </div>
+    </div>
+
+    <label class="ctl" for="t-terrain" id="t-terrain-wrap" hidden>
+      <span><span>Terrain</span> <b id="t-terrain-v">6</b></span>
+      <input id="t-terrain" type="range" min="0" max="10" step="1" value="6">
+    </label>
+
     <dl class="specs">
       <div><dt>Elements</dt><dd id="t-elements">—</dd></div>
+      <div><dt>Layout</dt><dd id="t-layout">Simple</dd></div>
       <div><dt>Renderer</dt><dd>Canvas 2D · painter</dd></div>
     </dl>
 

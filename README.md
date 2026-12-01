@@ -201,6 +201,12 @@ A third tab hosts four **procedural building generators**: Castle, Temple, House
 Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
 with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
 
+A **Simple / Perlin + WFC** toggle switches the generator. *Simple* shows the building alone on a flat
+plate. *Perlin + WFC* grows a 16×16 heightfield from Perlin noise, flattens a pad for the building and
+runs a small wave-function-collapse pass over roads, trees, rocks and lamps with adjacency rules
+(roads meet roads/lamps, trees stay on grass, rocks cling to slopes), so the whole level stays
+coherent around the 3D element. A **Terrain** slider drives the relief.
+
 The generators assemble coherent module sets, so elements always belong together: castles place
 curtain walls between corner towers with a gate aligned to the approach path, temples stack platform
 tiers, a colonnade and a pediment roof, houses get a gable roof, chimney and garden path, towers
