@@ -25,7 +25,7 @@
 | **Haystack** — Round haystack with a conical cap. | `haystack` | medieval | farm, village | `#c9a35a` `#d9b46a` | `3d/glb/haystack.glb` | `3d/blender/haystack.blend` |
 | **Fence** — Three-post fence section with two rails. | `fence` | medieval | farm, wood | `#9a7047` `#6f4c2c` | `3d/glb/fence.glb` | `3d/blender/fence.blend` |
 | **Signpost** — Wooden signpost with two angled boards. | `signpost` | medieval | travel, detail | `#a8794a` `#5f4326` | `3d/glb/signpost.glb` | `3d/blender/signpost.blend` |
-| **Anvil** — Iron anvil on a block, for smithies and forges. | `anvil` | medieval | smith, craft | `#4b5058` `#5a606a` | `3d/glb/anvil.glb` | `3d/blender/anvil.blend` |
+| **Anvil** — Iron anvil on a block, for smithies and forges. | `anvil` | medieval | smith, craft | `#6b7280` `#7b8390` | `3d/glb/anvil.glb` | `3d/blender/anvil.blend` |
 | **Townhouse** — Two-storey townhouse with banded facade and lit windows. | `townhouse` | town | building, street | `#cfc0a4` `#8d6b5a` `#a34f3b` `#5b3a25` `#8fc7d8` `#8d6b5a` | `3d/glb/townhouse.glb` | `3d/blender/townhouse.blend` |
 | **Shop** — Corner shop with a big window, awning and sign board. | `shop` | town | building, street | `#d9c9a8` `#7b6a58` `#9fd6e8` `#5b3a25` `#b25a3f` `#a8794a` | `3d/glb/shop.glb` | `3d/blender/shop.blend` |
 | **Fountain** — Round stone fountain with a central pedestal and water. | `fountain` | town | water, plaza | `#9a9ea2` `#8a8f93` `#5b8fb8` | `3d/glb/fountain.glb` | `3d/blender/fountain.blend` |

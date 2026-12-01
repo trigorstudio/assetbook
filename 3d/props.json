@@ -320,7 +320,7 @@
     },
     "glb": "3d/glb/well.glb",
     "blend": "3d/blender/well.blend",
-    "bytes": 17888
+    "bytes": 34224
   },
   {
     "id": "haystack",
@@ -383,12 +383,12 @@
     ],
     "description": "Iron anvil on a block, for smithies and forges.",
     "colors": {
-      "iron": "#4b5058",
-      "iron2": "#5a606a"
+      "iron": "#6b7280",
+      "iron2": "#7b8390"
     },
     "glb": "3d/glb/anvil.glb",
     "blend": "3d/blender/anvil.blend",
-    "bytes": 8780
+    "bytes": 9896
   },
   {
     "id": "townhouse",

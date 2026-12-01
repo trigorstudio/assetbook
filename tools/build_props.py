@@ -160,7 +160,7 @@ def build_crate(mats):
     for x in (-0.46, 0.46):
         for y in (-0.46, 0.46):
             cube('post', (x, y, 0.45), (0.1, 0.1, 0.94), mats['wood_dark'])
-    for z in (0.05, 0.85):
+    for z in (0.06, 0.84):
         cube('rim-x', (0, -0.47, z), (0.96, 0.06, 0.1), mats['wood_dark'])
         cube('rim-y', (-0.47, 0, z), (0.06, 0.96, 0.1), mats['wood_dark'])
 
@@ -266,12 +266,15 @@ def build_cart(mats):
 
 
 def build_well(mats):
-    cyl('ring', (0, 0, 0.26), 0.6, 0.52, mats['stone'], verts=10)
-    cyl('water', (0, 0, 0.5), 0.47, 0.04, mats['water'], verts=10)
-    for x in (-0.48, 0.48):
-        cube('post', (x, 0, 0.95), (0.1, 0.1, 0.95), mats['wood'])
-    cone('roof', (0, 0, 1.5), 0.75, 0.0, 0.45, mats['roof'], verts=4, rot=(0, 0, 0.785))
-    cube('bar', (0, 0, 0.95), (0.9, 0.07, 0.07), mats['wood_dark'])
+    cyl('base', (0, 0, 0.16), 0.62, 0.32, mats['stone'], verts=12)
+    cyl('water', (0, 0, 0.35), 0.5, 0.04, mats['water'], verts=12)
+    for i in range(10):
+        a = i * math.tau / 10
+        cube('rim%d' % i, (math.cos(a) * 0.56, math.sin(a) * 0.56, 0.36), (0.2, 0.2, 0.28), mats['stone'], rot=(0, 0, a))
+    for x in (-0.5, 0.5):
+        cube('post', (x, 0, 1.02), (0.1, 0.1, 0.9), mats['wood'])
+    cube('bar', (0, 0, 1.05), (0.9, 0.07, 0.07), mats['wood_dark'])
+    cone('roof', (0, 0, 1.6), 0.75, 0.0, 0.45, mats['roof'], verts=4, rot=(0, 0, 0.785))
 
 
 def build_haystack(mats):
@@ -293,10 +296,10 @@ def build_signpost(mats):
 
 
 def build_anvil(mats):
-    cube('base', (0, 0, 0.12), (0.55, 0.42, 0.24), mats['iron'])
-    cube('waist', (0, 0, 0.33), (0.32, 0.3, 0.2), mats['iron2'])
-    cube('body', (0, 0, 0.52), (0.85, 0.34, 0.24), mats['iron'])
-    cube('horn', (0.5, 0, 0.56), (0.28, 0.22, 0.16), mats['iron2'], rot=(0, 0, 0.25))
+    cube('base', (0, 0, 0.1), (0.5, 0.36, 0.2), mats['iron2'])
+    cube('waist', (0, 0, 0.3), (0.3, 0.26, 0.22), mats['iron2'])
+    cube('body', (0, 0, 0.55), (0.8, 0.3, 0.24), mats['iron'])
+    cone('horn', (0.58, 0, 0.56), 0.14, 0.02, 0.36, mats['iron'], verts=8, rot=(0, 1.5708, 0))
 
 
 def build_townhouse(mats):
@@ -461,7 +464,7 @@ PROPS = [
     {
         'slug': 'anvil', 'name': 'Anvil', 'theme': 'medieval', 'build': build_anvil,
         'tags': ['smith', 'craft'], 'description': 'Iron anvil on a block, for smithies and forges.',
-        'colors': {'iron': '#4b5058', 'iron2': '#5a606a'},
+        'colors': {'iron': '#6b7280', 'iron2': '#7b8390'},
     },
     {
         'slug': 'townhouse', 'name': 'Townhouse', 'theme': 'town', 'build': build_townhouse,

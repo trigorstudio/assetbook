@@ -272,7 +272,7 @@
         [tri.p[2][0] - tri.p[0][0], tri.p[2][1] - tri.p[0][1], tri.p[2][2] - tri.p[0][2]]
       ));
       var light2 = norm([-0.5, 0.3, -0.6]);
-      var faceLight = 0.8 + 0.34 * Math.max(0, dot(nrm, light)) + 0.1 * Math.max(0, dot(nrm, light2));
+      var faceLight = 0.9 + 0.36 * Math.max(0, dot(nrm, light)) + 0.12 * Math.max(0, dot(nrm, light2));
 
       for (var f = 1; f < poly.length - 1; f++) {
         var A = poly[0], B = poly[f], C = poly[f + 1];
