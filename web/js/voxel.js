@@ -16,6 +16,15 @@
   var copen = false;
   var cscene = null;
   var compSeed = 0;
+  var viewMode = 'voxel';
+  try { if (localStorage.getItem('assetbook:viewmode') === 'sprite') viewMode = 'sprite'; } catch (e) {}
+
+  var texCache = {};
+  function blockTex(meta, kind) {
+    var key = meta.id + ':' + kind;
+    if (!texCache[key]) texCache[key] = makeFace(meta, kind === 'top' ? 'top' : 'left');
+    return texCache[key];
+  }
 
   function hash(str) {
     var h = 2166136261;
@@ -557,6 +566,7 @@
     this.meta = meta;
     this.time = 0;
     this.scale = canvas.width / W;
+    this.mode = viewMode;
     this.faces = {
       top: makeFace(meta, 'top'),
       left: makeFace(meta, 'left'),
@@ -573,6 +583,7 @@
   }
 
   VPlayer.prototype.render = function () {
+    if (this.mode === 'sprite') { this.renderSprite(); return; }
     var ctx = this.ctx;
     var s = this.scale;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -620,6 +631,55 @@
         var sx = cx + Math.cos(a) * 58;
         var sy = cy - 18 + Math.sin(a * 1.3) * 30;
         var al = 0.35 + 0.35 * Math.sin(this.time * 2 + i);
+        ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, al) + ')';
+        ctx.fillRect(sx, sy, 1.6, 1.6);
+      }
+    }
+  };
+
+  VPlayer.prototype.renderSprite = function () {
+    var ctx = this.ctx;
+    var s = this.scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+
+    backdrop(ctx);
+
+    var meta = this.meta;
+    var tex = blockTex(meta, 'top');
+    if (this.frames) tex = this.frames.top[Math.floor(this.time * 5) % 4];
+
+    var size = 104;
+    var cx = W / 2;
+    var cy = 84 + Math.sin(this.time * 1.4) * 2;
+
+    ctx.beginPath();
+    ctx.ellipse(cx, 146, 46, 9, 0, 0, TAU);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fill();
+
+    if (meta.pattern === 'glow' || meta.pattern === 'liquid') {
+      var pulse = 0.22 + 0.1 * Math.sin(this.time * 3);
+      var gr = ctx.createRadialGradient(cx, cy, 4, cx, cy, 84);
+      gr.addColorStop(0, 'rgba(255,220,140,' + pulse + ')');
+      gr.addColorStop(1, 'rgba(255,220,140,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.drawImage(tex, cx - size / 2, cy - size / 2, size, size);
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - size / 2 + 0.5, cy - size / 2 + 0.5, size - 1, size - 1);
+
+    if (meta.pattern === 'ore' || meta.pattern === 'glow' || meta.pattern === 'liquid') {
+      for (var i = 0; i < 3; i++) {
+        var a = this.time * 0.9 + i * TAU / 3;
+        var sx = cx + Math.cos(a) * 62;
+        var sy = cy - 6 + Math.sin(a * 1.3) * 34;
+        var al = 0.3 + 0.35 * Math.sin(this.time * 2 + i);
         ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, al) + ')';
         ctx.fillRect(sx, sy, 1.6, 1.6);
       }
@@ -895,6 +955,148 @@
     ctx.fillRect(0, 0, W, H);
   };
 
+  /* --------------------------------------------------------- sprite level -- */
+  function SpriteLevel(canvas, entries, seed, meta) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.scale = canvas.width / W;
+    this.time = 0;
+    this.entries = entries;
+    this.seed = seed;
+    this.meta = meta || null;
+    this.cols = 32;
+    this.tile = 10;
+    this.build();
+  }
+
+  SpriteLevel.prototype.build = function () {
+    var noise = perlin(this.seed);
+    var mats = [];
+    for (var q = 0; q < this.entries.length; q++) {
+      var e = this.entries[q];
+      var meta = blockById(e.id);
+      if (!meta || e.presence <= 0) continue;
+      mats.push({
+        meta: meta,
+        w: e.presence / 10,
+        pref: e.height / 10,
+        fn: perlin(this.seed + hash(meta.id) + q * 31)
+      });
+    }
+    if (!mats.length) {
+      mats.push({ meta: blockById('stone'), w: 1, pref: 0, fn: perlin(this.seed) });
+    }
+
+    var base = mats[0];
+    var extras = mats.slice(1);
+
+    this.cells = [];
+    for (var x = 0; x < this.cols; x++) {
+      var v = fbm(noise, x * 0.16 + 3, 7.5);
+      var ridge = 1 - Math.abs(fbm(noise, x * 0.07 + 11, 3));
+      var h = 3 + Math.round(((v * 0.5 + 0.5) * 3.4 + ridge * 2.2));
+      h = Math.max(3, Math.min(9, h));
+
+      var layers = [];
+      for (var l = 0; l < h; l++) layers.push(base.meta.id);
+
+      var hn = (h - 3) / 6;
+      for (var m = 0; m < extras.length; m++) {
+        var mat = extras[m];
+        var mask = fbm(mat.fn, x * 0.4 + 4, 2.5) * 0.5 + 0.5;
+        var aff = 1 - Math.abs(hn - mat.pref);
+        var chance = mat.w * (0.2 + 0.8 * aff);
+        if (mask < chance) {
+          layers.unshift(mat.meta.id);
+          if (mask < chance * 0.4 && layers.length < 12) layers.unshift(mat.meta.id);
+        }
+      }
+      this.cells.push(layers);
+    }
+  };
+
+  SpriteLevel.prototype.render = function () {
+    var ctx = this.ctx;
+    var s = this.scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#16263d');
+    sky.addColorStop(0.55, '#0c1522');
+    sky.addColorStop(1, '#070b12');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    var sx = 250, sy = 36;
+    var sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 52);
+    sg.addColorStop(0, 'rgba(255,226,170,0.5)');
+    sg.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,235,200,0.85)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 6, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(200,215,240,0.10)';
+    for (var c = 0; c < 4; c++) {
+      var cx = ((this.time * 2.2 + c * 92) % 380) - 30;
+      var cy = 22 + c * 11;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 24, 5.5, 0, 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 14, cy - 3, 13, 4.4, 0, 0, TAU);
+      ctx.fill();
+    }
+
+    var noise2 = perlin(this.seed + 77);
+    function ridge(color, amp, off, base) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (var x = 0; x <= W; x += 8) {
+        var vv = fbm(noise2, x * 0.03 + off, off * 0.5) * 0.5 + 0.5;
+        ctx.lineTo(x, base - vv * amp - Math.sin(x * 0.02 + off) * 4);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ridge('rgba(24,38,58,0.9)', 26, 3.1, 138);
+    ridge('rgba(17,28,44,0.95)', 20, 8.7, 152);
+
+    for (var x2 = 0; x2 < this.cols; x2++) {
+      var layers = this.cells[x2];
+      var topY = H - layers.length * this.tile;
+      for (var i = 0; i < layers.length; i++) {
+        var meta = blockById(layers[i]);
+        if (!meta) continue;
+        var tex = i === 0 ? blockTex(meta, 'top') : blockTex(meta, 'left');
+        ctx.drawImage(tex, x2 * this.tile, topY + i * this.tile, this.tile, this.tile);
+      }
+    }
+
+    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.4)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  };
+
+  function makeBiome(canvas, meta, seed) {
+    if (viewMode === 'sprite') return new SpriteLevel(canvas, [{ id: meta.id, presence: 10, height: 5 }], seed, meta);
+    return new Scene(canvas, meta, seed);
+  }
+
+  function makeCompose(canvas, entries, seed) {
+    if (viewMode === 'sprite') return new SpriteLevel(canvas, entries, seed);
+    return new ComposeScene(canvas, entries, seed);
+  }
+
   /* --------------------------------------------------------- voxel drawer -- */
   function blockById(id) {
     for (var i = 0; i < blocks.length; i++) if (blocks[i].id === id) return blocks[i];
@@ -935,7 +1137,7 @@
     el.setAttribute('aria-hidden', 'false');
     document.getElementById('vscrim').hidden = false;
     document.body.classList.add('no-scroll');
-    scene = new Scene(document.getElementById('v-canvas'), meta, Math.floor(Math.random() * 1e9));
+    scene = makeBiome(document.getElementById('v-canvas'), meta, Math.floor(Math.random() * 1e9));
     scene.render();
     el.focus({ preventScroll: true });
   }
@@ -1200,10 +1402,10 @@
   }
 
   function refreshComp() {
-    if (!cscene) return;
-    cscene.entries = compEntries;
-    cscene.seed = compSeed;
-    cscene.build();
+    if (!copen) return;
+    var canvas = document.getElementById('c-canvas');
+    if (!canvas) return;
+    cscene = makeCompose(canvas, compEntries, compSeed);
     cscene.render();
     updateCompSeed();
   }
@@ -1318,7 +1520,7 @@
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
-    cscene = new ComposeScene(document.getElementById('c-canvas'), compEntries, compSeed);
+    cscene = makeCompose(document.getElementById('c-canvas'), compEntries, compSeed);
     cscene.render();
     updateCompSeed();
     el.focus({ preventScroll: true });
@@ -1334,6 +1536,31 @@
     var scrimEl = document.getElementById('cscrim');
     if (scrimEl) scrimEl.hidden = true;
     document.body.classList.remove('no-scroll');
+  }
+
+  function wireMode() {
+    var box = document.getElementById('vmode');
+    if (!box) return;
+    var btns = box.querySelectorAll('button');
+    function paint() {
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('is-on', btns[i].dataset.mode === viewMode);
+    }
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener('click', function () {
+        var mode = this.dataset.mode;
+        if (mode === viewMode) return;
+        viewMode = mode;
+        try { localStorage.setItem('assetbook:viewmode', mode); } catch (err) {}
+        paint();
+        for (var c = 0; c < cards.length; c++) {
+          cards[c].mode = mode;
+          cards[c].render();
+        }
+        if (vopen && scene && scene.meta) openVoxel(scene.meta.id);
+        if (copen) refreshComp();
+      });
+    }
+    paint();
   }
 
   function wireComposer() {
@@ -1375,6 +1602,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     wireVoxelDrawer();
+    wireMode();
     wireComposer();
     if (location.hash === '#/voxel' && window.ASSETBOOK && window.ASSETBOOK.setView) {
       window.ASSETBOOK.setView('voxel');

@@ -33,10 +33,9 @@
         <span class="nav__count" id="nav-count">0</span>
       </a>
       <button class="nav__item" type="button" id="nav-voxel">
-        <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxel blocks</span></span>
+        <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
       </button>
-      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.sprites">Sprites &amp; tiles</span><span class="soon" data-i18n="nav.soon">soon</span></span>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.ui">UI kits</span><span class="soon" data-i18n="nav.soon">soon</span></span>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.audio">Audio</span><span class="soon" data-i18n="nav.soon">soon</span></span>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.shaders">Shaders</span><span class="soon" data-i18n="nav.soon">soon</span></span>
@@ -81,6 +80,10 @@
           <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
           <span class="switch__label" data-i18n="motion">Animation</span>
         </button>
+        <div class="modeswitch" id="vmode" role="group" aria-label="Voxel or sprite">
+          <button type="button" data-mode="voxel">Voxel</button>
+          <button type="button" data-mode="sprite">Sprite</button>
+        </div>
         <button class="toolbtn" id="composer-btn" type="button" title="Compose a voxel scene">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 1.5l5.5 3.2v6.6L8 14.5 2.5 11.3V4.7z" fill="none" stroke="currentColor" stroke-width="1.2"/>

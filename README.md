@@ -163,17 +163,19 @@ stun.finish();    // waits for the current loop to end, then plays the end state
 then fires `onEnd`. Each effect exposes `start(ctx,t)`, `loop(ctx,t)`, `end(ctx,t)`, all pure
 functions of a 0→1 progress.
 
-## Voxel blocks
+## Voxels & sprites
 
 A second tab in the gallery shows **63 Minecraft-style blocks**. Textures are generated procedurally
-at 16×16 (no images at all) and rendered as isometric cubes with per-face shading; liquids animate
-by cycling texture frames. Clicking a block opens a drawer with a small **Perlin-noise biome** built
-entirely from that block, with a reroll button.
+at 16×16 (no images at all). A **Voxel / Sprite** toggle in the topbar switches the whole tab:
+in Voxel mode blocks render as isometric cubes with per-face shading; in Sprite mode they render as
+flat pixel sprites. Clicking a block opens a drawer with a small **Perlin-noise side-view biome**
+built entirely from that block, with a reroll button.
 
-The **Composer** button (next to Animation) mixes several blocks into one biome. Each block gets a
-*Presence* slider (how much of it appears) and a *Low / High* slider that pushes it toward the
-bottom layers or the top of the terrain. The first row builds the terrain, the rows below **add
-patches on top of it** (drag rows to restack). The mix is saved in localStorage.
+The **Composer** button mixes several blocks into one scene. Each block gets a *Presence* slider
+(how much of it appears) and a *Low / High* slider that pushes it toward the bottom layers or the
+top of the terrain. The first row builds the terrain, the rows below **add patches on top of it**
+(drag rows to restack). In Voxel mode the scene is isometric; in Sprite mode it is a **2D side-view
+level** (Terraria-style). The mix is saved in localStorage.
 
 Each block is one folder:
 

@@ -442,6 +442,21 @@ body.view-voxel .leveler { display: none !important; }
 .crow__del:hover { color: #ff6f5e; }
 .crow input[type='range'] { -webkit-user-drag: none; }
 body.view-voxel #motion { display: none; }
+
+.modeswitch { display: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+body.view-voxel .modeswitch { display: flex; }
+.modeswitch button {
+  border: 0;
+  background: #111319;
+  color: var(--dim);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.modeswitch button.is-on { background: rgba(231, 195, 125, 0.14); color: var(--gold); }
+.modeswitch button + button { border-left: 1px solid var(--line); }
 .crow__ctl {
   display: grid;
   grid-template-columns: 78px 1fr 24px;
