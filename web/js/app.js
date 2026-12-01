@@ -63,7 +63,13 @@
     damage: store('assetbook:damage') !== '0',
     sound: store('assetbook:sound') === '1',
     levels: Math.max(0, Math.min(12, Number(store('assetbook:levels') || 0) || 0)),
-    levelSeed: Number(store('assetbook:levelseed') || 20261201) || 20261201
+    levelSeed: Number(store('assetbook:levelseed') || 20261201) || 20261201,
+    tiers: (function () {
+      try {
+        var v = JSON.parse(store('assetbook:tiers') || 'null');
+        return Array.isArray(v) && v.length ? v : null;
+      } catch (err) { return null; }
+    })()
   };
 
   var view = { list: EFFECTS.slice() };
@@ -81,11 +87,14 @@
   var levelsVal = $('#levels-val');
   var levelerEl = $('#leveler');
   var shuffleBtn = $('#shuffle');
+  var exportBtn = $('#levels-export');
   var dEl = $('#drawer');
   var scrim = $('#scrim');
   var canvasD = $('#d-canvas');
   var toastEl = $('#toast');
   var observed = [];
+  var dragId = null;
+  var dragAfter = false;
 
   /* ------------------------------------------------------------ language -- */
   function applyStaticLang() {
@@ -166,28 +175,110 @@
     };
   }
 
-  /* Shuffle the effects, then split them into tiers of ~state.levels skills. */
-  function levelPlan() {
-    if (!state.levels) return null;
-    var arr = EFFECTS.slice();
+  function saveTiers() {
+    try { store('assetbook:tiers', JSON.stringify(state.tiers || [])); } catch (err) {}
+  }
+
+  /* Shuffle the effects, then split them into uneven tiers of N-2..N skills. */
+  function generateTiers() {
+    var ids = EFFECTS.map(function (e) { return e.id; });
     var rnd = mulberry32(state.levelSeed);
-    for (var i = arr.length - 1; i > 0; i--) {
+    for (var i = ids.length - 1; i > 0; i--) {
       var j = Math.floor(rnd() * (i + 1));
-      var tmp = arr[i];
-      arr[i] = arr[j];
-      arr[j] = tmp;
+      var tmp = ids[i];
+      ids[i] = ids[j];
+      ids[j] = tmp;
     }
-    var count = Math.max(1, Math.ceil(arr.length / state.levels));
-    var base = Math.floor(arr.length / count);
-    var rem = arr.length % count;
+    var lo = Math.max(1, state.levels - 2);
+    var hi = state.levels;
     var out = [];
     var idx = 0;
-    for (var k = 0; k < count; k++) {
-      var size = base + (k < rem ? 1 : 0);
-      out.push(arr.slice(idx, idx + size));
+    while (idx < ids.length) {
+      var left = ids.length - idx;
+      var size;
+      if (left <= hi) {
+        size = left;
+      } else {
+        size = lo + Math.floor(rnd() * (hi - lo + 1));
+        if (left - size > 0 && left - size < lo) size = Math.max(lo, left - lo);
+      }
+      out.push(ids.slice(idx, idx + size));
       idx += size;
     }
+    if (out.length > 1 && out[out.length - 1].length < 2) {
+      var tail = out.pop();
+      out[out.length - 1] = out[out.length - 1].concat(tail);
+    }
+    state.tiers = out;
+    saveTiers();
     return out;
+  }
+
+  function levelPlan() {
+    if (!state.levels) return null;
+    var rows = state.tiers;
+    if (!Array.isArray(rows) || !rows.length) rows = generateTiers();
+    var seen = {};
+    var idRows = [];
+    rows.forEach(function (row) {
+      if (!Array.isArray(row)) return;
+      var clean = row.filter(function (id) {
+        if (!effectMap.has(id) || seen[id]) return false;
+        seen[id] = 1;
+        return true;
+      });
+      idRows.push(clean);
+    });
+    var missing = [];
+    EFFECTS.forEach(function (e) { if (!seen[e.id]) missing.push(e.id); });
+    if (missing.length) {
+      if (!idRows.length) idRows.push([]);
+      idRows[idRows.length - 1] = idRows[idRows.length - 1].concat(missing);
+    }
+    idRows = idRows.filter(function (row) { return row.length; });
+    if (!idRows.length) return null;
+    state.tiers = idRows;
+    return idRows.map(function (row) {
+      return row.map(function (id) { return effectMap.get(id); });
+    });
+  }
+
+  /* Drag & drop: move a card inside its tier or into another one. */
+  function moveCardTo(id, targetId, after, tierIndex) {
+    if (!state.tiers) return;
+    var fromTier = -1;
+    var fromIdx = -1;
+    state.tiers.forEach(function (row, ti) {
+      var ix = row.indexOf(id);
+      if (ix !== -1) { fromTier = ti; fromIdx = ix; }
+    });
+    if (fromTier === -1) return;
+
+    if (targetId) {
+      var toTier = -1;
+      var toIdx = -1;
+      state.tiers.forEach(function (row, ti) {
+        var ix = row.indexOf(targetId);
+        if (ix !== -1) { toTier = ti; toIdx = ix; }
+      });
+      if (toTier === -1) return;
+      state.tiers[fromTier].splice(fromIdx, 1);
+      toTier = -1;
+      state.tiers.forEach(function (row, ti) {
+        var ix = row.indexOf(targetId);
+        if (ix !== -1) { toTier = ti; toIdx = ix; }
+      });
+      if (toTier === -1) return;
+      state.tiers[toTier].splice(toIdx + (after ? 1 : 0), 0, id);
+    } else {
+      var ti2 = (tierIndex == null) ? state.tiers.length - 1 : tierIndex;
+      state.tiers[fromTier].splice(fromIdx, 1);
+      if (!state.tiers[ti2]) state.tiers[ti2] = [];
+      state.tiers[ti2].push(id);
+    }
+    state.tiers = state.tiers.filter(function (row) { return row.length; });
+    saveTiers();
+    renderGrid();
   }
 
   function updateLevelUI() {
@@ -202,6 +293,43 @@
     card.dataset.id = e.id;
     card.innerHTML = cardHTML(e);
     cards.set(e.id, card);
+
+    if (state.levels) {
+      card.draggable = true;
+      card.classList.add('is-grabbable');
+      card.addEventListener('dragstart', function (ev) {
+        dragId = e.id;
+        ev.dataTransfer.effectAllowed = 'move';
+        try { ev.dataTransfer.setData('text/plain', e.id); } catch (err) {}
+        card.classList.add('is-dragging');
+      });
+      card.addEventListener('dragend', function () {
+        card.classList.remove('is-dragging');
+        dragId = null;
+        $$('.card.drop-before, .card.drop-after').forEach(function (c) {
+          c.classList.remove('drop-before', 'drop-after');
+        });
+      });
+      card.addEventListener('dragover', function (ev) {
+        if (!dragId || dragId === e.id) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+        var r = card.getBoundingClientRect();
+        dragAfter = (ev.clientX - r.left) > r.width / 2;
+        card.classList.toggle('drop-before', !dragAfter);
+        card.classList.toggle('drop-after', dragAfter);
+      });
+      card.addEventListener('dragleave', function () {
+        card.classList.remove('drop-before', 'drop-after');
+      });
+      card.addEventListener('drop', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var id = dragId || ev.dataTransfer.getData('text/plain');
+        card.classList.remove('drop-before', 'drop-after');
+        if (id) moveCardTo(id, e.id, dragAfter);
+      });
+    }
 
     $('.card__open', card).addEventListener('click', function () { openEffect(e.id); });
     $('.card__fav', card).addEventListener('click', function (ev) {
@@ -245,6 +373,23 @@
     var g = document.createElement('div');
     g.className = 'level__grid';
     list.forEach(function (e) { g.appendChild(makeCard(e)); });
+    if (level) {
+      g.addEventListener('dragover', function (ev) {
+        if (!dragId) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+        g.classList.add('is-dropzone');
+      });
+      g.addEventListener('dragleave', function (ev) {
+        if (!g.contains(ev.relatedTarget)) g.classList.remove('is-dropzone');
+      });
+      g.addEventListener('drop', function (ev) {
+        if (!dragId) return;
+        ev.preventDefault();
+        g.classList.remove('is-dropzone');
+        moveCardTo(dragId, null, false, level - 1);
+      });
+    }
     sec.appendChild(g);
     return sec;
   }
@@ -608,6 +753,8 @@
   });
 
   levelsEl.addEventListener('change', function () {
+    state.tiers = null;
+    saveTiers();
     renderGrid();
   });
 
@@ -618,7 +765,37 @@
       state.levels = 5;
       store('assetbook:levels', '5');
     }
+    state.tiers = null;
+    saveTiers();
     renderGrid();
+  });
+
+  exportBtn.addEventListener('click', function () {
+    var plan = levelPlan();
+    if (!plan) return;
+    var payload = {
+      generator: 'ASSET BOOK',
+      averagePerLevel: state.levels,
+      total: plan.reduce(function (n, list) { return n + list.length; }, 0),
+      levels: plan.map(function (list, i) {
+        return {
+          level: i + 1,
+          skills: list.map(function (e) {
+            return { id: e.id, name: e.name, category: e.category };
+          })
+        };
+      })
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'assetbook-levels.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast(t('toast.levelsDownloaded'));
   });
 
   $('#empty-reset').addEventListener('click', function () {

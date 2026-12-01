@@ -361,6 +361,14 @@ body.no-scroll { overflow: hidden; }
 }
 .leveler__shuffle:hover { color: var(--gold); background: #191c24; }
 .leveler__shuffle svg { width: 15px; height: 15px; }
+.leveler.is-off .leveler__download { display: none; }
+
+.card.is-grabbable { cursor: grab; }
+.card.is-grabbable:active { cursor: grabbing; }
+.card.is-dragging { opacity: 0.3; }
+.card.drop-before { box-shadow: inset 3px 0 0 var(--gold); }
+.card.drop-after { box-shadow: inset -3px 0 0 var(--gold); }
+.level__grid.is-dropzone { outline: 1px dashed #3e4554; outline-offset: 6px; border-radius: 10px; }
 
 /* ----------------------------------------------------------------- filters -- */
 .filters {
