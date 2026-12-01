@@ -2,15 +2,15 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T09:33:58.569Z",
+  "generatedAt": "2026-12-01T09:42:13.271Z",
   "stage": {
     "width": 320,
     "height": 180
   },
   "stats": {
-    "effects": 38,
+    "effects": 43,
     "categories": 10,
-    "totalDuration": 36.44
+    "totalDuration": 42.04
   },
   "categories": [
     {
@@ -640,6 +640,39 @@ window.EFFECT_MANIFEST = {
       "metaFile": "assets/effects/2d/fire/ember-storm/meta.json"
     },
     {
+      "id": "phoenix-mend",
+      "name": "Phoenix Mend",
+      "category": "fire",
+      "tags": [
+        "fire",
+        "heal",
+        "support",
+        "phoenix"
+      ],
+      "description": "A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame.",
+      "duration": 1.25,
+      "blend": "lighter",
+      "order": 6,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff9a3c",
+        "secondary": "#ffe6b0"
+      },
+      "impact": {
+        "times": [
+          0.45
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "sfx": "fire",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/fire/phoenix-mend",
+      "file": "assets/effects/2d/fire/phoenix-mend/phoenix-mend.js",
+      "metaFile": "assets/effects/2d/fire/phoenix-mend/meta.json"
+    },
+    {
       "id": "ice-shard-impact",
       "name": "Ice Shard Impact",
       "category": "ice",
@@ -974,6 +1007,106 @@ window.EFFECT_MANIFEST = {
       "metaFile": "assets/effects/2d/holy/holy-light/meta.json"
     },
     {
+      "id": "smite",
+      "name": "Smite",
+      "category": "holy",
+      "tags": [
+        "holy",
+        "offensive",
+        "bolt",
+        "spell"
+      ],
+      "description": "A lance of golden light strikes the target from above: flash, shock ring and a cross-shaped flare. The basic holy attack.",
+      "duration": 0.9,
+      "blend": "lighter",
+      "order": 3,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffe6a8",
+        "secondary": "#fffdf0"
+      },
+      "impact": {
+        "times": [
+          0.3
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/holy/smite",
+      "file": "assets/effects/2d/holy/smite/smite.js",
+      "metaFile": "assets/effects/2d/holy/smite/meta.json"
+    },
+    {
+      "id": "holy-nova",
+      "name": "Holy Nova",
+      "category": "holy",
+      "tags": [
+        "holy",
+        "offensive",
+        "nova",
+        "aoe"
+      ],
+      "description": "A burst of sacred light expands around the caster: bright ring, radiant spokes and rising motes. Offensive AoE or consecration.",
+      "duration": 0.95,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffd27a",
+        "secondary": "#ffffff"
+      },
+      "impact": {
+        "times": [
+          0.16
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/holy/holy-nova",
+      "file": "assets/effects/2d/holy/holy-nova/holy-nova.js",
+      "metaFile": "assets/effects/2d/holy/holy-nova/meta.json"
+    },
+    {
+      "id": "divine-judgment",
+      "name": "Divine Judgment",
+      "category": "holy",
+      "tags": [
+        "holy",
+        "offensive",
+        "beam",
+        "ultimate"
+      ],
+      "description": "A pillar of judgment slams down on a rune circle, pulsing twice. Big holy damage with a ground seal and rising light.",
+      "duration": 1.2,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffe0a0",
+        "secondary": "#fffdf0"
+      },
+      "impact": {
+        "times": [
+          0.32,
+          0.62
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/holy/divine-judgment",
+      "file": "assets/effects/2d/holy/divine-judgment/divine-judgment.js",
+      "metaFile": "assets/effects/2d/holy/divine-judgment/meta.json"
+    },
+    {
       "id": "shadow-bolt",
       "name": "Shadow Bolt",
       "category": "dark",
@@ -1243,6 +1376,39 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/nature/thorn-whip",
       "file": "assets/effects/2d/nature/thorn-whip/thorn-whip.js",
       "metaFile": "assets/effects/2d/nature/thorn-whip/meta.json"
+    },
+    {
+      "id": "regrowth",
+      "name": "Regrowth",
+      "category": "nature",
+      "tags": [
+        "nature",
+        "heal",
+        "support",
+        "leaves"
+      ],
+      "description": "A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence.",
+      "duration": 1.3,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#6fe08a",
+        "secondary": "#eaffc0"
+      },
+      "impact": {
+        "times": [
+          0.45
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "sfx": "nature",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/nature/regrowth",
+      "file": "assets/effects/2d/nature/regrowth/regrowth.js",
+      "metaFile": "assets/effects/2d/nature/regrowth/meta.json"
     },
     {
       "id": "chaos-bolt",

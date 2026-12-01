@@ -1,0 +1,13 @@
+{
+  "id": "divine-judgment",
+  "name": "Divine Judgment",
+  "category": "holy",
+  "tags": ["holy", "offensive", "beam", "ultimate"],
+  "description": "A pillar of judgment slams down on a rune circle, pulsing twice. Big holy damage with a ground seal and rising light.",
+  "duration": 1.2,
+  "blend": "lighter",
+  "order": 5,
+  "colors": { "primary": "#ffe0a0", "secondary": "#fffdf0" },
+  "impact": { "times": [0.32, 0.62], "count": 1, "spread": 0 },
+  "sfx": "holy"
+}

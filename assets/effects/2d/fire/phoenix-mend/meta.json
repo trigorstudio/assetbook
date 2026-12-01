@@ -1,0 +1,13 @@
+{
+  "id": "phoenix-mend",
+  "name": "Phoenix Mend",
+  "category": "fire",
+  "tags": ["fire", "heal", "support", "phoenix"],
+  "description": "A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame.",
+  "duration": 1.25,
+  "blend": "lighter",
+  "order": 6,
+  "colors": { "primary": "#ff9a3c", "secondary": "#ffe6b0" },
+  "impact": { "times": [0.45], "count": 1, "spread": 0 },
+  "sfx": "fire"
+}

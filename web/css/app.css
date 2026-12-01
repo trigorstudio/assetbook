@@ -195,9 +195,10 @@ body.no-scroll { overflow: hidden; }
   color: #4e5461;
   padding: 6px 6px 0;
   letter-spacing: 0.02em;
+  white-space: pre-line;
 }
 .rail__label--sub { padding-top: 12px; }
-.rail__social { display: flex; gap: 6px; padding: 0 6px; }
+.rail__social { display: flex; gap: 6px; padding: 0 6px; margin-top: 10px; }
 .rail__social a {
   width: 28px;
   height: 28px;
@@ -309,6 +310,21 @@ body.no-scroll { overflow: hidden; }
 .switch[aria-checked='true'] .switch__track { background: rgba(231, 195, 125, 0.28); }
 .switch[aria-checked='true'] .switch__knob { transform: translateX(12px); background: var(--gold); }
 .switch__label { font-size: 12px; color: var(--muted); }
+
+.lang {
+  appearance: none;
+  height: 34px;
+  padding: 0 26px 0 10px;
+  color: var(--muted);
+  background: #111319 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b909e' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 9px center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: 500 12px var(--font);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.lang:hover { color: var(--ink); border-color: #3a404e; }
+.lang:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 
 /* ----------------------------------------------------------------- filters -- */
 .filters {
@@ -460,24 +476,27 @@ body.no-scroll { overflow: hidden; }
 
 .card__fav {
   pointer-events: auto;
-  position: relative;
-  z-index: 3;
-  width: 20px;
-  height: 20px;
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(8, 9, 13, 0.72);
   color: #8e94a3;
   font-size: 11px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s, color 0.15s;
+  transition: opacity 0.15s, color 0.15s, border-color 0.15s;
 }
 .card:hover .card__fav, .card__fav.is-on { opacity: 1; }
-.card__fav.is-on { color: var(--gold); }
+.card__fav.is-on { color: var(--gold); border-color: rgba(231, 195, 125, 0.4); }
 
 .card__replay {
   position: absolute;

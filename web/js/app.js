@@ -1,6 +1,6 @@
 /* ============================================================================
    ASSET BOOK — catalog UI
-   Vanilla JS, one rAF for every preview canvas.
+   Vanilla JS, one rAF for every preview canvas, English by default.
    ========================================================================== */
 (function () {
   'use strict';
@@ -8,6 +8,7 @@
   var MANIFEST = window.EFFECT_MANIFEST || { effects: [], categories: [], stats: {} };
   var EFFECTS = MANIFEST.effects || [];
   var CATS = MANIFEST.categories || [];
+  var I18N = window.AssetBookI18n;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -25,102 +26,115 @@
       if (value === undefined) return localStorage.getItem(key);
       if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, value);
-    } catch (err) { /* storage blocked — previews still work */ }
+    } catch (err) { /* storage blocked */ }
     return null;
   }
   function readJSON(key, fallback) {
     try { return JSON.parse(store(key) || 'null') || fallback; } catch (err) { return fallback; }
+  }
+  function sessionGet(key, fallback) {
+    try {
+      var raw = sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) { return fallback; }
+  }
+  function sessionSet(key, value) {
+    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* ignore */ }
   }
 
   var catMap = new Map(CATS.map(function (c) { return [c.key, c]; }));
   var effectMap = new Map(EFFECTS.map(function (e) { return [e.id, e]; }));
 
   var prefersStill = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LANG = store('assetbook:lang') || 'en';
+  I18N.set(LANG);
+
+  function t(key, vars) { return I18N.t(key, vars); }
+  function fmtDur(d) {
+    var s = Number(d).toFixed(2);
+    return LANG === 'fr' ? s.replace('.', ',') : s;
+  }
+
   var state = {
     q: '',
-    cat: 'all',
-    favOnly: false,
-    sort: store('assetbook:sort') || 'curated',
     motion: store('assetbook:motion') !== '0' && !prefersStill,
-    favs: new Set(readJSON('assetbook:favs', [])),
+    favs: new Set(sessionGet('assetbook:favs', [])),
     bg: store('assetbook:bg') || 'night',
     damage: store('assetbook:damage') !== '0',
     sound: store('assetbook:sound') === '1'
   };
 
   var view = { list: EFFECTS.slice() };
-  var players = new Map();      // id -> Player
+  var players = new Map();
   var inView = new Set();
-  var cards = new Map();        // id -> article
-  var rendered = new Set();
+  var cards = new Map();
   var drawer = { open: false, effect: null, player: null, lastFocus: null };
 
   var grid = $('#grid');
   var emptyEl = $('#empty');
-  var chipsEl = $('#cats');
   var searchEl = $('#search');
   var motionBtn = $('#motion');
-  var sortEl = $('#sort');
+  var langEl = $('#lang');
   var dEl = $('#drawer');
   var scrim = $('#scrim');
   var canvasD = $('#d-canvas');
   var toastEl = $('#toast');
 
-  /* ------------------------------------------------------------- chips ---- */
-  function chipHTML(item, isOn, isFav) {
-    return '<button type="button" class="chip' + (isOn ? ' is-on' : '') + '" data-key="' + item.key + '"' +
-      (isOn ? ' aria-pressed="true"' : ' aria-pressed="false"') +
-      ' style="--c:' + item.color + '">' +
-      (isFav ? '<span aria-hidden="true" style="color:var(--gold);font-size:10px">★</span>'
-             : '<i class="dot" style="--c:' + item.color + '"></i>') +
-      '<span>' + esc(item.label) + '</span><span class="n">' + item.n + '</span></button>';
+  /* ------------------------------------------------------------ language -- */
+  function applyStaticLang() {
+    document.documentElement.lang = LANG;
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    $$('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.dataset.i18nPlaceholder); });
+    $$('[data-i18n-title]').forEach(function (el) { el.title = t(el.dataset.i18nTitle); });
+    langEl.value = LANG;
+
+    $('#rail-note').textContent = t('rail.note', { n: EFFECTS.length, c: CATS.length });
+    $('#foot-stats').textContent = t('foot', { n: EFFECTS.length, c: CATS.length });
+    $('#v-colors').textContent = t('ctl.default');
+    $('#v-spread').textContent = t('drawer.px', { n: Number($('#d-spread').value) });
+
+    cards.forEach(function (card, id) {
+      var e = effectMap.get(id);
+      var label = card.querySelector('[data-cat-label]');
+      if (label && e) label.textContent = t('cat.' + e.category);
+    });
+    if (drawer.effect) {
+      $('#d-cat').textContent = t('cat.' + drawer.effect.category).toUpperCase();
+      $('#d-cat').style.color = (catMap.get(drawer.effect.category) || {}).color || 'var(--dim)';
+      updateImpactPanel();
+    }
+    applyFilter();
   }
 
-  function buildChips() {
-    var items = [{ key: 'all', label: 'Tout', color: '#e7c37d', n: EFFECTS.length }];
-    CATS.forEach(function (c) {
-      var n = EFFECTS.filter(function (e) { return e.category === c.key; }).length;
-      if (n) items.push({ key: c.key, label: c.label, color: c.color, n: n });
-    });
-    var html = items.map(function (item) {
-      return chipHTML(item, state.cat === item.key && !state.favOnly, false);
+  function buildLangSelect() {
+    langEl.innerHTML = I18N.langs.map(function (l) {
+      return '<option value="' + l.key + '">' + esc(l.label) + '</option>';
     }).join('');
-    html += chipHTML({ key: 'fav', label: 'Favoris', color: '#e7c37d', n: state.favs.size }, state.favOnly, true);
-    chipsEl.innerHTML = html;
-
-    $$('.chip', chipsEl).forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        var key = chip.dataset.key;
-        if (key === 'fav') {
-          state.favOnly = !state.favOnly;
-        } else {
-          state.favOnly = false;
-          state.cat = key;
-        }
-        buildChips();
-        applyFilter();
-      });
+    langEl.value = LANG;
+    langEl.addEventListener('change', function () {
+      LANG = langEl.value;
+      I18N.set(LANG);
+      store('assetbook:lang', LANG);
+      applyStaticLang();
     });
   }
 
   /* ------------------------------------------------------------- cards ---- */
   function cardHTML(e) {
     var cat = catMap.get(e.category) || { label: e.category, color: '#888' };
-    var tags = (e.tags || []).slice(0, 3).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+    var tags = (e.tags || []).slice(0, 3).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
     return '' +
-      '<button class="card__open" type="button" aria-label="Inspecter ' + esc(e.name) + '"></button>' +
+      '<button class="card__open" type="button" aria-label="Inspect ' + esc(e.name) + '"></button>' +
       '<div class="card__stage">' +
         '<canvas width="640" height="360" aria-hidden="true"></canvas>' +
         '<div class="card__badges">' +
           '<span class="badge badge--cat" style="--c:' + cat.color + '">' +
-            '<i class="dot" style="--c:' + cat.color + '"></i>' + esc(cat.label) +
+            '<i class="dot" style="--c:' + cat.color + '"></i><span data-cat-label>' + esc(t('cat.' + e.category)) + '</span>' +
           '</span>' +
-          '<span class="card__right">' +
-            '<span class="badge badge--dur">' + e.duration.toFixed(2).replace('.', ',') + ' s</span>' +
-            '<button class="card__fav" type="button" aria-label="Favori" aria-pressed="false" title="Favori">★</button>' +
-          '</span>' +
+          '<span class="badge badge--dur">' + fmtDur(e.duration) + ' s</span>' +
         '</div>' +
-        '<button class="card__replay" type="button" aria-label="Rejouer" title="Rejouer">↻</button>' +
+        '<button class="card__fav" type="button" aria-label="Favourite" aria-pressed="false" title="Favourite">★</button>' +
+        '<button class="card__replay" type="button" aria-label="Replay" title="Replay">↻</button>' +
       '</div>' +
       '<div class="card__body">' +
         '<h3 class="card__name">' + esc(e.name) + '</h3>' +
@@ -152,7 +166,6 @@
       card.addEventListener('mouseenter', function () {
         if (!state.motion || drawer.open) return;
         var p = ensurePlayer(e);
-        if (p && !inView.has(e.id)) { /* never played off-screen */ }
         if (p) p.play();
       });
       card.addEventListener('focusin', function () {
@@ -174,7 +187,6 @@
     var p = window.EffectLab.player(canvas, e, { loop: true, bg: 'night', gap: 0.22, speed: 1 });
     players.set(e.id, p);
     p.render();
-    rendered.add(e.id);
     return p;
   }
 
@@ -198,11 +210,9 @@
 
   function toggleFav(id) {
     if (state.favs.has(id)) state.favs.delete(id); else state.favs.add(id);
-    store('assetbook:favs', JSON.stringify(Array.from(state.favs)));
+    sessionSet('assetbook:favs', Array.from(state.favs));
     syncFavUI();
-    buildChips();
-    if (state.favOnly) applyFilter();
-    showToast(state.favs.has(id) ? 'Ajouté aux favoris' : 'Retiré des favoris');
+    showToast(t(state.favs.has(id) ? 'toast.favAdd' : 'toast.favRemove'));
   }
 
   /* ----------------------------------------------------------- filtering -- */
@@ -214,16 +224,7 @@
 
   function applyFilter() {
     var q = norm(state.q.trim());
-    var list = EFFECTS.filter(function (e) {
-      if (state.cat !== 'all' && e.category !== state.cat) return false;
-      if (state.favOnly && !state.favs.has(e.id)) return false;
-      return matches(e, q);
-    });
-    if (state.sort === 'name') {
-      list.sort(function (a, b) { return a.name.localeCompare(b.name, 'fr'); });
-    } else if (state.sort === 'duration') {
-      list.sort(function (a, b) { return a.duration - b.duration || a.name.localeCompare(b.name, 'fr'); });
-    }
+    var list = EFFECTS.filter(function (e) { return matches(e, q); });
     view.list = list;
 
     var shown = new Set(list.map(function (e) { return e.id; }));
@@ -232,22 +233,16 @@
     });
 
     players.forEach(function (p, id) {
-      if (!shown.has(id)) { p.pause(); }
-      else if (state.motion && inView.has(id) && !drawer.open) { p.play(); }
+      if (!shown.has(id)) p.pause();
+      else if (state.motion && inView.has(id) && !drawer.open) p.play();
     });
 
     var count = $('#result-count');
     var label = list.length === EFFECTS.length
-      ? '<b>' + list.length + '</b> effets'
-      : '<b>' + list.length + '</b> effet' + (list.length > 1 ? 's' : '') + ' sur ' + EFFECTS.length;
-    if (state.cat !== 'all') {
-      var c = catMap.get(state.cat);
-      label += ' · ' + (c ? c.label : state.cat);
-    }
-    if (state.favOnly) label += ' · favoris';
+      ? t('result.all', { n: list.length })
+      : t('result.some', { n: list.length, total: EFFECTS.length });
     if (q) label += ' · « ' + esc(state.q.trim()) + ' »';
     count.innerHTML = label;
-
     emptyEl.hidden = list.length > 0;
   }
 
@@ -305,36 +300,35 @@
       '  };',
       '  const fx = EffectLab.player(document.getElementById("fx"), meta, {',
       '    colors: ["' + c.primary + '", "' + c.secondary + '"],',
-      '    hits: ' + baseHits + ',        // 1..12 coups',
-      '    spread: ' + baseSpread + ',      // dispersion en px',
-      '    damage: false          // le damage text est géré par ton moteur',
+      '    hits: ' + baseHits + ',        // 1..12',
+      '    spread: ' + baseSpread + ',      // px',
+      '    damage: false          // your engine owns damage numbers',
       '  });',
       '  fx.onImpact(({ index, time, x, y }) => {',
-      '    // spawn damage text, jouer le sfx, appliquer le hitstop…',
+      '    // spawn damage text, play sfx, apply hitstop…',
       '    console.log("impact", index, time, x, y);',
       '  });',
       '  fx.play();',
-      '  fx.impacts(); // -> [{ index, time, x, y, value }]',
+      '  fx.impacts(); // -> [{ index, time, x, y, angle, value }]',
       '<\/script>'
     ].join('\n');
   }
 
   function updateImpactPanel() {
-    if (!drawer.player) return;
+    if (!drawer.player || !drawer.effect) return;
     var list = drawer.player.impacts();
     var hint = $('#d-impact-hint');
     var wrap = $('#d-impact-list');
     if (!list.length) {
-      hint.innerHTML = 'Fx d’ambiance : aucun impact — le damage text et le son ne se déclenchent pas.';
+      hint.textContent = t('drawer.ambient');
       wrap.innerHTML = '';
       return;
     }
-    hint.innerHTML = '<b>' + list.length + '</b> impact' + (list.length > 1 ? 's' : '') +
-      ' sur ' + drawer.player.meta.duration.toFixed(2).replace('.', ',') +
-      ' s · chaque impact est un event pour le moteur.';
+    var dur = fmtDur(drawer.player.meta.duration);
+    hint.textContent = t(list.length === 1 ? 'drawer.impactOne' : 'drawer.impactCount', { n: list.length, d: dur });
     wrap.innerHTML = list.slice(0, 9).map(function (h, i) {
       return '<span' + (i === 0 ? ' class="hot"' : '') + '>#' + (h.index + 1) + ' ' +
-        h.time.toFixed(2).replace('.', ',') + 's</span>';
+        fmtDur(h.time) + 's</span>';
     }).join('') + (list.length > 9 ? '<span>+' + (list.length - 9) + '</span>' : '');
   }
 
@@ -348,12 +342,12 @@
     drawer.effect = e;
 
     var cat = catMap.get(e.category) || { label: e.category, color: '#888' };
-    $('#d-cat').textContent = cat.label.toUpperCase();
+    $('#d-cat').textContent = t('cat.' + e.category).toUpperCase();
     $('#d-cat').style.color = cat.color;
     $('#d-name').textContent = e.name;
     $('#d-id').textContent = e.id;
     $('#d-desc').textContent = e.description;
-    $('#d-dur').textContent = e.duration.toFixed(2).replace('.', ',') + ' s';
+    $('#d-dur').textContent = fmtDur(e.duration) + ' s';
     $('#d-blend').textContent = e.blend;
     $('#d-stage').textContent = '320 × 180';
     $('#d-tags').textContent = (e.tags || []).join(' · ');
@@ -375,14 +369,14 @@
     $('#d-color-b').value = colB;
     $('#d-hex-a').textContent = colA;
     $('#d-hex-b').textContent = colB;
-    $('#v-colors').textContent = (colA === base.primary && colB === base.secondary) ? 'défaut' : 'perso';
+    $('#v-colors').textContent = (colA === base.primary && colB === base.secondary) ? t('ctl.default') : 'custom';
 
     var baseHits = (e.impact && e.impact.count) || 1;
     var baseSpread = (e.impact && e.impact.spread) || 0;
     $('#d-hits').value = String(baseHits);
     $('#d-spread').value = String(baseSpread);
     $('#v-hits').textContent = String(baseHits);
-    $('#v-spread').textContent = baseSpread + ' px';
+    $('#v-spread').textContent = t('drawer.px', { n: baseSpread });
     $('#d-damage').setAttribute('aria-checked', String(state.damage));
     $('#d-sound').setAttribute('aria-pressed', String(state.sound));
 
@@ -414,13 +408,10 @@
     document.body.classList.add('no-scroll');
     syncFavUI();
 
-    // pause the wall while inspecting
     players.forEach(function (p) { p.pause(); });
 
     dEl.focus({ preventScroll: true });
-    if (opts.push !== false) {
-      history.pushState({ fx: id }, '', '#/fx/' + id);
-    }
+    if (opts.push !== false) history.pushState({ fx: id }, '', '#/fx/' + id);
   }
 
   function closeDrawer(opts) {
@@ -476,7 +467,7 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); done(); } catch (err) { showToast('Copie impossible'); }
+      try { document.execCommand('copy'); done(); } catch (err) { showToast('Copy failed'); }
       ta.remove();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -497,7 +488,6 @@
         p.seek(0.42);
       }
     });
-    if (!state.motion) rendered.forEach(function () {});
   }
 
   /* --------------------------------------------------------------- wiring -- */
@@ -509,22 +499,12 @@
   motionBtn.addEventListener('click', function () {
     state.motion = !state.motion;
     applyMotion();
-    showToast(state.motion ? 'Aperçus animés' : 'Aperçus figés');
-  });
-
-  sortEl.value = state.sort;
-  sortEl.addEventListener('change', function () {
-    state.sort = sortEl.value;
-    store('assetbook:sort', state.sort);
-    applyFilter();
+    showToast(t(state.motion ? 'toast.animOn' : 'toast.animOff'));
   });
 
   $('#empty-reset').addEventListener('click', function () {
     state.q = '';
-    state.cat = 'all';
-    state.favOnly = false;
     searchEl.value = '';
-    buildChips();
     applyFilter();
   });
 
@@ -542,8 +522,7 @@
     var next = !drawer.player.opts.loop;
     drawer.player.opts.loop = next;
     this.setAttribute('aria-pressed', String(next));
-    if (next) drawer.player.play();
-    else drawer.player.play();
+    drawer.player.play();
   });
 
   $('#d-speed').addEventListener('input', function () {
@@ -558,7 +537,7 @@
     var b = $('#d-color-b').value;
     $('#d-hex-a').textContent = a;
     $('#d-hex-b').textContent = b;
-    $('#v-colors').textContent = 'perso';
+    $('#v-colors').textContent = 'custom';
     if (drawer.effect) store('assetbook:col:' + drawer.effect.id, a + ',' + b);
     if (drawer.player) drawer.player.setColors(a, b);
   }
@@ -573,7 +552,7 @@
     $('#d-color-b').value = base.secondary;
     $('#d-hex-a').textContent = base.primary;
     $('#d-hex-b').textContent = base.secondary;
-    $('#v-colors').textContent = 'défaut';
+    $('#v-colors').textContent = t('ctl.default');
     store('assetbook:col:' + drawer.effect.id, null);
     if (drawer.player) drawer.player.setColors(base.primary, base.secondary);
   });
@@ -587,7 +566,7 @@
 
   $('#d-spread').addEventListener('input', function () {
     var v = Number(this.value);
-    $('#v-spread').textContent = v + ' px';
+    $('#v-spread').textContent = t('drawer.px', { n: v });
     if (drawer.player) drawer.player.setSpread(v);
     updateImpactPanel();
   });
@@ -600,7 +579,7 @@
       drawer.player.opts.damage = state.damage;
       drawer.player.render();
     }
-    showToast(state.damage ? 'Damage text activé' : 'Damage text masqué');
+    showToast(t(state.damage ? 'toast.dmgOn' : 'toast.dmgOff'));
   });
 
   $('#d-sound').addEventListener('click', function () {
@@ -611,7 +590,7 @@
       window.EffectLabSFX.unlock();
       if (drawer.effect) window.EffectLabSFX.play(drawer.effect.sfx || 'impact');
     }
-    showToast(state.sound ? 'Bruitage activé' : 'Bruitage coupé');
+    showToast(t(state.sound ? 'toast.soundOn' : 'toast.soundOff'));
   });
 
   $$('#d-bg button').forEach(function (b) {
@@ -629,12 +608,12 @@
 
   $('#d-copy').addEventListener('click', function () {
     if (!drawer.effect) return;
-    copy(drawer.effect.file, 'Chemin copié');
+    copy(drawer.effect.file, t('toast.pathCopied'));
   });
 
   $('#d-copy-code').addEventListener('click', function () {
     if (!drawer.effect) return;
-    copy($('#d-code').textContent, 'Snippet copié');
+    copy($('#d-code').textContent, t('toast.codeCopied'));
   });
 
   window.addEventListener('keydown', function (ev) {
@@ -672,38 +651,25 @@
   /* ----------------------------------------------------------------- boot -- */
   function boot() {
     $('#nav-count').textContent = String(EFFECTS.length);
-    $('#rail-note').textContent = EFFECTS.length + ' effets · ' + CATS.length + ' catégories\nstage 320×180 · canvas 2d';
-    var gen = MANIFEST.generatedAt ? new Date(MANIFEST.generatedAt) : null;
-    $('#foot-stats').textContent = 'ASSET BOOK v1.0 · ' + EFFECTS.length + ' effets · ' +
-      (gen ? 'build ' + gen.toLocaleDateString('fr-FR') : 'manifest local');
-    $('#sort').value = state.sort;
-
+    buildLangSelect();
     buildCards();
-    buildChips();
-    applyFilter();
+    applyStaticLang();
+    motionBtn.setAttribute('aria-checked', String(state.motion));
 
     cards.forEach(function (card) { io.observe(card); });
-    motionBtn.setAttribute('aria-checked', String(state.motion));
     if (!state.motion) {
-      // static frame for every card once it is built
       EFFECTS.forEach(function (e) { var p = ensurePlayer(e); if (p) p.seek(0.42); });
-    } else {
-      // static first paint until the observer kicks in
-      requestAnimationFrame(function () {
-        players.forEach(function (p) { if (!inView.has(p.meta.id)) p.render(); });
-      });
     }
 
     if (!EFFECTS.length) {
       emptyEl.hidden = false;
-      $('.empty__title').textContent = 'Catalogue vide.';
-      $('.empty__text').textContent = 'Lance `node tools/build.mjs` après avoir ajouté des effets.';
+      $('.empty__title').textContent = 'Empty catalog.';
+      $('.empty__text').textContent = 'Run `node tools/build.mjs` after adding effects.';
     }
 
     updateHashFromURL();
     requestAnimationFrame(frame);
 
-    // small debug surface used by the QA pass and by curious agents
     window.ASSETBOOK = {
       state: state,
       effects: EFFECTS,

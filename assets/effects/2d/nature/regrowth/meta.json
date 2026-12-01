@@ -1,0 +1,13 @@
+{
+  "id": "regrowth",
+  "name": "Regrowth",
+  "category": "nature",
+  "tags": ["nature", "heal", "support", "leaves"],
+  "description": "A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence.",
+  "duration": 1.3,
+  "blend": "lighter",
+  "order": 5,
+  "colors": { "primary": "#6fe08a", "secondary": "#eaffc0" },
+  "impact": { "times": [0.45], "count": 1, "spread": 0 },
+  "sfx": "nature"
+}

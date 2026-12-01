@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASSET BOOK — effets 2D pour jeux vibe-codés</title>
-<meta name="description" content="Bibliothèque d'effets Canvas 2D pour RPG : slash, impact, soin, feu, glace, foudre. Consultables, copiables, rangés par dossier pour les agents IA.">
+<title>ASSET BOOK — 2D VFX for vibe-coded games</title>
+<meta name="description" content="Canvas 2D VFX library for RPGs: slashes, impacts, heals, fire, ice, lightning, dark, nature, chaos. Browsable, parameterised and folder-organised for AI agents.">
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,7 +15,7 @@
 <div class="shell">
 
   <aside class="rail">
-    <a class="brand" href="#/" aria-label="ASSET BOOK, accueil">
+    <a class="brand" href="#/" aria-label="ASSET BOOK, home">
       <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 3l10 13-10 13L6 16z" fill="none" stroke="currentColor" stroke-width="1.6"/>
         <path d="M16 10l5 6-5 6-5-6z" fill="currentColor"/>
@@ -26,27 +26,26 @@
       </span>
     </a>
 
-    <nav class="nav" aria-label="Bibliothèque">
-      <p class="rail__label">Bibliothèque</p>
+    <nav class="nav" aria-label="Library">
+      <p class="rail__label" data-i18n="nav.library">Library</p>
       <a class="nav__item is-active" href="#/" aria-current="page">
-        <span class="nav__name"><i class="dot" style="--c:#ff6f5e"></i>Effets 2D</span>
+        <span class="nav__name"><i class="dot" style="--c:#ff6f5e"></i><span data-i18n="nav.effects">2D effects</span></span>
         <span class="nav__count" id="nav-count">0</span>
       </a>
-      <span class="nav__item is-soon"><span class="nav__name">Sprites &amp; tiles</span><span class="soon">bientôt</span></span>
-      <span class="nav__item is-soon"><span class="nav__name">UI kits</span><span class="soon">bientôt</span></span>
-      <span class="nav__item is-soon"><span class="nav__name">Audio</span><span class="soon">bientôt</span></span>
-      <span class="nav__item is-soon"><span class="nav__name">Shaders</span><span class="soon">bientôt</span></span>
-      <span class="nav__item is-soon"><span class="nav__name">3D</span><span class="soon">bientôt</span></span>
+      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.sprites">Sprites &amp; tiles</span><span class="soon" data-i18n="nav.soon">soon</span></span>
+      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.ui">UI kits</span><span class="soon" data-i18n="nav.soon">soon</span></span>
+      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.audio">Audio</span><span class="soon" data-i18n="nav.soon">soon</span></span>
+      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.shaders">Shaders</span><span class="soon" data-i18n="nav.soon">soon</span></span>
+      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.3d">3D</span><span class="soon" data-i18n="nav.soon">soon</span></span>
     </nav>
 
     <div class="rail__foot">
-      <p class="rail__label">Ressources</p>
-      <a href="../assets/effects/2d/CATALOG.md" target="_blank" rel="noopener">Catalogue .md <span aria-hidden="true">↗</span></a>
-      <a href="../README.md" target="_blank" rel="noopener">Guide d'intégration <span aria-hidden="true">↗</span></a>
-      <a href="data/manifest.js" target="_blank" rel="noopener">Manifest .js <span aria-hidden="true">↗</span></a>
-      <p class="rail__note" id="rail-note">Chargement…</p>
+      <p class="rail__label" data-i18n="rail.resources">Resources</p>
+      <a href="../assets/effects/2d/CATALOG.md" target="_blank" rel="noopener"><span data-i18n="rail.catalogue">Catalog .md</span> <span aria-hidden="true">↗</span></a>
+      <a href="../README.md" target="_blank" rel="noopener"><span data-i18n="rail.guide">Integration guide</span> <span aria-hidden="true">↗</span></a>
+      <a href="data/manifest.js" target="_blank" rel="noopener"><span data-i18n="rail.manifest">Manifest .js</span> <span aria-hidden="true">↗</span></a>
+      <p class="rail__note" id="rail-note">…</p>
 
-      <p class="rail__label rail__label--sub">Suivre</p>
       <div class="rail__social">
         <a href="https://x.com/Trigor_Studio" target="_blank" rel="noopener" aria-label="X — Trigor Studio" title="X · @Trigor_Studio">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-7.3 8.3L23 22h-6.8l-5.3-6.9L4.8 22H1.7l7.8-8.9L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.9L6.4 3.9H4.4L17.7 20z"/></svg>
@@ -64,50 +63,38 @@
   <main class="main" id="main">
     <header class="topbar">
       <div class="topbar__title">
-        <h1>Effets 2D</h1>
-        <p>Effets Canvas pour RPG — un fichier par effet, une carte par effet, zéro dépendance.</p>
+        <h1 data-i18n="top.title">2D effects</h1>
+        <p data-i18n="top.subtitle">Canvas effects for RPGs — one file per effect, one card per effect, zero dependencies.</p>
       </div>
       <div class="topbar__tools">
+        <select id="lang" class="lang" aria-label="Language"></select>
         <label class="search" for="search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="search" type="search" placeholder="Rechercher un effet, un tag…" autocomplete="off" spellcheck="false" aria-label="Rechercher un effet">
+          <input id="search" type="search" placeholder="Search an effect, a tag…" data-i18n-placeholder="search.placeholder" autocomplete="off" spellcheck="false" aria-label="Search an effect">
           <kbd>/</kbd>
         </label>
-        <button class="switch" id="motion" type="button" role="switch" aria-checked="true" title="Animer les aperçus">
+        <button class="switch" id="motion" type="button" role="switch" aria-checked="true" data-i18n-title="motion">
           <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
-          <span class="switch__label">Animation</span>
+          <span class="switch__label" data-i18n="motion">Animation</span>
         </button>
       </div>
     </header>
 
-    <div class="filters">
-      <div class="chips" id="cats" role="group" aria-label="Filtrer par catégorie"></div>
-      <label class="sort">
-        <span>Trier</span>
-        <select id="sort">
-          <option value="curated">Sélection</option>
-          <option value="name">A → Z</option>
-          <option value="duration">Durée</option>
-        </select>
-      </label>
-    </div>
-
     <div class="resultbar">
       <p id="result-count">…</p>
-      <p class="hint"><kbd>Entrée</kbd> pour inspecter · <kbd>Échap</kbd> pour fermer</p>
     </div>
 
-    <section class="grid" id="grid" aria-label="Effets 2D"></section>
+    <section class="grid" id="grid" aria-label="Effects"></section>
 
     <div class="empty" id="empty" hidden>
-      <p class="empty__title">Aucun effet ne correspond.</p>
-      <p class="empty__text">Essaie un autre mot-clé, ou retire les filtres actifs.</p>
-      <button class="btn" id="empty-reset" type="button">Tout afficher</button>
+      <p class="empty__title" data-i18n="empty.title">No effect matches.</p>
+      <p class="empty__text" data-i18n="empty.text">Try another keyword or clear the search.</p>
+      <button class="btn" id="empty-reset" type="button" data-i18n="empty.reset">Show all</button>
     </div>
 
     <footer class="foot">
       <span class="mono" id="foot-stats">—</span>
-      <span class="dim">Stage logique 320×180 · temps normalisé 0→1 · RAF unique</span>
+      <span class="dim">320×180 stage · normalized 0→1 time · single rAF</span>
     </footer>
   </main>
 </div>
@@ -118,94 +105,94 @@
   <div class="drawer__top">
     <span class="mono" id="d-cat">—</span>
     <div class="drawer__nav">
-      <button class="icon-btn" id="d-prev" type="button" aria-label="Effet précédent" title="Effet précédent">←</button>
-      <button class="icon-btn" id="d-next" type="button" aria-label="Effet suivant" title="Effet suivant">→</button>
-      <button class="icon-btn" id="d-close" type="button" aria-label="Fermer" title="Fermer (Échap)">✕</button>
+      <button class="icon-btn" id="d-prev" type="button" aria-label="Previous effect" title="Previous effect">←</button>
+      <button class="icon-btn" id="d-next" type="button" aria-label="Next effect" title="Next effect">→</button>
+      <button class="icon-btn" id="d-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
     </div>
   </div>
 
   <div class="drawer__preview">
-    <canvas id="d-canvas" width="960" height="540" aria-label="Aperçu de l'effet"></canvas>
+    <canvas id="d-canvas" width="960" height="540" aria-label="Effect preview"></canvas>
     <div class="drawer__hud"><span id="d-time">0.00 s</span></div>
   </div>
 
   <div class="drawer__body">
     <div class="drawer__heading">
       <h2 id="d-name">—</h2>
-      <button class="icon-btn fav" id="d-fav" type="button" aria-pressed="false" title="Ajouter aux favoris">★</button>
+      <button class="icon-btn fav" id="d-fav" type="button" aria-pressed="false" title="Favourite">★</button>
     </div>
     <p class="mono dim" id="d-id">—</p>
     <p class="drawer__desc" id="d-desc"></p>
 
     <dl class="specs">
-      <div><dt>Durée</dt><dd id="d-dur">—</dd></div>
-      <div><dt>Mélange</dt><dd id="d-blend">—</dd></div>
-      <div><dt>Stage</dt><dd id="d-stage">—</dd></div>
-      <div><dt>Tags</dt><dd id="d-tags">—</dd></div>
+      <div><dt data-i18n="spec.duration">Duration</dt><dd id="d-dur">—</dd></div>
+      <div><dt data-i18n="spec.blend">Blend</dt><dd id="d-blend">—</dd></div>
+      <div><dt data-i18n="spec.stage">Stage</dt><dd id="d-stage">—</dd></div>
+      <div><dt data-i18n="spec.tags">Tags</dt><dd id="d-tags">—</dd></div>
     </dl>
 
     <div class="controls">
       <label class="ctl" for="d-speed">
-        <span>Vitesse <b id="v-speed">1×</b></span>
+        <span><span data-i18n="ctl.speed">Speed</span> <b id="v-speed">1×</b></span>
         <input id="d-speed" type="range" min="0.25" max="2" step="0.25" value="1">
       </label>
       <div class="ctl">
-        <span>Couleurs du fx <b id="v-colors">défaut</b></span>
+        <span><span data-i18n="ctl.colors">FX colors</span> <b id="v-colors">default</b></span>
         <div class="colors">
-          <label class="color-field" title="Couleur principale">
-            <input id="d-color-a" type="color" value="#ffb35c" aria-label="Couleur principale">
+          <label class="color-field" title="Primary color">
+            <input id="d-color-a" type="color" value="#ffb35c" aria-label="Primary color">
             <span class="mono" id="d-hex-a">#ffb35c</span>
           </label>
-          <label class="color-field" title="Couleur secondaire">
-            <input id="d-color-b" type="color" value="#ffe9c4" aria-label="Couleur secondaire">
+          <label class="color-field" title="Secondary color">
+            <input id="d-color-b" type="color" value="#ffe9c4" aria-label="Secondary color">
             <span class="mono" id="d-hex-b">#ffe9c4</span>
           </label>
-          <button class="btn btn--sm" id="d-color-reset" type="button">Défaut</button>
+          <button class="btn btn--sm" id="d-color-reset" type="button" data-i18n="ctl.default">Default</button>
         </div>
       </div>
       <div class="ctl">
-        <span>Fond</span>
-        <div class="seg" id="d-bg" role="group" aria-label="Fond de l'aperçu">
-          <button type="button" data-bg="night" class="is-on">Nuit</button>
-          <button type="button" data-bg="dusk">Crépuscule</button>
-          <button type="button" data-bg="light">Clair</button>
+        <span data-i18n="ctl.bg">Background</span>
+        <div class="seg" id="d-bg" role="group" aria-label="Preview background">
+          <button type="button" data-bg="night" class="is-on" data-i18n="ctl.night">Night</button>
+          <button type="button" data-bg="dusk" data-i18n="ctl.dusk">Dusk</button>
+          <button type="button" data-bg="light" data-i18n="ctl.light">Light</button>
         </div>
       </div>
     </div>
 
     <section class="impacts" aria-label="Impacts">
       <div class="impacts__head">
-        <span class="mono">Impacts</span>
-        <button class="switch switch--sm" id="d-damage" type="button" role="switch" aria-checked="true" title="Afficher les dégâts à l'impact">
+        <span class="mono" data-i18n="drawer.impacts">Impacts</span>
+        <button class="switch switch--sm" id="d-damage" type="button" role="switch" aria-checked="true" title="Show damage numbers">
           <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
-          <span class="switch__label">Damage text</span>
+          <span class="switch__label" data-i18n="drawer.damage">Damage text</span>
         </button>
       </div>
       <p class="impacts__hint" id="d-impact-hint">—</p>
       <label class="ctl" for="d-hits">
-        <span>Nombre de coups <b id="v-hits">1</b></span>
+        <span><span data-i18n="drawer.hits">Number of hits</span> <b id="v-hits">1</b></span>
         <input id="d-hits" type="range" min="1" max="12" step="1" value="1">
       </label>
       <label class="ctl" for="d-spread">
-        <span>Dispersion des coups <b id="v-spread">0 px</b></span>
+        <span><span data-i18n="drawer.spread">Hit spread</span> <b id="v-spread">0 px</b></span>
         <input id="d-spread" type="range" min="0" max="70" step="2" value="0">
       </label>
       <div class="impact-list mono" id="d-impact-list"></div>
     </section>
 
     <div class="drawer__actions">
-      <button class="btn btn--primary" id="d-replay" type="button">↻ Rejouer</button>
-      <button class="btn" id="d-loop" type="button" aria-pressed="true">Boucle</button>
-      <button class="btn" id="d-sound" type="button" aria-pressed="false" title="Bruitage de base">♪ Son</button>
-      <a class="btn" id="d-open" href="#" target="_blank" rel="noopener">Ouvrir le .js</a>
-      <a class="btn" id="d-dl" href="#" download>Télécharger</a>
-      <button class="btn" id="d-copy" type="button">Copier le chemin</button>
+      <button class="btn btn--primary" id="d-replay" type="button" data-i18n="drawer.replay">Replay</button>
+      <button class="btn" id="d-loop" type="button" aria-pressed="true" data-i18n="drawer.loop">Loop</button>
+      <button class="btn" id="d-sound" type="button" aria-pressed="false" title="Base sound effect"><span aria-hidden="true">♪</span> <span data-i18n="drawer.sound">Sound</span></button>
+      <a class="btn" id="d-open" href="#" target="_blank" rel="noopener" data-i18n="drawer.open">Open .js</a>
+      <a class="btn" id="d-dl" href="#" download data-i18n="drawer.download">Download</a>
+      <button class="btn" id="d-copy" type="button" data-i18n="drawer.copyPath">Copy path</button>
     </div>
 
     <details class="code">
-      <summary>Intégrer dans un jeu</summary>
+      <summary data-i18n="drawer.integrate">Use it in a game</summary>
       <pre><code id="d-code"></code></pre>
-      <button class="btn btn--sm" id="d-copy-code" type="button">Copier le code</button>
+      <button class="btn btn--sm" id="d-copy-code" type="button" data-i18n="drawer.copyCode">Copy code</button>
     </details>
 
     <p class="drawer__path mono" id="d-path">—</p>
@@ -215,6 +202,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/sfx.js"></script>
 <script src="data/manifest.js"></script>
 <!-- EFFECTS:START -->
@@ -235,6 +223,7 @@
     <script src="../assets/effects/2d/fire/flame-ring/flame-ring.js"></script>
     <script src="../assets/effects/2d/fire/explosion/explosion.js"></script>
     <script src="../assets/effects/2d/fire/ember-storm/ember-storm.js"></script>
+    <script src="../assets/effects/2d/fire/phoenix-mend/phoenix-mend.js"></script>
     <script src="../assets/effects/2d/ice/ice-shard-impact/ice-shard-impact.js"></script>
     <script src="../assets/effects/2d/ice/frost-nova/frost-nova.js"></script>
     <script src="../assets/effects/2d/ice/ice-spikes/ice-spikes.js"></script>
@@ -245,6 +234,9 @@
     <script src="../assets/effects/2d/lightning/static-field/static-field.js"></script>
     <script src="../assets/effects/2d/holy/heal/heal.js"></script>
     <script src="../assets/effects/2d/holy/holy-light/holy-light.js"></script>
+    <script src="../assets/effects/2d/holy/smite/smite.js"></script>
+    <script src="../assets/effects/2d/holy/holy-nova/holy-nova.js"></script>
+    <script src="../assets/effects/2d/holy/divine-judgment/divine-judgment.js"></script>
     <script src="../assets/effects/2d/dark/shadow-bolt/shadow-bolt.js"></script>
     <script src="../assets/effects/2d/dark/curse-mark/curse-mark.js"></script>
     <script src="../assets/effects/2d/dark/drain-life/drain-life.js"></script>
@@ -253,6 +245,7 @@
     <script src="../assets/effects/2d/nature/leaf-swirl/leaf-swirl.js"></script>
     <script src="../assets/effects/2d/nature/vine-burst/vine-burst.js"></script>
     <script src="../assets/effects/2d/nature/thorn-whip/thorn-whip.js"></script>
+    <script src="../assets/effects/2d/nature/regrowth/regrowth.js"></script>
     <script src="../assets/effects/2d/chaos/chaos-bolt/chaos-bolt.js"></script>
     <script src="../assets/effects/2d/chaos/hex-burst/hex-burst.js"></script>
     <script src="../assets/effects/2d/chaos/wild-surge/wild-surge.js"></script>

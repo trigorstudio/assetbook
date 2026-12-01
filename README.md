@@ -12,7 +12,7 @@ previews, retune the two colours, inspect the impact timeline, then drop the fil
 
 ## Why
 
-- **38 effects, 9 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
+- **43 effects, 9 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
   dark, nature, chaos.
 - **Agent-readable** — a JSON manifest and an effect contract an LLM can follow without opening
   a canvas.
@@ -34,7 +34,9 @@ runs from `file://` as long as the folder layout is preserved.
 
 ## Gallery
 
-- Search, category filters, sort, favourites (localStorage).
+- English by default; the interface switches between EN, FR, 中文, 日本語 and ES. Effect names,
+  ids and tags stay English.
+- Search, favourites (kept for the browser session).
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`.

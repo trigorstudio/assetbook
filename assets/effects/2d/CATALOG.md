@@ -1,6 +1,6 @@
 # Catalogue — Effets 2D
 
-> Généré par `tools/build.mjs` le 2026-12-01 · 38 effets · 10 catégories · 36.44 s cumulées.
+> Généré par `tools/build.mjs` le 2026-12-01 · 43 effets · 10 catégories · 42.04 s cumulées.
 
 Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).
 
@@ -30,7 +30,7 @@ Couteaux, shurikens, lances, marteaux, entailles en Z
 | **Z Slash** — Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature. | `z-slash` | 0.72s | `#bfe9ff` `#ffffff` | 0.2 · 0.4 · 0.58 | slash | `assets/effects/2d/weapons/z-slash/z-slash.js` |
 | **Axe Cleave** — Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare. | `axe-cleave` | 0.8s | `#c8d2de` `#ffb45a` | 0.46 | weapon | `assets/effects/2d/weapons/axe-cleave/axe-cleave.js` |
 
-## Feu (5)
+## Feu (6)
 
 Boules de feu, explosions, braises
 
@@ -41,6 +41,7 @@ Boules de feu, explosions, braises
 | **Flame Ring** — Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol. | `flame-ring` | 0.95s | `#ff6a1a` `#ffcf6e` | 0.3 | fire | `assets/effects/2d/fire/flame-ring/flame-ring.js` |
 | **Explosion** — Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran. | `explosion` | 1.2s | `#ff5a14` `#ffd27a` | 0.04 | fire | `assets/effects/2d/fire/explosion/explosion.js` |
 | **Ember Storm** — Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact. | `ember-storm` | 2.4s | `#ff6a22` `#ffb45a` | — | ambient | `assets/effects/2d/fire/ember-storm/ember-storm.js` |
+| **Phoenix Mend** — A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame. | `phoenix-mend` | 1.25s | `#ff9a3c` `#ffe6b0` | 0.45 | fire | `assets/effects/2d/fire/phoenix-mend/phoenix-mend.js` |
 
 ## Glace (4)
 
@@ -64,7 +65,7 @@ Boules de feu, explosions, braises
 | **Spark Nova** — Décharge radiale : une gerbe d'arcs électriques jaillit du centre dans toutes les directions, avec un flash et un anneau. Un burst électrique instantané. | `spark-nova` | 0.7s | `#9b7dff` `#ffffff` | 0.05 | thunder | `assets/effects/2d/lightning/spark-nova/spark-nova.js` |
 | **Static Field** — Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé. | `static-field` | 1.6s | `#9d86ff` `#ffffff` | — | ambient | `assets/effects/2d/lightning/static-field/static-field.js` |
 
-## Sacré (2)
+## Sacré (5)
 
 Soins, lumière divine, boucliers
 
@@ -72,6 +73,9 @@ Soins, lumière divine, boucliers
 | --- | --- | --- | --- | --- | --- | --- |
 | **Heal** — Soin : colonne de lumière douce, anneaux qui montent, particules vert-doré et petits « + » flottants. Le classique du soigneur, lisible et apaisant. | `heal` | 1.3s | `#6fe08a` `#ffe9a8` | 0.4 | holy | `assets/effects/2d/holy/heal/heal.js` |
 | **Holy Light** — Colonne de lumière divine qui descend du ciel, avec rayons latéraux, sol qui s'illumine et poussière dorée qui monte. Pour un soin de zone ou un jugement. | `holy-light` | 1.15s | `#ffe6a8` `#fffdf0` | 0.15 | holy | `assets/effects/2d/holy/holy-light/holy-light.js` |
+| **Smite** — A lance of golden light strikes the target from above: flash, shock ring and a cross-shaped flare. The basic holy attack. | `smite` | 0.9s | `#ffe6a8` `#fffdf0` | 0.3 | holy | `assets/effects/2d/holy/smite/smite.js` |
+| **Holy Nova** — A burst of sacred light expands around the caster: bright ring, radiant spokes and rising motes. Offensive AoE or consecration. | `holy-nova` | 0.95s | `#ffd27a` `#ffffff` | 0.16 | holy | `assets/effects/2d/holy/holy-nova/holy-nova.js` |
+| **Divine Judgment** — A pillar of judgment slams down on a rune circle, pulsing twice. Big holy damage with a ground seal and rising light. | `divine-judgment` | 1.2s | `#ffe0a0` `#fffdf0` | 0.32 · 0.62 | holy | `assets/effects/2d/holy/divine-judgment/divine-judgment.js` |
 
 ## Ténèbres (4)
 
@@ -84,7 +88,7 @@ Ombres, malédictions, drain de vie
 | **Drain Life** — Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant. | `drain-life` | 1.25s | `#c0306a` `#ff9ac0` | 0.35 · 0.65 | dark | `assets/effects/2d/dark/drain-life/drain-life.js` |
 | **Void Collapse** — Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer. | `void-collapse` | 1.15s | `#7a3cff` `#e8d8ff` | 0.78 | dark | `assets/effects/2d/dark/void-collapse/void-collapse.js` |
 
-## Nature (4)
+## Nature (5)
 
 Poison, feuilles, lianes
 
@@ -94,6 +98,7 @@ Poison, feuilles, lianes
 | **Leaf Swirl** — Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence. | `leaf-swirl` | 0.95s | `#8ad47e` `#eaffc0` | 0.42 | nature | `assets/effects/2d/nature/leaf-swirl/leaf-swirl.js` |
 | **Vine Burst** — Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines. | `vine-burst` | 0.95s | `#5fbf5a` `#d8ffb0` | 0.12 · 0.22 · 0.32 · 0.42 · 0.52 · 0.62 · 0.72 | nature | `assets/effects/2d/nature/vine-burst/vine-burst.js` |
 | **Thorn Whip** — Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature. | `thorn-whip` | 0.75s | `#7fae4a` `#e0ffb0` | 0.42 | nature | `assets/effects/2d/nature/thorn-whip/thorn-whip.js` |
+| **Regrowth** — A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence. | `regrowth` | 1.3s | `#6fe08a` `#eaffc0` | 0.45 | nature | `assets/effects/2d/nature/regrowth/regrowth.js` |
 
 ## Chaos (3)
 

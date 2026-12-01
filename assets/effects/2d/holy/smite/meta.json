@@ -1,0 +1,13 @@
+{
+  "id": "smite",
+  "name": "Smite",
+  "category": "holy",
+  "tags": ["holy", "offensive", "bolt", "spell"],
+  "description": "A lance of golden light strikes the target from above: flash, shock ring and a cross-shaped flare. The basic holy attack.",
+  "duration": 0.9,
+  "blend": "lighter",
+  "order": 3,
+  "colors": { "primary": "#ffe6a8", "secondary": "#fffdf0" },
+  "impact": { "times": [0.3], "count": 1, "spread": 0 },
+  "sfx": "holy"
+}
