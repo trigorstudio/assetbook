@@ -1,0 +1,17 @@
+{
+  "id": "water",
+  "name": "Water",
+  "pattern": "liquid",
+  "tags": [
+    "fluid",
+    "ocean",
+    "swim"
+  ],
+  "description": "Endless blue volume, flowing down every slope.",
+  "palette": {
+    "base": "#3f76d6",
+    "shade": "#2b569f",
+    "light": "#6fa0f0",
+    "accent": "#8fc0ff"
+  }
+}

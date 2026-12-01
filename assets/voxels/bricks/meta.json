@@ -1,0 +1,17 @@
+{
+  "id": "bricks",
+  "name": "Bricks",
+  "pattern": "bricks",
+  "tags": [
+    "build",
+    "clay",
+    "village"
+  ],
+  "description": "Fired clay courses, the village mason's choice.",
+  "palette": {
+    "base": "#a5583f",
+    "shade": "#7f3f2d",
+    "light": "#c07a5a",
+    "accent": "#d9cdbb"
+  }
+}

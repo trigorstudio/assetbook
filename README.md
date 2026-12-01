@@ -163,6 +163,20 @@ stun.finish();    // waits for the current loop to end, then plays the end state
 then fires `onEnd`. Each effect exposes `start(ctx,t)`, `loop(ctx,t)`, `end(ctx,t)`, all pure
 functions of a 0→1 progress.
 
+## Voxel blocks
+
+A second tab in the gallery shows **24 Minecraft-style blocks**. Textures are generated procedurally
+at 16×16 (no images at all) and rendered as isometric cubes with per-face shading; liquids animate
+by cycling texture frames. Each block is one folder:
+
+```
+assets/voxels/<slug>/meta.json   # id, name, pattern, palette, tags
+```
+
+Patterns: `grass`, `noise`, `cobble`, `sand`, `gravel`, `planks`, `log`, `ore`, `snow`, `ice`,
+`liquid`, `obsidian`, `glow`, `mossy`, `bricks`, `tnt`. The machine-readable list is generated at
+`web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table at `assets/voxels/CATALOG.md`.
+
 ### Helper reference
 
 `glow`, `blob`, `ring`, `spark`, `star`, `shine`, `crescent`, `wedge`, `poly`, `bladeArc`,

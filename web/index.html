@@ -28,10 +28,14 @@
 
     <nav class="nav" aria-label="Library">
       <p class="rail__label" data-i18n="nav.library">Library</p>
-      <a class="nav__item is-active" href="#/" aria-current="page">
+      <a class="nav__item is-active" href="#/" id="nav-2d" aria-current="page">
         <span class="nav__name"><i class="dot" style="--c:#ff6f5e"></i><span data-i18n="nav.effects">2D effects</span></span>
         <span class="nav__count" id="nav-count">0</span>
       </a>
+      <button class="nav__item" type="button" id="nav-voxel">
+        <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxel blocks</span></span>
+        <span class="nav__count" id="nav-voxel-count">0</span>
+      </button>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.sprites">Sprites &amp; tiles</span><span class="soon" data-i18n="nav.soon">soon</span></span>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.ui">UI kits</span><span class="soon" data-i18n="nav.soon">soon</span></span>
       <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.audio">Audio</span><span class="soon" data-i18n="nav.soon">soon</span></span>
@@ -63,8 +67,12 @@
   <main class="main" id="main">
     <header class="topbar">
       <div class="topbar__title">
-        <h1 data-i18n="top.title">2D effects</h1>
-        <p data-i18n="top.subtitle">Canvas effects for RPGs — one file per effect, one card per effect, zero dependencies.</p>
+        <h1 id="view-title" data-i18n="top.title">2D effects</h1>
+        <p id="view-sub" data-i18n="top.subtitle">Canvas effects for RPGs — one file per effect, one card per effect, zero dependencies.</p>
+        <div class="viewtabs" role="tablist" aria-label="Asset views">
+          <button class="viewtab is-on" type="button" data-view="2d" role="tab" aria-selected="true" data-i18n="tab.fx">2D FX</button>
+          <button class="viewtab" type="button" data-view="voxel" role="tab" aria-selected="false" data-i18n="tab.voxel">Voxel</button>
+        </div>
       </div>
       <div class="topbar__tools">
         <select id="lang" class="lang" aria-label="Language"></select>
@@ -111,6 +119,13 @@
       <p class="empty__text" data-i18n="empty.text">Try another keyword or clear the search.</p>
       <button class="btn" id="empty-reset" type="button" data-i18n="empty.reset">Show all</button>
     </div>
+
+    <section class="voxel" id="voxel-view" hidden>
+      <div class="voxel__bar">
+        <p class="mono dim" id="voxel-count">—</p>
+      </div>
+      <div class="voxel__grid" id="voxel-grid"></div>
+    </section>
 
     <footer class="foot">
       <span class="mono" id="foot-stats">—</span>
@@ -297,6 +312,9 @@
     <script src="../assets/effects/2d/legendary/void-scythe/void-scythe.js"></script>
     <script src="../assets/effects/2d/legendary/dragon-spear/dragon-spear.js"></script>
     <!-- EFFECTS:END -->
+<script src="data/manifest.js"></script>
+<script src="data/voxels.js"></script>
 <script src="js/app.js"></script>
+<script src="js/voxel.js"></script>
 </body>
 </html>

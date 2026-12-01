@@ -1,0 +1,17 @@
+{
+  "id": "obsidian",
+  "name": "Obsidian",
+  "pattern": "obsidian",
+  "tags": [
+    "terrain",
+    "volcanic",
+    "portal"
+  ],
+  "description": "Black glass cooled from lava, portal-grade.",
+  "palette": {
+    "base": "#241c33",
+    "shade": "#171122",
+    "light": "#413263",
+    "accent": "#7a5cff"
+  }
+}

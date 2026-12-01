@@ -1,0 +1,17 @@
+{
+  "id": "tnt",
+  "name": "TNT",
+  "pattern": "tnt",
+  "tags": [
+    "explosive",
+    "red",
+    "classic"
+  ],
+  "description": "Red blocks with a warning band. Handle with redstone.",
+  "palette": {
+    "base": "#d8402f",
+    "shade": "#a32a1e",
+    "light": "#ff6a55",
+    "accent": "#f2e9d8"
+  }
+}

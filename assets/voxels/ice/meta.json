@@ -1,0 +1,17 @@
+{
+  "id": "ice",
+  "name": "Ice",
+  "pattern": "ice",
+  "tags": [
+    "terrain",
+    "winter",
+    "slippery"
+  ],
+  "description": "Frozen blue panes, slick to walk on.",
+  "palette": {
+    "base": "#a9dcf0",
+    "shade": "#7fbfd9",
+    "light": "#dff4ff",
+    "accent": "#eafaff"
+  }
+}

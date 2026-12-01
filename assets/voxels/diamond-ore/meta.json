@@ -1,0 +1,17 @@
+{
+  "id": "diamond-ore",
+  "name": "Diamond Ore",
+  "pattern": "ore",
+  "tags": [
+    "ore",
+    "gem",
+    "rare"
+  ],
+  "description": "Blue glints at the bottom of the world.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#5fe8d8"
+  }
+}

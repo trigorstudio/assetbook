@@ -1,0 +1,17 @@
+{
+  "id": "sand",
+  "name": "Sand",
+  "pattern": "sand",
+  "tags": [
+    "terrain",
+    "desert",
+    "beach"
+  ],
+  "description": "Fine pale grains, falls if nothing holds it up.",
+  "palette": {
+    "base": "#e0d3a1",
+    "shade": "#c4b483",
+    "light": "#f0e6bb",
+    "accent": "#b3a273"
+  }
+}

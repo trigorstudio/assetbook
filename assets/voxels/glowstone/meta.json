@@ -1,0 +1,17 @@
+{
+  "id": "glowstone",
+  "name": "Glowstone",
+  "pattern": "glow",
+  "tags": [
+    "light",
+    "nether",
+    "lamp"
+  ],
+  "description": "A lump of warm light for ceilings and lanterns.",
+  "palette": {
+    "base": "#d9a94a",
+    "shade": "#b07f2c",
+    "light": "#ffe08a",
+    "accent": "#fff3c4"
+  }
+}

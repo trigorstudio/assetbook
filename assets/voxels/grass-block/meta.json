@@ -1,0 +1,17 @@
+{
+  "id": "grass-block",
+  "name": "Grass Block",
+  "pattern": "grass",
+  "tags": [
+    "terrain",
+    "grass",
+    "overworld"
+  ],
+  "description": "The classic top layer: green turf over dirt, ready to plant a world.",
+  "palette": {
+    "base": "#6a9c3f",
+    "shade": "#4e7a2e",
+    "light": "#86bf52",
+    "accent": "#7a5a3a"
+  }
+}

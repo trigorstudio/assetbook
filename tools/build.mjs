@@ -130,6 +130,42 @@ for (const cat of categories) {
   }
 }
 
+/* --------------------------------- voxels --------------------------------- */
+const VOX_ROOT = path.join(ROOT, 'assets', 'voxels');
+const VOX_MANIFEST = path.join(WEB, 'data', 'voxels.js');
+const VOX_CATALOG = path.join(VOX_ROOT, 'CATALOG.md');
+const VOX_PATTERNS = new Set(['grass', 'noise', 'cobble', 'sand', 'gravel', 'planks', 'log', 'ore', 'snow', 'ice', 'liquid', 'obsidian', 'glow', 'mossy', 'bricks', 'tnt']);
+const blocks = [];
+if (fs.existsSync(VOX_ROOT)) {
+  for (const dir of fs.readdirSync(VOX_ROOT, { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    const slug = dir.name;
+    const meta = readJSON(path.join(VOX_ROOT, slug, 'meta.json'));
+    if (!meta) continue;
+    if (meta.id !== slug) fail(`voxels/${slug}: id doit égaler le dossier`);
+    if (!meta.name) fail(`voxels/${slug}: name manquant`);
+    if (!VOX_PATTERNS.has(meta.pattern)) fail(`voxels/${slug}: pattern inconnu "${meta.pattern}"`);
+    const pal = meta.palette || {};
+    for (const k of ['base', 'shade', 'light']) {
+      if (typeof pal[k] !== 'string' || !/^#[0-9a-f]{6}$/i.test(pal[k])) fail(`voxels/${slug}: palette.${k} doit être un hex #rrggbb`);
+    }
+    if (pal.accent && !/^#[0-9a-f]{6}$/i.test(pal.accent)) fail(`voxels/${slug}: palette.accent doit être un hex #rrggbb`);
+    blocks.push({
+      id: meta.id,
+      name: meta.name,
+      pattern: meta.pattern,
+      tags: meta.tags || [],
+      description: meta.description || '',
+      palette: pal,
+      stage: '320x180',
+      texture: '16x16',
+      path: `assets/voxels/${slug}`,
+      metaFile: `assets/voxels/${slug}/meta.json`
+    });
+  }
+}
+blocks.sort((a, b) => a.name.localeCompare(b.name));
+
 if (errors.length) {
   console.error('\n✗ Catalogue invalide :\n');
   for (const e of errors) console.error('  - ' + e);
@@ -161,6 +197,34 @@ fs.writeFileSync(
   '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
   'window.EFFECT_MANIFEST = ' + JSON.stringify(manifest, null, 2) + ';\n'
 );
+
+/* ------------------------------ voxel manifest ---------------------------- */
+const voxelManifest = {
+  name: 'ASSET BOOK',
+  kind: 'voxel',
+  stage: { width: 320, height: 180 },
+  texture: '16x16',
+  stats: { blocks: blocks.length },
+  blocks
+};
+fs.writeFileSync(
+  VOX_MANIFEST,
+  '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
+  'window.VOXEL_MANIFEST = ' + JSON.stringify(voxelManifest, null, 2) + ';\n'
+);
+
+const vlines = [];
+vlines.push('# Catalogue — Voxel blocks');
+vlines.push('');
+vlines.push(`> Généré par \`tools/build.mjs\` le ${new Date().toISOString().slice(0, 10)} · ${blocks.length} blocs · textures 16×16 procédurales.`);
+vlines.push('');
+vlines.push('| Bloc | id | Motif | Palette | Tags | Fichier |');
+vlines.push('| --- | --- | --- | --- | --- | --- |');
+for (const b of blocks) {
+  vlines.push(`| **${b.name}** — ${b.description} | \`${b.id}\` | ${b.pattern} | \`${b.palette.base}\` \`${b.palette.shade}\` \`${b.palette.light}\` | ${b.tags.join(', ')} | \`${b.metaFile}\` |`);
+}
+vlines.push('');
+fs.writeFileSync(VOX_CATALOG, vlines.join('\n'));
 
 /* ------------------------------- CATALOG.md ------------------------------- */
 const lines = [];
@@ -263,6 +327,7 @@ countFiles(PUBLIC);
 
 console.log(`✓ ${stats.effects} effets dans ${stats.categories} catégories — ${stats.totalDuration}s`);
 console.log(`  manifest : web/data/manifest.js`);
+console.log(`  voxels   : ${blocks.length} blocs — web/data/voxels.js`);
 console.log(`  catalogue: assets/effects/2d/CATALOG.md`);
 console.log(`  index    : ${effects.length} balises <script> injectées`);
 console.log(`  bundle   : public/ (${bundleFiles} fichiers, prêt pour Vercel)`);

@@ -1,0 +1,17 @@
+{
+  "id": "oak-planks",
+  "name": "Oak Planks",
+  "pattern": "planks",
+  "tags": [
+    "build",
+    "wood",
+    "oak"
+  ],
+  "description": "Sawn boards, the warm wall of every starter cabin.",
+  "palette": {
+    "base": "#b08a57",
+    "shade": "#8a6a3f",
+    "light": "#c9a26a",
+    "accent": "#6f5233"
+  }
+}

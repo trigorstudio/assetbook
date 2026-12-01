@@ -1,0 +1,17 @@
+{
+  "id": "emerald-ore",
+  "name": "Emerald Ore",
+  "pattern": "ore",
+  "tags": [
+    "ore",
+    "gem",
+    "village"
+  ],
+  "description": "Mountain gems traded by wandering villagers.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#37d16a"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "cobblestone",
+  "name": "Cobblestone",
+  "pattern": "cobble",
+  "tags": [
+    "terrain",
+    "stone",
+    "build"
+  ],
+  "description": "Broken stone chunks mortared together, the first shelter material.",
+  "palette": {
+    "base": "#8a8f94",
+    "shade": "#63686d",
+    "light": "#a2a7ac",
+    "accent": "#565b60"
+  }
+}

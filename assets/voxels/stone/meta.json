@@ -1,0 +1,17 @@
+{
+  "id": "stone",
+  "name": "Stone",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "stone",
+    "overworld"
+  ],
+  "description": "Grey bedrock of mountains and caves, mined by the stack.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#5f6468"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "gold-ore",
+  "name": "Gold Ore",
+  "pattern": "ore",
+  "tags": [
+    "ore",
+    "metal",
+    "underground"
+  ],
+  "description": "Bright flakes worth a fortune in trading halls.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#f2cb4b"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "oak-log",
+  "name": "Oak Log",
+  "pattern": "log",
+  "tags": [
+    "wood",
+    "oak",
+    "nature"
+  ],
+  "description": "Bark outside, growth rings on the cut face.",
+  "palette": {
+    "base": "#6f5233",
+    "shade": "#543d25",
+    "light": "#8a6a45",
+    "accent": "#b08a57"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "mossy-cobblestone",
+  "name": "Mossy Cobblestone",
+  "pattern": "mossy",
+  "tags": [
+    "build",
+    "ruins",
+    "stone"
+  ],
+  "description": "Old cobble with moss creeping through the seams.",
+  "palette": {
+    "base": "#7f8a6e",
+    "shade": "#5f6a52",
+    "light": "#93a37f",
+    "accent": "#5f8a3f"
+  }
+}

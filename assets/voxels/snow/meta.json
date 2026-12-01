@@ -1,0 +1,17 @@
+{
+  "id": "snow",
+  "name": "Snow Block",
+  "pattern": "snow",
+  "tags": [
+    "terrain",
+    "winter",
+    "cold"
+  ],
+  "description": "Packed white powder for tundra roofs and drifts.",
+  "palette": {
+    "base": "#f2f7fb",
+    "shade": "#d7e3ec",
+    "light": "#ffffff",
+    "accent": "#c9d8e4"
+  }
+}

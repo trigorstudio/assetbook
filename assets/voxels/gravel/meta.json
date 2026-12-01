@@ -1,0 +1,17 @@
+{
+  "id": "gravel",
+  "name": "Gravel",
+  "pattern": "gravel",
+  "tags": [
+    "terrain",
+    "loose",
+    "path"
+  ],
+  "description": "Pebble mix for paths, riverbeds and suspicious collapses.",
+  "palette": {
+    "base": "#9a958c",
+    "shade": "#777268",
+    "light": "#b0aaa0",
+    "accent": "#615d55"
+  }
+}

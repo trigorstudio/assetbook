@@ -326,6 +326,56 @@ body.no-scroll { overflow: hidden; }
 .lang:hover { color: var(--ink); border-color: #3a404e; }
 .lang:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 
+.viewtabs {
+  display: inline-flex;
+  margin-top: 10px;
+  padding: 2px;
+  gap: 2px;
+  background: #111319;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.viewtab {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.viewtab:hover { color: var(--ink); }
+.viewtab.is-on { background: #1d212b; color: var(--ink); }
+
+button.nav__item {
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+button.nav__item:hover { background: #151821; color: var(--ink); }
+
+.voxel__bar { margin: 4px 0 14px; }
+.voxel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 18px 16px;
+}
+.voxel-card .card__stage { cursor: default; }
+
+body.view-voxel .resultbar,
+body.view-voxel #grid,
+body.view-voxel #empty,
+body.view-voxel .foot,
+body.view-voxel .search,
+body.view-voxel .leveler { display: none !important; }
+
 .leveler {
   display: flex;
   align-items: center;
@@ -945,6 +995,7 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
   .topbar__title p { display: none; }
   .hint { display: none; }
   .level__grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px 10px; }
+  .voxel__grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px 10px; }
   .card__body { padding: 8px 9px 10px; }
   .card__tags { display: none; }
   .drawer { width: 100vw; }

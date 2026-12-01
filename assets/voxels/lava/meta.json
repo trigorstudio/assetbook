@@ -1,0 +1,17 @@
+{
+  "id": "lava",
+  "name": "Lava",
+  "pattern": "liquid",
+  "tags": [
+    "fluid",
+    "danger",
+    "nether"
+  ],
+  "description": "Molten rock that lights caves and ends runs.",
+  "palette": {
+    "base": "#e8621f",
+    "shade": "#b93f10",
+    "light": "#ffb13d",
+    "accent": "#ffd76a"
+  }
+}

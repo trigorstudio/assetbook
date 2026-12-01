@@ -1,0 +1,17 @@
+{
+  "id": "dirt",
+  "name": "Dirt",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "dirt",
+    "overworld"
+  ],
+  "description": "Plain packed earth, the volume filler of every build.",
+  "palette": {
+    "base": "#8a6544",
+    "shade": "#6b4c33",
+    "light": "#a37c55",
+    "accent": "#76563a"
+  }
+}

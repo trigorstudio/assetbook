@@ -1,0 +1,17 @@
+{
+  "id": "bedrock",
+  "name": "Bedrock",
+  "pattern": "noise",
+  "tags": [
+    "terrain",
+    "deep",
+    "unbreakable"
+  ],
+  "description": "The indestructible floor of the world.",
+  "palette": {
+    "base": "#5c5f63",
+    "shade": "#3f4245",
+    "light": "#777b80",
+    "accent": "#303336"
+  }
+}

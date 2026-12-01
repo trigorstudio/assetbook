@@ -1,0 +1,17 @@
+{
+  "id": "redstone-ore",
+  "name": "Redstone Ore",
+  "pattern": "ore",
+  "tags": [
+    "ore",
+    "circuit",
+    "underground"
+  ],
+  "description": "Glowing red dust that powers every contraption.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#e0413a"
+  }
+}

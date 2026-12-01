@@ -1,0 +1,17 @@
+{
+  "id": "coal-ore",
+  "name": "Coal Ore",
+  "pattern": "ore",
+  "tags": [
+    "ore",
+    "fuel",
+    "underground"
+  ],
+  "description": "Dark seams in stone, the first fuel of a new save.",
+  "palette": {
+    "base": "#8f9499",
+    "shade": "#6f7478",
+    "light": "#a9adb1",
+    "accent": "#2f3237"
+  }
+}

@@ -64,6 +64,7 @@
     sound: store('assetbook:sound') === '1',
     levels: Math.max(0, Math.min(12, Number(store('assetbook:levels') || 0) || 0)),
     levelSeed: Number(store('assetbook:levelseed') || 20261201) || 20261201,
+    view: '2d',
     tiers: (function () {
       try {
         var v = JSON.parse(store('assetbook:tiers') || 'null');
@@ -121,6 +122,12 @@
       if (lv && head) head.textContent = t('level', { n: lv });
     });
     updateLevelUI();
+    if (state.view === 'voxel') {
+      $('#view-title').textContent = t('voxel.title');
+      $('#view-sub').textContent = t('voxel.subtitle');
+      var vn = (window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) ? VOXEL_MANIFEST.blocks.length : 0;
+      $('#rail-note').textContent = vn + ' blocks · 16×16';
+    }
     if (drawer.effect) {
       $('#d-cat').textContent = t('cat.' + drawer.effect.category).toUpperCase();
       $('#d-cat').style.color = (catMap.get(drawer.effect.category) || {}).color || 'var(--dim)';
@@ -286,6 +293,45 @@
     levelsEl.value = String(state.levels);
     levelsVal.textContent = state.levels ? String(state.levels) : t('levels.off');
     levelerEl.classList.toggle('is-off', !state.levels);
+  }
+
+  /* ----------------------------------------------------------- views --- */
+  function setView(name) {
+    state.view = name === 'voxel' ? 'voxel' : '2d';
+    var voxel = state.view === 'voxel';
+    document.body.classList.toggle('view-voxel', voxel);
+    var voxelView = $('#voxel-view');
+    if (voxelView) voxelView.hidden = !voxel;
+
+    $$('.viewtab').forEach(function (b) {
+      var on = b.dataset.view === state.view;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    var nav2d = $('#nav-2d');
+    var navVox = $('#nav-voxel');
+    if (nav2d) {
+      nav2d.classList.toggle('is-active', !voxel);
+      if (voxel) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+    }
+    if (navVox) navVox.classList.toggle('is-active', voxel);
+
+    if (voxel) {
+      $('#view-title').textContent = t('voxel.title');
+      $('#view-sub').textContent = t('voxel.subtitle');
+      var voxCount = (window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) ? VOXEL_MANIFEST.blocks.length : 0;
+      $('#rail-note').textContent = voxCount + ' blocks · 16×16';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(true);
+    } else {
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      players.forEach(function (p, id) { if (inView.has(id) && state.motion) p.play(); });
+      applyFilter();
+      applyStaticLang();
+    }
+    if (location.hash !== (voxel ? '#/voxel' : '#/')) {
+      history.replaceState(null, '', voxel ? '#/voxel' : '#/');
+    }
   }
 
   function makeCard(e, level) {
@@ -868,6 +914,14 @@
     applyFilter();
   });
 
+  $$('.viewtab').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.dataset.view); });
+  });
+  var nav2d = $('#nav-2d');
+  if (nav2d) nav2d.addEventListener('click', function (ev) { ev.preventDefault(); setView('2d'); });
+  var navVox = $('#nav-voxel');
+  if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
+
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
   $('#d-prev').addEventListener('click', function () { stepDrawer(-1); });
@@ -1052,6 +1106,7 @@
       view: view,
       open: openEffect,
       close: closeDrawer,
+      setView: setView,
       player: function () { return drawer.player; }
     };
   }
