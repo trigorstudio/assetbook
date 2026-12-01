@@ -499,7 +499,18 @@ body.no-scroll { overflow: hidden; }
   100% { transform: translate3d(0, 0, 0) rotate(0); }
 }
 .card.is-hit { animation: card-hit 0.18s ease-out; }
-@media (prefers-reduced-motion: reduce) { .card.is-hit { animation: none; } }
+@keyframes loop-shake {
+  0% { transform: translate3d(0, 0, 0) rotate(0); }
+  25% { transform: translate3d(-0.8px, 0.6px, 0) rotate(-0.12deg); }
+  50% { transform: translate3d(0.8px, -0.5px, 0) rotate(0.1deg); }
+  75% { transform: translate3d(-0.6px, -0.4px, 0) rotate(-0.08deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0); }
+}
+.card.is-looping { animation: loop-shake 0.42s linear infinite; }
+.drawer__preview.is-looping canvas { animation: loop-shake 0.42s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .card.is-hit, .card.is-looping, .drawer__preview.is-looping canvas { animation: none; }
+}
 .card.is-hidden { display: none; }
 .card__open {
   position: absolute;

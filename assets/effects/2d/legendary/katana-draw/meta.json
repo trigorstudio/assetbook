@@ -2,12 +2,30 @@
   "id": "katana-draw",
   "name": "Katana Draw",
   "category": "legendary",
-  "tags": ["legendary", "katana", "slash", "iai"],
+  "tags": [
+    "legendary",
+    "katana",
+    "slash",
+    "iai"
+  ],
   "description": "An iai draw: one impossibly clean cut across the target, silver-blue afterimages and a glint where the blade leaves.",
   "duration": 0.6,
   "blend": "lighter",
   "order": 1,
-  "colors": { "primary": "#9fe8ff", "secondary": "#ffffff" },
-  "impact": { "times": [{ "t": 0.22, "x": 0.79, "y": 0.46 }], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#9fe8ff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.22,
+        "x": 0.5,
+        "y": 0.46
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "slash"
 }

@@ -421,6 +421,14 @@
     applyFilter();
   }
 
+  function statusLooping(p) {
+    if (!p || !p.status) return false;
+    if (p.started) return p.phase === 'loop';
+    var st = p.status;
+    var at = p.t * p.meta.duration;
+    return at >= st.start && at < st.start + st.loop * 3;
+  }
+
   function shakeCard(card) {
     if (!card || !card.isConnected) return;
     card.classList.remove('is-hit');
@@ -537,12 +545,16 @@
   function frame(now) {
     var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
-    players.forEach(function (p) {
+    players.forEach(function (p, id) {
       if (p.playing) { p.update(dt); p.render(); }
+      var card = cards.get(id);
+      if (card) card.classList.toggle('is-looping', statusLooping(p));
     });
     if (drawer.player && drawer.open) {
       drawer.player.update(dt);
       drawer.player.render();
+      var wrap = dEl.querySelector('.drawer__preview');
+      if (wrap) wrap.classList.toggle('is-looping', statusLooping(drawer.player));
       var hud = $('#d-time');
       if (hud) hud.textContent = (drawer.player.t * drawer.player.meta.duration).toFixed(2) + ' s';
     }
