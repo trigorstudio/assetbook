@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T10:02:10.669Z",
+  "generatedAt": "2026-12-01T10:03:18.184Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -1894,7 +1894,7 @@ window.EFFECT_MANIFEST = {
         "fire",
         "dots"
       ],
-      "description": "Flames ignite at the target, keep licking upward, then smoke out. Start / loop / end states.",
+      "description": "Flames float in mid-air around an invisible body: no character drawn, just fire clinging to the silhouette. Start / loop / end states.",
       "duration": 2.5,
       "blend": "lighter",
       "order": 3,

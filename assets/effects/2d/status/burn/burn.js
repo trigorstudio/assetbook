@@ -1,80 +1,101 @@
 /* ASSET BOOK · status / burn
-   Three states: ignite, sustained flames, smoke out. */
+   Flames float in the air as if a body were burning behind them. */
 (function () {
   'use strict';
 
   window.EffectLab.register('burn', function (w, h, fx) {
     var cx = w * 0.5;
-    var base = h * 0.74;
+    var cy = h * 0.52;
     var rnd = fx.rng(7741);
 
+    // fixed flame clusters hugging an invisible body (torso, shoulders, head)
+    var flames = [
+      { x: -26, y: -2, h: 24, w: 4.6, ph: 0.4 },
+      { x: -16, y: -16, h: 38, w: 5.8, ph: 1.7 },
+      { x: -5, y: -22, h: 48, w: 7.0, ph: 2.6 },
+      { x: 7, y: -18, h: 42, w: 6.4, ph: 3.4 },
+      { x: 18, y: -8, h: 32, w: 5.2, ph: 4.2 },
+      { x: 27, y: 2, h: 22, w: 4.2, ph: 5.1 },
+      { x: -20, y: 22, h: 18, w: 3.8, ph: 0.9 },
+      { x: 21, y: 24, h: 17, w: 3.6, ph: 2.1 },
+      { x: -3, y: 30, h: 22, w: 4.4, ph: 3.8 }
+    ];
+
     var embers = [];
-    for (var i = 0; i < 26; i++) {
+    for (var i = 0; i < 24; i++) {
       embers.push({
-        x: (rnd() - 0.5) * 54,
-        rise: 24 + rnd() * 52,
-        sway: 2 + rnd() * 8,
+        x: (rnd() - 0.5) * 56,
+        y0: (rnd() - 0.5) * 54,
+        rise: 18 + rnd() * 40,
+        sway: 2 + rnd() * 7,
         phase: rnd() * 6,
-        size: 0.8 + rnd() * 1.8,
-        speed: 0.6 + rnd() * 0.8
+        size: 0.8 + rnd() * 1.7,
+        speed: 0.6 + rnd() * 0.9
       });
     }
 
-    function tongue(ctx, x, hgt, wid, t, a) {
-      var flick = 0.82 + 0.18 * Math.sin(t * Math.PI * 4 + x);
+    function tongue(ctx, x, baseY, hgt, wid, t, a) {
+      var flick = 0.8 + 0.2 * Math.sin(t * Math.PI * 4 + x * 0.4);
+      var sway = Math.sin(t * Math.PI * 2 + x * 0.2) * wid * 0.45;
       ctx.beginPath();
-      ctx.moveTo(x - wid, base);
-      ctx.quadraticCurveTo(x - wid * 0.9, base - hgt * 0.55, x + Math.sin(t * Math.PI * 2 + x) * wid * 0.5, base - hgt * flick);
-      ctx.quadraticCurveTo(x + wid * 0.9, base - hgt * 0.5, x + wid, base);
+      ctx.moveTo(x - wid, baseY);
+      ctx.quadraticCurveTo(x - wid * 0.85, baseY - hgt * 0.5, x + sway, baseY - hgt * flick);
+      ctx.quadraticCurveTo(x + wid * 0.85, baseY - hgt * 0.45, x + wid, baseY);
       ctx.closePath();
-      ctx.fillStyle = fx.rgba('#ff6a1e', 0.42 * a);
+      ctx.fillStyle = fx.rgba('#ff6a1e', 0.4 * a);
       ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(x - wid * 0.42, base);
-      ctx.quadraticCurveTo(x - wid * 0.3, base - hgt * 0.5, x + Math.sin(t * Math.PI * 3 + x) * wid * 0.25, base - hgt * 0.72 * flick);
-      ctx.quadraticCurveTo(x + wid * 0.36, base - hgt * 0.42, x + wid * 0.42, base);
+      ctx.moveTo(x - wid * 0.4, baseY);
+      ctx.quadraticCurveTo(x - wid * 0.3, baseY - hgt * 0.45, x + sway * 0.6, baseY - hgt * 0.68 * flick);
+      ctx.quadraticCurveTo(x + wid * 0.35, baseY - hgt * 0.4, x + wid * 0.4, baseY);
       ctx.closePath();
-      ctx.fillStyle = fx.rgba('#ffc46a', 0.7 * a);
+      ctx.fillStyle = fx.rgba('#ffc46a', 0.68 * a);
       ctx.fill();
+      fx.glow(ctx, x, baseY - hgt * 0.25, wid * 3.4, '#ff8a3c', 0.14 * a);
     }
 
-    function emberField(ctx, t, a) {
+    function body(ctx, t, a, grow) {
+      for (var i = 0; i < flames.length; i++) {
+        var f = flames[i];
+        var fl = 0.85 + 0.15 * Math.sin(t * Math.PI * 3 + f.ph);
+        var x = cx + f.x + Math.sin(t * Math.PI * 2 + f.ph) * 1.6;
+        var y = cy + f.y;
+        tongue(ctx, x, y, f.h * grow * fl, f.w * grow, t + f.ph, a);
+      }
+    }
+
+    function emberField(ctx, t, a, grow) {
       for (var i = 0; i < embers.length; i++) {
         var e = embers[i];
         var age = (t * e.speed + e.phase) % 1;
-        var x = cx + e.x + Math.sin(age * 5 + e.phase) * e.sway;
-        var y = base - 10 - e.rise * age;
-        fx.blob(ctx, x, y, e.size * 2, '#ff8a3c', 0.2 * (1 - age) * a);
-        fx.blob(ctx, x, y, e.size * 0.8, '#ffe0a8', 0.85 * (1 - age) * a);
+        var x = cx + e.x + Math.sin(age * 6 + e.phase) * e.sway;
+        var y = cy + e.y0 - e.rise * age;
+        fx.blob(ctx, x, y, e.size * 2, '#ff8a3c', 0.18 * (1 - age) * a * grow);
+        fx.blob(ctx, x, y, e.size * 0.8, '#ffe0a8', 0.85 * (1 - age) * a * grow);
       }
     }
 
     return {
       start: function (ctx, t) {
         var e = fx.ease.outCubic(t);
-        fx.glow(ctx, cx, base - 16, 60 * e, '#ff7a2a', 0.32 * e);
-        for (var i = -2; i <= 2; i++) {
-          tongue(ctx, cx + i * 12, (30 + Math.abs(i) * -4) * e, 6 * e, 0.2 + i * 0.13, e);
-        }
-        fx.ring(ctx, cx, base, 8 + 30 * e, 2 * (1 - t) + 0.3, '#ffb36a', 0.4 * e);
+        fx.glow(ctx, cx, cy, 64 * e, '#ff7a2a', 0.24 * e);
+        body(ctx, 0.2, e, e);
+        emberField(ctx, 0, e, e);
+        fx.shine(ctx, cx, cy, 30 * e, 2 * e, '#ffd9a0', 0.4 * e, -0.4);
       },
       loop: function (ctx, t) {
-        fx.glow(ctx, cx, base - 20, 62, '#ff7a2a', 0.26);
-        for (var i = -2; i <= 2; i++) {
-          tongue(ctx, cx + i * 12, 30 + Math.abs(i) * -4 + Math.sin(t * Math.PI * 2 + i) * 4, 6, t + i * 0.13, 1);
-        }
-        emberField(ctx, t, 1);
+        fx.glow(ctx, cx, cy, 66, '#ff7a2a', 0.2);
+        body(ctx, t, 1, 1);
+        emberField(ctx, t, 1, 1);
       },
       end: function (ctx, t) {
         var a = 1 - fx.ease.inQuad(t);
-        fx.glow(ctx, cx, base - 18, 52 * a + 6, '#ff7a2a', 0.2 * a);
-        for (var i = -2; i <= 2; i++) {
-          tongue(ctx, cx + i * 12, 26 * a, 5 * a, t, a);
-        }
-        emberField(ctx, t * 0.4, a);
+        fx.glow(ctx, cx, cy - 10 * t, 54 * a + 4, '#ff7a2a', 0.16 * a);
+        body(ctx, t * 0.5, a, 1 - 0.4 * t);
+        emberField(ctx, t * 0.4, a * 0.7, 1 - 0.3 * t);
         for (var s = 0; s < 4; s++) {
-          var dx = (s - 1.5) * 12;
-          fx.blob(ctx, cx + dx, base - 24 - t * 34 - s * 7, 5 + t * 8, '#5a5560', 0.12 * t * a);
+          var dx = (s - 1.5) * 11;
+          fx.blob(ctx, cx + dx, cy - 26 - t * 36 - s * 6, 4 + t * 7, '#5a5560', 0.1 * t * a);
         }
       }
     };

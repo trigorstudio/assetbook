@@ -118,7 +118,7 @@ Auras à trois états — début, loop, fin : stun, poison, brûlure, gel
 | --- | --- | --- | --- | --- | --- | --- |
 | **Stun** — Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states. | `stun` | 2.7s | `#ffd76a` `#fff4c8` | — | utility | `assets/effects/2d/status/stun/stun.js` |
 | **Poison** — Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states. | `poison` | 3.25s | `#7be07a` `#d6ffb0` | — | nature | `assets/effects/2d/status/poison/poison.js` |
-| **Burn** — Flames ignite at the target, keep licking upward, then smoke out. Start / loop / end states. | `burn` | 2.5s | `#ff8a3c` `#ffd9a0` | — | fire | `assets/effects/2d/status/burn/burn.js` |
+| **Burn** — Flames float in mid-air around an invisible body: no character drawn, just fire clinging to the silhouette. Start / loop / end states. | `burn` | 2.5s | `#ff8a3c` `#ffd9a0` | — | fire | `assets/effects/2d/status/burn/burn.js` |
 | **Frozen** — Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states. | `frozen` | 3.15s | `#8fdcff` `#e8fbff` | — | ice | `assets/effects/2d/status/frozen/frozen.js` |
 | **Bleed** — A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states. | `bleed` | 2.9s | `#ff5964` `#ffc2c8` | — | impact | `assets/effects/2d/status/bleed/bleed.js` |
 | **Regen** — A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states. | `regen` | 3.1s | `#9dffb0` `#fff0b0` | — | holy | `assets/effects/2d/status/regen/regen.js` |
