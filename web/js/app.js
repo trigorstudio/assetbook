@@ -76,6 +76,7 @@
   var players = new Map();
   var inView = new Set();
   var cards = new Map();
+  var cardLevels = {};
   var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full' };
 
   var grid = $('#grid');
@@ -287,7 +288,8 @@
     levelerEl.classList.toggle('is-off', !state.levels);
   }
 
-  function makeCard(e) {
+  function makeCard(e, level) {
+    cardLevels[e.id] = level || 1;
     var card = document.createElement('article');
     card.className = 'card';
     card.dataset.id = e.id;
@@ -372,7 +374,7 @@
     }
     var g = document.createElement('div');
     g.className = 'level__grid';
-    list.forEach(function (e) { g.appendChild(makeCard(e)); });
+    list.forEach(function (e) { g.appendChild(makeCard(e, level || 1)); });
     if (level) {
       g.addEventListener('dragover', function (ev) {
         if (!dragId) return;
@@ -419,14 +421,31 @@
     applyFilter();
   }
 
+  function shakeCard(card) {
+    if (!card || !card.isConnected) return;
+    card.classList.remove('is-hit');
+    void card.offsetWidth;
+    card.classList.add('is-hit');
+    if (card._hitTimer) clearTimeout(card._hitTimer);
+    card._hitTimer = setTimeout(function () { card.classList.remove('is-hit'); }, 220);
+  }
+
   function ensurePlayer(e) {
     if (players.has(e.id)) return players.get(e.id);
     var card = cards.get(e.id);
     if (!card) return null;
     var canvas = $('canvas', card);
     if (!canvas) return null;
-    var p = window.EffectLab.player(canvas, e, { loop: true, bg: 'night', gap: e.status ? 0 : 0.22, speed: 1 });
+    var p = window.EffectLab.player(canvas, e, {
+      loop: true,
+      bg: 'night',
+      gap: e.status ? 0 : 0.22,
+      speed: 1,
+      damage: true,
+      level: cardLevels[e.id] || 1
+    });
     players.set(e.id, p);
+    p.onImpact(function () { shakeCard(card); });
     p.render();
     return p;
   }
@@ -663,6 +682,7 @@
       hits: baseHits,
       spread: baseSpread,
       damage: state.damage,
+      level: cardLevels[e.id] || 1,
       phaseMode: isStatus ? drawer.phase : undefined
     });
     drawer.player.onImpact(function () {

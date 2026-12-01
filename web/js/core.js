@@ -476,6 +476,7 @@
   /* One schedule of impacts drives repeats, damage numbers and engine events. */
   Player.prototype.buildPlan = function () {
     var n = Math.max(1, Math.min(16, Math.round(this.opts.hits || 1)));
+    var level = Math.max(1, Math.round(this.opts.level || 1));
     var spread = Math.max(0, this.opts.spread || 0);
     var times = (this.meta.impact && this.meta.impact.times) || [];
     var id = this.meta.id || '';
@@ -510,7 +511,7 @@
           ox: ox,
           oy: oy,
           rot: rot,
-          value: 12 + Math.floor(valRnd() * 988)
+          value: 30 + Math.floor(valRnd() * 21) + (level - 1) * 20
         });
       }
     }
