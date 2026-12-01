@@ -56,7 +56,36 @@
         }
       }
     }
-    return { g: g, m: m, start: [1, 1], end: [m - 2, m - 2] };
+    // shortest path from start to end
+    var sx = 1, sy = 1, ex = m - 2, ey = m - 2;
+    var prev = {};
+    var q = [[sx, sy]];
+    prev[sx + ',' + sy] = null;
+    var head = 0;
+    while (head < q.length) {
+      var cur = q[head++];
+      if (cur[0] === ex && cur[1] === ey) break;
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var di = 0; di < 4; di++) {
+        var nx = cur[0] + dirs[di][0], ny = cur[1] + dirs[di][1];
+        if (nx < 0 || ny < 0 || nx >= m || ny >= m) continue;
+        if (g[ny][nx] !== 0) continue;
+        var key = nx + ',' + ny;
+        if (key in prev) continue;
+        prev[key] = cur[0] + ',' + cur[1];
+        q.push([nx, ny]);
+      }
+    }
+    var path = [];
+    var walk = ex + ',' + ey;
+    while (walk) {
+      var parts = walk.split(',');
+      path.push([Number(parts[0]), Number(parts[1])]);
+      walk = prev[walk];
+    }
+    path.reverse();
+
+    return { g: g, m: m, start: [1, 1], end: [m - 2, m - 2], path: path };
   }
 
   function render(ctx, W, H, p, seed) {
@@ -98,6 +127,18 @@
         }
       }
     }
+
+    // solution path
+    ctx.save();
+    for (var pi = 0; pi < model.path.length; pi++) {
+      var pc = model.path[pi];
+      var px2 = ox + pc[0] * S, py2 = oy + pc[1] * S;
+      ctx.fillStyle = 'rgba(204, 40, 40, 0.66)';
+      ctx.fillRect(px2, py2, S, S);
+      ctx.fillStyle = 'rgba(255, 150, 140, 0.9)';
+      ctx.fillRect(px2 + S * 0.38, py2 + S * 0.38, Math.max(1, S * 0.24), Math.max(1, S * 0.24));
+    }
+    ctx.restore();
 
     function marker(mx, my, col) {
       var cx = ox + mx * S + S / 2, cy = oy + my * S + S / 2;
