@@ -1,0 +1,27 @@
+{
+  "id": "holy-light",
+  "name": "Holy Light",
+  "category": "holy",
+  "tags": [
+    "holy",
+    "beam",
+    "light",
+    "divine"
+  ],
+  "description": "Colonne de lumière divine qui descend du ciel, avec rayons latéraux, sol qui s'illumine et poussière dorée qui monte. Pour un soin de zone ou un jugement.",
+  "duration": 1.15,
+  "blend": "lighter",
+  "order": 2,
+  "colors": {
+    "primary": "#ffe6a8",
+    "secondary": "#fffdf0"
+  },
+  "impact": {
+    "times": [
+      0.15
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "holy"
+}

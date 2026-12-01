@@ -1,0 +1,27 @@
+{
+  "id": "flame-ring",
+  "name": "Flame Ring",
+  "category": "fire",
+  "tags": [
+    "fire",
+    "aoe",
+    "ring",
+    "ground"
+  ],
+  "description": "Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 3,
+  "colors": {
+    "primary": "#ff6a1a",
+    "secondary": "#ffcf6e"
+  },
+  "impact": {
+    "times": [
+      0.3
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "fire"
+}

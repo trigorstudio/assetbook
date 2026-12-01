@@ -1,0 +1,27 @@
+{
+  "id": "frost-nova",
+  "name": "Frost Nova",
+  "category": "ice",
+  "tags": [
+    "ice",
+    "aoe",
+    "nova",
+    "ground"
+  ],
+  "description": "Nova de givre au sol : anneau qui s'étend, cristaux de glace qui poussent sur le pourtour, neige fine et flash bleu-blanc. Une attaque de zone lisible.",
+  "duration": 1.0,
+  "blend": "lighter",
+  "order": 2,
+  "colors": {
+    "primary": "#8fdcff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      0.32
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "ice"
+}

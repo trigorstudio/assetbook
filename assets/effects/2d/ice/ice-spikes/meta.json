@@ -1,0 +1,27 @@
+{
+  "id": "ice-spikes",
+  "name": "Ice Spikes",
+  "category": "ice",
+  "tags": [
+    "ice",
+    "ground",
+    "eruption",
+    "spell"
+  ],
+  "description": "Des pics de glace jaillissent du sol en série, du plus petit au plus grand, avec de la poussière de givre à la base. Un sort de zone au sol, en perspective latérale.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 3,
+  "colors": {
+    "primary": "#7fd6f4",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      0.35
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "ice"
+}

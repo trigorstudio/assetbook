@@ -1,0 +1,25 @@
+{
+  "id": "ember-storm",
+  "name": "Ember Storm",
+  "category": "fire",
+  "tags": [
+    "fire",
+    "ambient",
+    "embers",
+    "loop"
+  ],
+  "description": "Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact.",
+  "duration": 2.4,
+  "blend": "lighter",
+  "order": 5,
+  "colors": {
+    "primary": "#ff6a22",
+    "secondary": "#ffb45a"
+  },
+  "impact": {
+    "times": [],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "ambient"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "lightning-strike",
+  "name": "Lightning Strike",
+  "category": "lightning",
+  "tags": [
+    "lightning",
+    "strike",
+    "thunder",
+    "spell"
+  ],
+  "description": "Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature.",
+  "duration": 0.7,
+  "blend": "lighter",
+  "order": 1,
+  "colors": {
+    "primary": "#a08bff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      0.04
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "thunder"
+}

@@ -1,0 +1,222 @@
+/* ----------------------------------------------------------------------------
+   SPELLBOOK catalog builder
+   Scans assets/effects/2d/<category>/<slug>/ (meta.json + <slug>.js), validates
+   every entry, then generates:
+     - web/data/manifest.js   (catalog consumed by the site)
+     - assets/effects/2d/CATALOG.md
+     - script tags inside web/index.html between EFFECTS:START / EFFECTS:END
+   Usage: node tools/build.mjs
+   -------------------------------------------------------------------------- */
+import fs from 'node:fs';
+import path from 'node:path';
+import url from 'node:url';
+
+const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
+const EFF_ROOT = path.join(ROOT, 'assets', 'effects', '2d');
+const WEB = path.join(ROOT, 'web');
+const INDEX = path.join(WEB, 'index.html');
+const MANIFEST = path.join(WEB, 'data', 'manifest.js');
+const CATALOG = path.join(EFF_ROOT, 'CATALOG.md');
+
+const errors = [];
+const warnings = [];
+const fail = (msg) => errors.push(msg);
+
+function readJSON(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    fail(`JSON invalide: ${path.relative(ROOT, file)} — ${err.message}`);
+    return null;
+  }
+}
+
+const categories = readJSON(path.join(EFF_ROOT, 'categories.json'));
+if (!Array.isArray(categories) || !categories.length) {
+  console.error('categories.json manquant ou vide');
+  process.exit(1);
+}
+const catKeys = new Set(categories.map((c) => c.key));
+
+const effects = [];
+const seen = new Set();
+
+for (const cat of categories) {
+  const catDir = path.join(EFF_ROOT, cat.key);
+  if (!fs.existsSync(catDir)) {
+    warnings.push(`catégorie vide (dossier absent): ${cat.key}`);
+    continue;
+  }
+  const slugs = fs.readdirSync(catDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  for (const slug of slugs) {
+    const dir = path.join(catDir, slug);
+    const metaPath = path.join(dir, 'meta.json');
+    const jsPath = path.join(dir, `${slug}.js`);
+    const rel = path.relative(ROOT, dir).split(path.sep).join('/');
+
+    if (!fs.existsSync(metaPath)) { fail(`${rel}: meta.json manquant`); continue; }
+    if (!fs.existsSync(jsPath)) { fail(`${rel}: ${slug}.js manquant`); continue; }
+
+    const meta = readJSON(metaPath);
+    if (!meta) continue;
+
+    const where = `${cat.key}/${slug}`;
+    if (meta.id !== slug) fail(`${where}: id "${meta.id}" doit être identique au dossier "${slug}"`);
+    if (typeof meta.name !== 'string' || !meta.name.trim()) fail(`${where}: name requis`);
+    if (meta.category !== cat.key) fail(`${where}: category "${meta.category}" != dossier "${cat.key}"`);
+    if (!catKeys.has(meta.category)) fail(`${where}: catégorie inconnue`);
+    if (typeof meta.description !== 'string' || meta.description.length < 12) fail(`${where}: description trop courte`);
+    if (!Array.isArray(meta.tags) || !meta.tags.length) fail(`${where}: tags[] requis`);
+    if (typeof meta.duration !== 'number' || meta.duration < 0.12 || meta.duration > 8) fail(`${where}: duration hors bornes (0.12–8 s)`);
+    if (meta.blend && !['lighter', 'source-over'].includes(meta.blend)) fail(`${where}: blend invalide`);
+    if (meta.order !== undefined && typeof meta.order !== 'number') fail(`${where}: order doit être un nombre`);
+    if (meta.colors) {
+      const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+      if (!isHex(meta.colors.primary)) fail(`${where}: colors.primary doit être un hex #rrggbb`);
+      if (meta.colors.secondary && !isHex(meta.colors.secondary)) fail(`${where}: colors.secondary doit être un hex #rrggbb`);
+    }
+    if (meta.impact) {
+      const times = meta.impact.times;
+      if (!Array.isArray(times) || times.some((t) => typeof t !== 'number' || t < 0 || t > 1)) {
+        fail(`${where}: impact.times doit être une liste de nombres 0..1`);
+      }
+      if (meta.impact.count !== undefined && (meta.impact.count < 1 || meta.impact.count > 16)) fail(`${where}: impact.count hors bornes (1–16)`);
+      if (meta.impact.spread !== undefined && (meta.impact.spread < 0 || meta.impact.spread > 120)) fail(`${where}: impact.spread hors bornes (0–120)`);
+    }
+    if (meta.sfx && !['slash', 'impact', 'weapon', 'fire', 'ice', 'thunder', 'holy', 'dark', 'nature', 'utility', 'ambient'].includes(meta.sfx)) {
+      fail(`${where}: sfx inconnu "${meta.sfx}"`);
+    }
+    if (seen.has(meta.id)) fail(`${where}: id dupliqué`);
+    seen.add(meta.id);
+
+    const src = fs.readFileSync(jsPath, 'utf8');
+    if (!new RegExp(`register\\(\\s*['"]${meta.id}['"]`).test(src)) {
+      fail(`${where}: le fichier JS n'appelle pas register('${meta.id}', ...)`);
+    }
+    if (/\bTODO\b|<placeholder>/i.test(src)) warnings.push(`${where}: marqueur TODO dans le code`);
+
+    effects.push({
+      id: meta.id,
+      name: meta.name,
+      category: meta.category,
+      tags: meta.tags,
+      description: meta.description,
+      duration: meta.duration,
+      blend: meta.blend || 'lighter',
+      order: meta.order ?? 100,
+      loopable: meta.loopable !== false,
+      colors: meta.colors || { primary: '#ffb35c', secondary: '#ffe9c4' },
+      impact: meta.impact || { times: [], count: 1, spread: 0 },
+      sfx: meta.sfx || 'impact',
+      engine: meta.engine || 'canvas2d',
+      stage: meta.stage || '320x180',
+      path: `assets/effects/2d/${meta.category}/${slug}`,
+      file: `assets/effects/2d/${meta.category}/${slug}/${slug}.js`,
+      metaFile: `assets/effects/2d/${meta.category}/${slug}/meta.json`
+    });
+  }
+}
+
+if (errors.length) {
+  console.error('\n✗ Catalogue invalide :\n');
+  for (const e of errors) console.error('  - ' + e);
+  process.exit(1);
+}
+
+const weights = new Map(categories.map((c, i) => [c.key, i]));
+effects.sort((a, b) => (weights.get(a.category) - weights.get(b.category)) || (a.order - b.order) || a.name.localeCompare(b.name));
+
+const stats = {
+  effects: effects.length,
+  categories: categories.length,
+  totalDuration: Number(effects.reduce((s, e) => s + e.duration, 0).toFixed(2))
+};
+
+const manifest = {
+  name: 'SPELLBOOK',
+  version: '1.0.0',
+  generatedAt: new Date().toISOString(),
+  stage: { width: 320, height: 180 },
+  stats,
+  categories,
+  effects
+};
+
+fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
+fs.writeFileSync(
+  MANIFEST,
+  '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
+  'window.EFFECT_MANIFEST = ' + JSON.stringify(manifest, null, 2) + ';\n'
+);
+
+/* ------------------------------- CATALOG.md ------------------------------- */
+const lines = [];
+lines.push('# Catalogue — Effets 2D');
+lines.push('');
+lines.push(`> Généré par \`tools/build.mjs\` le ${new Date().toISOString().slice(0, 10)} · ${stats.effects} effets · ${stats.categories} catégories · ${stats.totalDuration} s cumulées.`);
+lines.push('');
+lines.push('Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l\'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).');
+lines.push('');
+for (const cat of categories) {
+  const list = effects.filter((e) => e.category === cat.key);
+  lines.push(`## ${cat.label} (${list.length})`);
+  lines.push('');
+  if (cat.blurb) { lines.push(cat.blurb); lines.push(''); }
+  if (!list.length) { lines.push('_À venir._'); lines.push(''); continue; }
+  lines.push('| Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |');
+  lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+  for (const e of list) {
+    const imp = e.impact.times.length ? e.impact.times.join(' · ') : '—';
+    lines.push(`| **${e.name}** — ${e.description} | \`${e.id}\` | ${e.duration}s | \`${e.colors.primary}\` \`${e.colors.secondary}\` | ${imp} | ${e.sfx} | \`${e.file}\` |`);
+  }
+  lines.push('');
+}
+lines.push('## Paramètres runtime');
+lines.push('');
+lines.push('| Option | Type | Défaut | Rôle |');
+lines.push('| --- | --- | --- | --- |');
+lines.push('| `colors` | `[hex, hex]` | `meta.colors` | 2 codes max, repeints sur tout l\'effet. |');
+lines.push('| `hits` | 1–16 | `impact.count` | Répète l\'effet N fois, chaque passe a son impact. |');
+lines.push('| `spread` | 0–120 px | `impact.spread` | Dispersion des positions et de la rotation de départ des coups. |');
+lines.push('| `damage` | bool | `false` | Dessine un damage text au moment de chaque impact. |');
+lines.push('| `sfx` (fiche) | bool | `false` | Joue le bruitage synthétisé à chaque impact. |');
+lines.push('');
+lines.push('```js');
+lines.push('fx.onImpact(({ index, time, x, y }) => { /* ton moteur : dégâts, son, hitstop */ });');
+lines.push('fx.impacts(); // [{ index, time, x, y, value }]');
+lines.push('```');
+lines.push('');
+lines.push('## Intégration');
+lines.push('');
+lines.push('```html');
+lines.push('<script src="web/js/core.js"></script>');
+lines.push('<script src="assets/effects/2d/combat/slash-arc/slash-arc.js"></script>');
+lines.push('<script>');
+lines.push('  const p = EffectLab.player(canvas, { id: "slash-arc", duration: 0.45, blend: "lighter" }, { loop: true });');
+lines.push('  p.play();');
+lines.push('</script>');
+lines.push('```');
+lines.push('');
+fs.writeFileSync(CATALOG, lines.join('\n'));
+
+/* --------------------------- inject script tags --------------------------- */
+let html = fs.readFileSync(INDEX, 'utf8');
+const START = '<!-- EFFECTS:START -->';
+const END = '<!-- EFFECTS:END -->';
+const i0 = html.indexOf(START);
+const i1 = html.indexOf(END);
+if (i0 === -1 || i1 === -1 || i1 < i0) {
+  console.error(`✗ Marqueurs ${START} / ${END} absents de web/index.html`);
+  process.exit(1);
+}
+const tags = effects
+  .map((e) => `<script src="../${e.file}"></script>`)
+  .join('\n    ');
+html = html.slice(0, i0 + START.length) + '\n    ' + tags + '\n    ' + html.slice(i1);
+fs.writeFileSync(INDEX, html);
+
+console.log(`✓ ${stats.effects} effets dans ${stats.categories} catégories — ${stats.totalDuration}s`);
+console.log(`  manifest : web/data/manifest.js`);
+console.log(`  catalogue: assets/effects/2d/CATALOG.md`);
+console.log(`  index    : ${effects.length} balises <script> injectées`);
+for (const w of warnings) console.log('  ! ' + w);

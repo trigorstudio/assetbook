@@ -1,0 +1,27 @@
+{
+  "id": "slash-cross",
+  "name": "Slash Cross",
+  "category": "combat",
+  "tags": [
+    "slash",
+    "sword",
+    "combo",
+    "x"
+  ],
+  "description": "Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement.",
+  "duration": 0.55,
+  "blend": "lighter",
+  "order": 2,
+  "colors": {
+    "primary": "#ff9a3c",
+    "secondary": "#fff3d6"
+  },
+  "impact": {
+    "times": [
+      0.4
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "slash"
+}

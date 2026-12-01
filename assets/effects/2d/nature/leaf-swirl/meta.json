@@ -1,0 +1,13 @@
+{
+  "id": "leaf-swirl",
+  "name": "Leaf Swirl",
+  "category": "nature",
+  "tags": ["nature", "leaves", "swirl", "spell"],
+  "description": "Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 2,
+  "colors": { "primary": "#8ad47e", "secondary": "#eaffc0" },
+  "impact": { "times": [0.42], "count": 1, "spread": 0 },
+  "sfx": "nature"
+}

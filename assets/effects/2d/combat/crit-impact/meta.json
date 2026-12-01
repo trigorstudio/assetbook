@@ -1,0 +1,27 @@
+{
+  "id": "crit-impact",
+  "name": "Critical Impact",
+  "category": "combat",
+  "tags": [
+    "impact",
+    "crit",
+    "damage",
+    "flash"
+  ],
+  "description": "Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup.",
+  "duration": 0.7,
+  "blend": "lighter",
+  "order": 5,
+  "colors": {
+    "primary": "#ffcf72",
+    "secondary": "#ff6a4a"
+  },
+  "impact": {
+    "times": [
+      0.05
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "impact"
+}

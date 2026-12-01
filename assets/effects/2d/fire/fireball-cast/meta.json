@@ -1,0 +1,27 @@
+{
+  "id": "fireball-cast",
+  "name": "Fireball Cast",
+  "category": "fire",
+  "tags": [
+    "fire",
+    "cast",
+    "projectile",
+    "charge"
+  ],
+  "description": "Incantation : une orbe de feu se forme et grossit, des langues de flamme tournent autour, puis la boule part vers l'adversaire en laissant une traînée de braises.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 2,
+  "colors": {
+    "primary": "#ff8a2e",
+    "secondary": "#ffe0a0"
+  },
+  "impact": {
+    "times": [
+      0.63
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "fire"
+}

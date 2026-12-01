@@ -1,0 +1,13 @@
+{
+  "id": "shuriken-throw",
+  "name": "Shuriken Throw",
+  "category": "weapons",
+  "tags": ["shuriken", "ninja", "throw", "weapon"],
+  "description": "Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja.",
+  "duration": 0.78,
+  "blend": "lighter",
+  "order": 2,
+  "colors": { "primary": "#bfe6f0", "secondary": "#ffffff" },
+  "impact": { "times": [0.58], "count": 1, "spread": 0 },
+  "sfx": "weapon"
+}

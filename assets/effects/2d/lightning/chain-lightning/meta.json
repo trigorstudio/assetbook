@@ -1,0 +1,30 @@
+{
+  "id": "chain-lightning",
+  "name": "Chain Lightning",
+  "category": "lightning",
+  "tags": [
+    "lightning",
+    "chain",
+    "multi",
+    "spell"
+  ],
+  "description": "La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 2,
+  "colors": {
+    "primary": "#a58cff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      0.12,
+      0.28,
+      0.44,
+      0.6
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "thunder"
+}

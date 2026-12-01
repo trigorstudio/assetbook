@@ -1,0 +1,13 @@
+{
+  "id": "hammer-slam",
+  "name": "Hammer Slam",
+  "category": "weapons",
+  "tags": ["hammer", "slam", "ground", "weapon"],
+  "description": "Un marteau s'abat au sol : arc de swing, tête d'acier, onde de choc écrasée, poussière et débris. Pour les coups lourds qui cassent le rythme.",
+  "duration": 0.9,
+  "blend": "lighter",
+  "order": 4,
+  "colors": { "primary": "#d0d8e4", "secondary": "#ffb45a" },
+  "impact": { "times": [0.5], "count": 1, "spread": 0 },
+  "sfx": "impact"
+}

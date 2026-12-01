@@ -1,0 +1,13 @@
+{
+  "id": "z-slash",
+  "name": "Z Slash",
+  "category": "weapons",
+  "tags": ["slash", "z", "combo", "sword"],
+  "description": "Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature.",
+  "duration": 0.72,
+  "blend": "lighter",
+  "order": 5,
+  "colors": { "primary": "#bfe9ff", "secondary": "#ffffff" },
+  "impact": { "times": [0.34, 0.56], "count": 1, "spread": 0 },
+  "sfx": "slash"
+}

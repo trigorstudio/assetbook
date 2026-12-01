@@ -1,0 +1,13 @@
+{
+  "id": "void-collapse",
+  "name": "Void Collapse",
+  "category": "dark",
+  "tags": ["dark", "void", "implosion", "ultimate"],
+  "description": "Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer.",
+  "duration": 1.15,
+  "blend": "lighter",
+  "order": 4,
+  "colors": { "primary": "#7a3cff", "secondary": "#e8d8ff" },
+  "impact": { "times": [0.78], "count": 1, "spread": 0 },
+  "sfx": "dark"
+}

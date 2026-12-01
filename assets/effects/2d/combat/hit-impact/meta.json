@@ -1,0 +1,27 @@
+{
+  "id": "hit-impact",
+  "name": "Hit Impact",
+  "category": "combat",
+  "tags": [
+    "impact",
+    "hit",
+    "spark",
+    "basic"
+  ],
+  "description": "Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche.",
+  "duration": 0.34,
+  "blend": "lighter",
+  "order": 4,
+  "colors": {
+    "primary": "#ffb347",
+    "secondary": "#fff6d8"
+  },
+  "impact": {
+    "times": [
+      0.04
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "impact"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "ice-shard-impact",
+  "name": "Ice Shard Impact",
+  "category": "ice",
+  "tags": [
+    "ice",
+    "impact",
+    "shard",
+    "spell"
+  ],
+  "description": "Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant.",
+  "duration": 0.7,
+  "blend": "lighter",
+  "order": 1,
+  "colors": {
+    "primary": "#6fd6f0",
+    "secondary": "#e8fbff"
+  },
+  "impact": {
+    "times": [
+      0.04
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "ice"
+}

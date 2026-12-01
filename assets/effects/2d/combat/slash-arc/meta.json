@@ -1,0 +1,27 @@
+{
+  "id": "slash-arc",
+  "name": "Slash Arc",
+  "category": "combat",
+  "tags": [
+    "slash",
+    "sword",
+    "melee",
+    "basic"
+  ],
+  "description": "Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame.",
+  "duration": 0.45,
+  "blend": "lighter",
+  "order": 1,
+  "colors": {
+    "primary": "#ff7a2a",
+    "secondary": "#ffe6c2"
+  },
+  "impact": {
+    "times": [
+      0.34
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "slash"
+}

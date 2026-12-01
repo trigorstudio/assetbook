@@ -1,0 +1,13 @@
+{
+  "id": "axe-cleave",
+  "name": "Axe Cleave",
+  "category": "weapons",
+  "tags": ["axe", "cleave", "heavy", "weapon"],
+  "description": "Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare.",
+  "duration": 0.8,
+  "blend": "lighter",
+  "order": 6,
+  "colors": { "primary": "#c8d2de", "secondary": "#ffb45a" },
+  "impact": { "times": [0.46], "count": 1, "spread": 0 },
+  "sfx": "weapon"
+}

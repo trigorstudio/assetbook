@@ -1,0 +1,13 @@
+{
+  "id": "shadow-bolt",
+  "name": "Shadow Bolt",
+  "category": "dark",
+  "tags": ["dark", "shadow", "projectile", "spell"],
+  "description": "Un trait d'ombre file vers la cible en ondulant, avec une traînée de volutes violettes et un éclat sombre à l'impact. Le projectile de base des ténèbres.",
+  "duration": 0.78,
+  "blend": "lighter",
+  "order": 1,
+  "colors": { "primary": "#8a4bff", "secondary": "#e0c8ff" },
+  "impact": { "times": [0.55], "count": 1, "spread": 0 },
+  "sfx": "dark"
+}

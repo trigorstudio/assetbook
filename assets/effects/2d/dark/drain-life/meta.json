@@ -1,0 +1,13 @@
+{
+  "id": "drain-life",
+  "name": "Drain Life",
+  "category": "dark",
+  "tags": ["dark", "vampiric", "drain", "lifesteal"],
+  "description": "Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant.",
+  "duration": 1.25,
+  "blend": "lighter",
+  "order": 3,
+  "colors": { "primary": "#c0306a", "secondary": "#ff9ac0" },
+  "impact": { "times": [0.35, 0.65], "count": 1, "spread": 0 },
+  "sfx": "dark"
+}

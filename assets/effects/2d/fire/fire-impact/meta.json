@@ -1,0 +1,27 @@
+{
+  "id": "fire-impact",
+  "name": "Fire Impact",
+  "category": "fire",
+  "tags": [
+    "fire",
+    "impact",
+    "explosion",
+    "spell"
+  ],
+  "description": "Une boule de feu qui percute sa cible : flash blanc, cœur orange, langues de flammes, braises et fumée tiède. L'impact d'attaque feu de base.",
+  "duration": 0.75,
+  "blend": "lighter",
+  "order": 1,
+  "colors": {
+    "primary": "#ff6a1a",
+    "secondary": "#ffd27a"
+  },
+  "impact": {
+    "times": [
+      0.06
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "fire"
+}

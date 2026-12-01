@@ -1,0 +1,27 @@
+{
+  "id": "spark-nova",
+  "name": "Spark Nova",
+  "category": "lightning",
+  "tags": [
+    "lightning",
+    "nova",
+    "aoe",
+    "arc"
+  ],
+  "description": "Décharge radiale : une gerbe d'arcs électriques jaillit du centre dans toutes les directions, avec un flash et un anneau. Un burst électrique instantané.",
+  "duration": 0.7,
+  "blend": "lighter",
+  "order": 3,
+  "colors": {
+    "primary": "#9b7dff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      0.05
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "thunder"
+}

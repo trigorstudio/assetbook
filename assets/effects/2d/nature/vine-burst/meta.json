@@ -1,0 +1,13 @@
+{
+  "id": "vine-burst",
+  "name": "Vine Burst",
+  "category": "nature",
+  "tags": ["nature", "vine", "root", "control"],
+  "description": "Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 3,
+  "colors": { "primary": "#5fbf5a", "secondary": "#d8ffb0" },
+  "impact": { "times": [0.32], "count": 1, "spread": 0 },
+  "sfx": "nature"
+}

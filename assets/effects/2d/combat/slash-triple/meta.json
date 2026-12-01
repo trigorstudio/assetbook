@@ -1,0 +1,27 @@
+{
+  "id": "slash-triple",
+  "name": "Triple Slash",
+  "category": "combat",
+  "tags": [
+    "slash",
+    "combo",
+    "sword",
+    "fast"
+  ],
+  "description": "Trois entailles rapides en éventail, de plus en plus larges, avec un cœur blanc glacé. Le combo à trois coups, sans temps mort.",
+  "duration": 0.62,
+  "blend": "lighter",
+  "order": 3,
+  "colors": {
+    "primary": "#bfe9ff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      0.55
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "slash"
+}

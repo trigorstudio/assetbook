@@ -1,0 +1,62 @@
+[
+  {
+    "key": "combat",
+    "label": "Combat",
+    "color": "#ff6f5e",
+    "blurb": "Coups d'épée, impacts, coups critiques"
+  },
+  {
+    "key": "weapons",
+    "label": "Armes",
+    "color": "#d8b48a",
+    "blurb": "Couteaux, shurikens, lances, marteaux, entailles en Z"
+  },
+  {
+    "key": "fire",
+    "label": "Feu",
+    "color": "#ff9d3f",
+    "blurb": "Boules de feu, explosions, braises"
+  },
+  {
+    "key": "ice",
+    "label": "Glace",
+    "color": "#69d2ee",
+    "blurb": "Éclats, nova de givre, pics de glace"
+  },
+  {
+    "key": "lightning",
+    "label": "Foudre",
+    "color": "#b3a3ff",
+    "blurb": "Éclairs, chaînes, arcs électriques"
+  },
+  {
+    "key": "holy",
+    "label": "Sacré",
+    "color": "#f3d089",
+    "blurb": "Soins, lumière divine, boucliers"
+  },
+  {
+    "key": "dark",
+    "label": "Ténèbres",
+    "color": "#b06bff",
+    "blurb": "Ombres, malédictions, drain de vie"
+  },
+  {
+    "key": "nature",
+    "label": "Nature",
+    "color": "#8ad47e",
+    "blurb": "Poison, feuilles, lianes"
+  },
+  {
+    "key": "chaos",
+    "label": "Chaos",
+    "color": "#ff4d8d",
+    "blurb": "Énergie instable, runes, explosions anarchiques"
+  },
+  {
+    "key": "utility",
+    "label": "Utilitaire",
+    "color": "#a8b0c2",
+    "blurb": "Niveau supérieur, étourdissement, téléportation"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "id": "wild-surge",
+  "name": "Wild Surge",
+  "category": "chaos",
+  "tags": ["chaos", "surge", "columns", "aoe"],
+  "description": "Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe.",
+  "duration": 1.15,
+  "blend": "lighter",
+  "order": 3,
+  "colors": { "primary": "#ff3d7f", "secondary": "#9dffb0" },
+  "impact": { "times": [0.28, 0.52, 0.76], "count": 1, "spread": 0 },
+  "sfx": "thunder"
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SPELLBOOK · planche de contrôle</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0c10; color: #efeee9; font: 13px/1.4 'Space Grotesk', system-ui, sans-serif; padding: 20px; }
+  h1 { font-size: 18px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  p.sub { color: #8b909e; margin: 0 0 18px; font: 11px 'JetBrains Mono', monospace; }
+  section { margin-bottom: 26px; }
+  h2 { font: 600 12px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .12em; color: #e7c37d; margin: 0 0 10px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; border: 1px solid #242833; border-radius: 8px; background: #11131a; margin-bottom: 10px; }
+  .cell { display: flex; flex-direction: column; gap: 4px; }
+  .cell canvas { width: 100%; display: block; border-radius: 4px; background: #090a0e; }
+  .cell span { font: 10px 'JetBrains Mono', monospace; color: #6b7182; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .head b { font-size: 13px; font-weight: 600; }
+  .head code { font: 10px 'JetBrains Mono', monospace; color: #6b7182; }
+  .bad { color: #ff6f5e !important; }
+</style>
+</head>
+<body>
+<h1>Planche de contrôle</h1>
+<p class="sub" id="sub">chargement…</p>
+<div id="sheet"></div>
+<script src="js/core.js"></script>
+<script src="data/manifest.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var filter = q.get('cat') || '';
+  var times = (q.get('t') || '0.2,0.45,0.7').split(',').map(Number);
+  var effects = window.EFFECT_MANIFEST.effects.filter(function (e) { return !filter || e.category === filter; });
+  var cats = window.EFFECT_MANIFEST.categories;
+  document.getElementById('sub').textContent = effects.length + ' effets · frames ' + times.join(' / ');
+
+  var pending = effects.length;
+  effects.forEach(function (e) {
+    var s = document.createElement('script');
+    s.src = '../' + e.file;
+    s.onload = s.onerror = function () { if (--pending === 0) render(); };
+    document.head.appendChild(s);
+  });
+  if (!effects.length) render();
+
+  function render() {
+    var sheet = document.getElementById('sheet');
+    var all = [];
+    cats.forEach(function (cat) {
+      var list = effects.filter(function (e) { return e.category === cat.key; });
+      if (!list.length) return;
+      var section = document.createElement('section');
+      section.innerHTML = '<h2 style="color:' + cat.color + '">' + cat.label + ' — ' + list.length + '</h2>';
+      list.forEach(function (e) {
+        var row = document.createElement('div');
+        row.className = 'row';
+        var head = document.createElement('div');
+        head.className = 'head';
+        head.style.gridColumn = '1 / -1';
+        head.innerHTML = '<b>' + e.name + ' · ' + e.duration + 's</b><code>' + e.id + '</code>';
+        row.appendChild(head);
+        times.forEach(function (t) {
+          var cell = document.createElement('div');
+          cell.className = 'cell';
+          var cv = document.createElement('canvas');
+          cv.width = 640; cv.height = 360;
+          cell.appendChild(cv);
+          var label = document.createElement('span');
+          label.textContent = 't=' + t;
+          cell.appendChild(label);
+          row.appendChild(cell);
+          var p = window.EffectLab.player(cv, { id: e.id, duration: e.duration, blend: e.blend, colors: e.colors, impact: e.impact, sfx: e.sfx }, { loop: false, bg: 'night' });
+          if (!p.instance || !p.instance.draw) { label.className = 'bad'; label.textContent = 'ERREUR BUILD'; return; }
+          p.seek(t);
+          all.push(p);
+        });
+        section.appendChild(row);
+      });
+      sheet.appendChild(section);
+    });
+    document.body.dataset.ready = '1';
+    // keep repainting: headless screenshots only composite freshly painted canvases
+    (function loop() {
+      all.forEach(function (p) { p.render(); });
+      requestAnimationFrame(loop);
+    })();
+  }
+})();
+</script>
+</body>
+</html>

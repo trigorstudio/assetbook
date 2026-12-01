@@ -1,0 +1,13 @@
+{
+  "id": "curse-mark",
+  "name": "Curse Mark",
+  "category": "dark",
+  "tags": ["dark", "curse", "rune", "aoe"],
+  "description": "Un cercle runique se dessine au sol, pulse, puis projette des pointes d'ombre. Parfait pour une malédiction posée ou un debuff de zone.",
+  "duration": 1.2,
+  "blend": "lighter",
+  "order": 2,
+  "colors": { "primary": "#a04bff", "secondary": "#ffb0d0" },
+  "impact": { "times": [0.55], "count": 1, "spread": 0 },
+  "sfx": "dark"
+}

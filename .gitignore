@@ -1,0 +1,12 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+*.log
+serve.log
+
+# deps (none required, but keep the repo clean)
+node_modules/
+
+# local captures & scratch
+captures/
+.hermes/

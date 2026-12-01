@@ -1,0 +1,35 @@
+# SPELLBOOK — llms.txt
+
+> Bibliothèque d'effets Canvas 2D pour RPG (FR). Chaque effet est un dossier autonome.
+> Point d'entrée machine : `web/data/manifest.js` (window.EFFECT_MANIFEST) et `assets/effects/2d/CATALOG.md`.
+
+## Intégration minimale
+
+```html
+<script src="web/js/core.js"></script>
+<script src="assets/effects/2d/weapons/dagger-throw/dagger-throw.js"></script>
+<canvas id="fx" width="320" height="180"></canvas>
+<script>
+  const fx = EffectLab.player(document.getElementById('fx'),
+    { id: 'dagger-throw', duration: 0.72, blend: 'lighter',
+      colors: { primary: '#cfd8e6', secondary: '#ffe6b0' } },
+    { colors: ['#cfd8e6', '#ffe6b0'], hits: 1, spread: 0, damage: false });
+  fx.onImpact(i => console.log(i.time, i.x, i.y));
+  fx.play();
+</script>
+```
+
+## Contrat d'un effet
+
+- `meta.json` : `id`, `name`, `category`, `description`, `tags[]`, `duration` (s), `blend`,
+  `colors {primary, secondary}`, `impact {times[], count, spread}`, `sfx`.
+- JS : `EffectLab.register('<id>', (w, h, fx) => ({ draw(ctx, t, time) {} }))`.
+- `t` est normalisé 0→1 ; le dessin doit être pur en `t`.
+- `impact.times` = moments d'impact (0→1). Le runtime multiplie les passes via `hits` et décale
+  les positions **et la rotation de départ** via `spread`. `player.impacts()` renvoie
+  `{index,time,x,y,angle,value}`.
+- Couleurs : 2 codes hex maximum, appliqués par `recolor()` à tous les appels de dessin.
+
+## Commandes
+
+`npm run build` (validation + manifest + catalogue), `npm start` (http://localhost:5173).
