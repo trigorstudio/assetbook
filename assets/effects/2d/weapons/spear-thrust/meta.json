@@ -2,12 +2,30 @@
   "id": "spear-thrust",
   "name": "Spear Thrust",
   "category": "weapons",
-  "tags": ["spear", "lance", "thrust", "weapon"],
+  "tags": [
+    "spear",
+    "lance",
+    "thrust",
+    "weapon"
+  ],
   "description": "Une lance traverse l'écran d'un coup sec, hampe en bois et fer étincelant, avec lignes de vitesse et impact au bout. Attaque d'estoc.",
   "duration": 0.62,
   "blend": "lighter",
   "order": 3,
-  "colors": { "primary": "#d8c0a0", "secondary": "#ffffff" },
-  "impact": { "times": [0.4], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#d8c0a0",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.4,
+        "x": 0.52,
+        "y": 0.5
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "weapon"
 }

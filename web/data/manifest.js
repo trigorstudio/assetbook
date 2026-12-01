@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T09:45:40.612Z",
+  "generatedAt": "2026-12-01T09:49:24.190Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -96,7 +96,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.34
+          {
+            "t": 0.34,
+            "x": 0.78,
+            "y": 0.56
+          }
         ],
         "count": 1,
         "spread": 0
@@ -129,8 +133,16 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.3,
-          0.52
+          {
+            "t": 0.3,
+            "x": 0.5,
+            "y": 0.47
+          },
+          {
+            "t": 0.52,
+            "x": 0.5,
+            "y": 0.47
+          }
         ],
         "count": 1,
         "spread": 0
@@ -163,9 +175,21 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.18,
-          0.38,
-          0.6
+          {
+            "t": 0.18,
+            "x": 0.66,
+            "y": 0.36
+          },
+          {
+            "t": 0.38,
+            "x": 0.72,
+            "y": 0.42
+          },
+          {
+            "t": 0.6,
+            "x": 0.78,
+            "y": 0.5
+          }
         ],
         "count": 1,
         "spread": 0
@@ -198,7 +222,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.04
+          {
+            "t": 0.04,
+            "x": 0.5,
+            "y": 0.46
+          }
         ],
         "count": 1,
         "spread": 0
@@ -231,7 +259,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.05
+          {
+            "t": 0.05,
+            "x": 0.5,
+            "y": 0.47
+          }
         ],
         "count": 1,
         "spread": 0
@@ -264,7 +296,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.03
+          {
+            "t": 0.03,
+            "x": 0.52,
+            "y": 0.42
+          }
         ],
         "count": 1,
         "spread": 0
@@ -297,7 +333,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.62
+          {
+            "t": 0.62,
+            "x": 0.6,
+            "y": 0.46
+          }
         ],
         "count": 1,
         "spread": 0
@@ -330,7 +370,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.58
+          {
+            "t": 0.58,
+            "x": 0.56,
+            "y": 0.5
+          }
         ],
         "count": 1,
         "spread": 0
@@ -363,7 +407,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.4
+          {
+            "t": 0.4,
+            "x": 0.52,
+            "y": 0.5
+          }
         ],
         "count": 1,
         "spread": 0
@@ -396,7 +444,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.5
+          {
+            "t": 0.5,
+            "x": 0.65,
+            "y": 0.75
+          }
         ],
         "count": 1,
         "spread": 0
@@ -429,9 +481,21 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.2,
-          0.4,
-          0.58
+          {
+            "t": 0.3,
+            "x": 0.77,
+            "y": 0.25
+          },
+          {
+            "t": 0.48,
+            "x": 0.28,
+            "y": 0.73
+          },
+          {
+            "t": 0.62,
+            "x": 0.79,
+            "y": 0.75
+          }
         ],
         "count": 1,
         "spread": 0
@@ -464,7 +528,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.46
+          {
+            "t": 0.46,
+            "x": 0.9,
+            "y": 0.64
+          }
         ],
         "count": 1,
         "spread": 0
@@ -497,7 +565,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.06
+          {
+            "t": 0.06,
+            "x": 0.5,
+            "y": 0.56
+          }
         ],
         "count": 1,
         "spread": 0
@@ -530,7 +602,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.63
+          {
+            "t": 0.63,
+            "x": 0.92,
+            "y": 0.33
+          }
         ],
         "count": 1,
         "spread": 0
@@ -563,7 +639,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.3
+          {
+            "t": 0.3,
+            "x": 0.5,
+            "y": 0.66
+          }
         ],
         "count": 1,
         "spread": 0
@@ -596,7 +676,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.04
+          {
+            "t": 0.04,
+            "x": 0.5,
+            "y": 0.55
+          }
         ],
         "count": 1,
         "spread": 0
@@ -660,7 +744,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.45
+          {
+            "t": 0.45,
+            "x": 0.5,
+            "y": 0.72
+          }
         ],
         "count": 1,
         "spread": 0
@@ -693,7 +781,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.04
+          {
+            "t": 0.04,
+            "x": 0.5,
+            "y": 0.48
+          }
         ],
         "count": 1,
         "spread": 0
@@ -726,7 +818,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.32
+          {
+            "t": 0.32,
+            "x": 0.5,
+            "y": 0.62
+          }
         ],
         "count": 1,
         "spread": 0
@@ -759,13 +855,41 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.14,
-          0.24,
-          0.34,
-          0.44,
-          0.54,
-          0.64,
-          0.74
+          {
+            "t": 0.15,
+            "x": 0.16,
+            "y": 0.82
+          },
+          {
+            "t": 0.2,
+            "x": 0.28,
+            "y": 0.82
+          },
+          {
+            "t": 0.25,
+            "x": 0.4,
+            "y": 0.82
+          },
+          {
+            "t": 0.31,
+            "x": 0.53,
+            "y": 0.82
+          },
+          {
+            "t": 0.36,
+            "x": 0.65,
+            "y": 0.82
+          },
+          {
+            "t": 0.41,
+            "x": 0.78,
+            "y": 0.82
+          },
+          {
+            "t": 0.47,
+            "x": 0.88,
+            "y": 0.82
+          }
         ],
         "count": 1,
         "spread": 0
@@ -829,7 +953,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.04
+          {
+            "t": 0.04,
+            "x": 0.52,
+            "y": 0.74
+          }
         ],
         "count": 1,
         "spread": 0
@@ -862,9 +990,21 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.2,
-          0.42,
-          0.64
+          {
+            "t": 0.12,
+            "x": 0.18,
+            "y": 0.32
+          },
+          {
+            "t": 0.26,
+            "x": 0.44,
+            "y": 0.68
+          },
+          {
+            "t": 0.4,
+            "x": 0.66,
+            "y": 0.28
+          }
         ],
         "count": 1,
         "spread": 0
@@ -897,7 +1037,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.05
+          {
+            "t": 0.05,
+            "x": 0.5,
+            "y": 0.5
+          }
         ],
         "count": 1,
         "spread": 0
@@ -961,7 +1105,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.4
+          {
+            "t": 0.4,
+            "x": 0.5,
+            "y": 0.82
+          }
         ],
         "count": 1,
         "spread": 0
@@ -994,7 +1142,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.15
+          {
+            "t": 0.15,
+            "x": 0.5,
+            "y": 0.84
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1027,7 +1179,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.3
+          {
+            "t": 0.3,
+            "x": 0.54,
+            "y": 0.56
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1060,7 +1216,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.16
+          {
+            "t": 0.16,
+            "x": 0.5,
+            "y": 0.55
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1093,8 +1253,16 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.32,
-          0.62
+          {
+            "t": 0.32,
+            "x": 0.5,
+            "y": 0.8
+          },
+          {
+            "t": 0.62,
+            "x": 0.5,
+            "y": 0.8
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1127,7 +1295,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.55
+          {
+            "t": 0.55,
+            "x": 0.68,
+            "y": 0.45
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1160,7 +1332,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.55
+          {
+            "t": 0.55,
+            "x": 0.5,
+            "y": 0.7
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1193,8 +1369,16 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.35,
-          0.65
+          {
+            "t": 0.35,
+            "x": 0.74,
+            "y": 0.42
+          },
+          {
+            "t": 0.65,
+            "x": 0.74,
+            "y": 0.42
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1227,7 +1411,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.78
+          {
+            "t": 0.78,
+            "x": 0.5,
+            "y": 0.52
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1260,7 +1448,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.22
+          {
+            "t": 0.22,
+            "x": 0.5,
+            "y": 0.74
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1293,7 +1485,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.42
+          {
+            "t": 0.42,
+            "x": 0.5,
+            "y": 0.54
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1326,13 +1522,41 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.12,
-          0.22,
-          0.32,
-          0.42,
-          0.52,
-          0.62,
-          0.72
+          {
+            "t": 0.18,
+            "x": 0.16,
+            "y": 0.86
+          },
+          {
+            "t": 0.23,
+            "x": 0.27,
+            "y": 0.86
+          },
+          {
+            "t": 0.28,
+            "x": 0.39,
+            "y": 0.86
+          },
+          {
+            "t": 0.33,
+            "x": 0.52,
+            "y": 0.86
+          },
+          {
+            "t": 0.38,
+            "x": 0.64,
+            "y": 0.86
+          },
+          {
+            "t": 0.43,
+            "x": 0.76,
+            "y": 0.86
+          },
+          {
+            "t": 0.48,
+            "x": 0.87,
+            "y": 0.86
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1365,7 +1589,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.42
+          {
+            "t": 0.42,
+            "x": 0.9,
+            "y": 0.68
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1398,7 +1626,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.45
+          {
+            "t": 0.45,
+            "x": 0.5,
+            "y": 0.7
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1431,7 +1663,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.6
+          {
+            "t": 0.6,
+            "x": 0.7,
+            "y": 0.42
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1464,7 +1700,11 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.16
+          {
+            "t": 0.16,
+            "x": 0.5,
+            "y": 0.5
+          }
         ],
         "count": 1,
         "spread": 0
@@ -1497,9 +1737,21 @@ window.EFFECT_MANIFEST = {
       },
       "impact": {
         "times": [
-          0.28,
-          0.52,
-          0.76
+          {
+            "t": 0.28,
+            "x": 0.22,
+            "y": 0.84
+          },
+          {
+            "t": 0.52,
+            "x": 0.5,
+            "y": 0.84
+          },
+          {
+            "t": 0.76,
+            "x": 0.78,
+            "y": 0.84
+          }
         ],
         "count": 1,
         "spread": 0

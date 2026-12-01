@@ -76,7 +76,7 @@ tools/serve.mjs            # local server
   "duration": 0.45,
   "blend": "lighter",
   "colors": { "primary": "#ff7a2a", "secondary": "#ffe6c2" },
-  "impact": { "times": [0.34], "count": 1, "spread": 0 },
+  "impact": { "times": [{ "t": 0.34, "x": 0.78, "y": 0.56 }], "count": 1, "spread": 0 },
   "sfx": "slash"
 }
 ```
@@ -107,7 +107,7 @@ Rules:
 | --- | --- | --- |
 | `colors.primary` | hex | Main hue. Re-tints every drawing call while keeping relative luminance. |
 | `colors.secondary` | hex | Highlights and accents (brightest layers). |
-| `impact.times` | `number[]` | Normalized impact moments; several values = several hits. Total impacts = values × `hits`. |
+| `impact.times` | `number[] \| {t,x,y}[]` | Impact moments. A plain `0.34` hits the stage centre; `{ "t": 0.28, "x": 0.22, "y": 0.84 }` pins the hit to the actual visual impact (stage-local coordinates 0–1). Several entries = several hits. Total impacts = entries × `hits`. |
 | `impact.count` | 1–16 | Default number of repetitions ("hits"). |
 | `impact.spread` | 0–120 | Max positional scatter (px) and starting rotation of each hit. |
 | `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `dark`, `nature`, `utility`, `ambient`. |

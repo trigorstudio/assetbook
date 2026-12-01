@@ -77,8 +77,13 @@ for (const cat of categories) {
     }
     if (meta.impact) {
       const times = meta.impact.times;
-      if (!Array.isArray(times) || times.some((t) => typeof t !== 'number' || t < 0 || t > 1)) {
-        fail(`${where}: impact.times doit être une liste de nombres 0..1`);
+      const okTime = (t) => typeof t === 'number'
+        ? t >= 0 && t <= 1
+        : (t && typeof t === 'object' && typeof t.t === 'number' && t.t >= 0 && t.t <= 1
+          && (t.x === undefined || (typeof t.x === 'number' && t.x >= 0 && t.x <= 1))
+          && (t.y === undefined || (typeof t.y === 'number' && t.y >= 0 && t.y <= 1)));
+      if (!Array.isArray(times) || times.some((t) => !okTime(t))) {
+        fail(`${where}: impact.times doit être une liste de nombres 0..1 ou d'objets {t,x,y}`);
       }
       if (meta.impact.count !== undefined && (meta.impact.count < 1 || meta.impact.count > 16)) fail(`${where}: impact.count hors bornes (1–16)`);
       if (meta.impact.spread !== undefined && (meta.impact.spread < 0 || meta.impact.spread > 120)) fail(`${where}: impact.spread hors bornes (0–120)`);
@@ -166,7 +171,9 @@ for (const cat of categories) {
   lines.push('| Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |');
   lines.push('| --- | --- | --- | --- | --- | --- | --- |');
   for (const e of list) {
-    const imp = e.impact.times.length ? e.impact.times.join(' · ') : '—';
+    const imp = e.impact.times.length
+      ? e.impact.times.map((t) => (typeof t === 'number' ? t : t.t)).join(' · ')
+      : '—';
     lines.push(`| **${e.name}** — ${e.description} | \`${e.id}\` | ${e.duration}s | \`${e.colors.primary}\` \`${e.colors.secondary}\` | ${imp} | ${e.sfx} | \`${e.file}\` |`);
   }
   lines.push('');

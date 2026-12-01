@@ -2,12 +2,30 @@
   "id": "holy-nova",
   "name": "Holy Nova",
   "category": "holy",
-  "tags": ["holy", "offensive", "nova", "aoe"],
+  "tags": [
+    "holy",
+    "offensive",
+    "nova",
+    "aoe"
+  ],
   "description": "A burst of sacred light expands around the caster: bright ring, radiant spokes and rising motes. Offensive AoE or consecration.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 4,
-  "colors": { "primary": "#ffd27a", "secondary": "#ffffff" },
-  "impact": { "times": [0.16], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#ffd27a",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.16,
+        "x": 0.5,
+        "y": 0.55
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "holy"
 }

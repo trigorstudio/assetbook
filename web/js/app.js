@@ -796,7 +796,8 @@
       players: players,
       view: view,
       open: openEffect,
-      close: closeDrawer
+      close: closeDrawer,
+      player: function () { return drawer.player; }
     };
   }
 

@@ -2,12 +2,30 @@
   "id": "thorn-whip",
   "name": "Thorn Whip",
   "category": "nature",
-  "tags": ["nature", "thorn", "whip", "slash"],
+  "tags": [
+    "nature",
+    "thorn",
+    "whip",
+    "slash"
+  ],
   "description": "Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature.",
   "duration": 0.75,
   "blend": "lighter",
   "order": 4,
-  "colors": { "primary": "#7fae4a", "secondary": "#e0ffb0" },
-  "impact": { "times": [0.42], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#7fae4a",
+    "secondary": "#e0ffb0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.42,
+        "x": 0.9,
+        "y": 0.68
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "nature"
 }

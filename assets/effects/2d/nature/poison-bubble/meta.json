@@ -2,12 +2,30 @@
   "id": "poison-bubble",
   "name": "Poison Bubble",
   "category": "nature",
-  "tags": ["poison", "nature", "bubble", "aoe"],
+  "tags": [
+    "poison",
+    "nature",
+    "bubble",
+    "aoe"
+  ],
   "description": "Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base.",
   "duration": 1.05,
   "blend": "lighter",
   "order": 1,
-  "colors": { "primary": "#7fd45a", "secondary": "#e0ffb0" },
-  "impact": { "times": [0.22], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#7fd45a",
+    "secondary": "#e0ffb0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.22,
+        "x": 0.5,
+        "y": 0.74
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "nature"
 }

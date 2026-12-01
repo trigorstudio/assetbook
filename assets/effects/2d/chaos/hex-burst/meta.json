@@ -2,12 +2,30 @@
   "id": "hex-burst",
   "name": "Hex Burst",
   "category": "chaos",
-  "tags": ["chaos", "rune", "hex", "aoe"],
+  "tags": [
+    "chaos",
+    "rune",
+    "hex",
+    "aoe"
+  ],
   "description": "Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique.",
   "duration": 0.85,
   "blend": "lighter",
   "order": 2,
-  "colors": { "primary": "#ff4d8d", "secondary": "#ffd27a" },
-  "impact": { "times": [0.16], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#ff4d8d",
+    "secondary": "#ffd27a"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.16,
+        "x": 0.5,
+        "y": 0.5
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "thunder"
 }

@@ -489,12 +489,17 @@
       var rot = spread > 0 ? (rnd() * 2 - 1) * (spread / 70) * 0.65 : 0;
       repeats.push({ x: ox, y: oy, rot: rot });
       for (var k = 0; k < times.length; k++) {
+        var def = times[k];
+        var tk = (def && typeof def === 'object') ? def.t : def;
+        var hx = (def && typeof def === 'object' && def.x != null) ? def.x : baseX;
+        var hy = (def && typeof def === 'object' && def.y != null) ? def.y : baseY;
+        if (typeof tk !== 'number') continue;
         hits.push({
           index: hits.length,
           repeat: r,
-          t: (r + times[k]) / n,
-          x: W * baseX + ox,
-          y: H * baseY + oy,
+          t: (r + tk) / n,
+          x: W * hx + ox,
+          y: H * hy + oy,
           ox: ox,
           oy: oy,
           rot: rot,

@@ -2,12 +2,30 @@
   "id": "dagger-throw",
   "name": "Dagger Throw",
   "category": "weapons",
-  "tags": ["dagger", "knife", "throw", "weapon"],
+  "tags": [
+    "dagger",
+    "knife",
+    "throw",
+    "weapon"
+  ],
   "description": "Un couteau de lancer traverse l'écran en tournant, avec une traînée de lames fantômes et un impact net. La base des attaques de voleur.",
   "duration": 0.72,
   "blend": "lighter",
   "order": 1,
-  "colors": { "primary": "#cfd8e6", "secondary": "#ffe6b0" },
-  "impact": { "times": [0.62], "count": 1, "spread": 0 },
+  "colors": {
+    "primary": "#cfd8e6",
+    "secondary": "#ffe6b0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.62,
+        "x": 0.6,
+        "y": 0.46
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
   "sfx": "weapon"
 }
