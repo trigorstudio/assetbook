@@ -246,7 +246,8 @@ textures as the rest of the library:
 | **Perlin 3D** | 3D fBm volume, radial + vertical bias, exposed cubes only — drag to orbit, scroll to zoom | 3D noise |
 | **Maze** | recursive backtracker, optional braiding, shortest path drawn in red | — |
 | **Dungeon** | graph of rooms + L-shaped corridors + doors, room types | [Edgar](https://github.com/OndrejNepozitek/Edgar-DotNet) |
-| **WFC** | 16 road modules with N/E/S/W connectors, min-entropy collapse, glass towers and parks | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
+| **WFC City 2D** | same road modules, top-down minimap: asphalt, roofs, parks, plazas | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
+| **WFC City 3D** | isometric city: glass-banded blocks, plazas and parks | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
 
 Every card opens a drawer with live parameters (scale, octaves, density, room count…) plus a
 seed, a reroll button and fullscreen. Sliders regenerate immediately; the seed drives every
