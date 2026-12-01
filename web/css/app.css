@@ -1199,3 +1199,6 @@ body.view-algo .leveler,
 body.view-algo #motion,
 body.view-algo .modeswitch,
 body.view-algo #composer-btn { display: none !important; }
+
+#a-canvas.is-orbit { cursor: grab; touch-action: none; }
+#a-canvas.is-orbit:active { cursor: grabbing; }

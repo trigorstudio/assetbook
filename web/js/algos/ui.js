@@ -10,6 +10,7 @@
   var seeds = {};
   var values = {};
   var cards = {};
+  var views = {};
   var timer = null;
 
   function defaults(type) {
@@ -19,6 +20,11 @@
       values[type.id] = v;
     }
     return values[type.id];
+  }
+
+  function viewFor(type) {
+    if (!views[type.id]) views[type.id] = { yaw: 0.7, pitch: 0.5, zoom: 1 };
+    return views[type.id];
   }
 
   function seedFor(type) {
@@ -32,7 +38,7 @@
     var ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
-    try { type.render(ctx, w, h, defaults(type), useSeed === undefined ? seedFor(type) : useSeed); }
+    try { type.render(ctx, w, h, defaults(type), useSeed === undefined ? seedFor(type) : useSeed, viewFor(type)); }
     catch (err) {
       ctx.fillStyle = '#e05a4a';
       ctx.font = '12px monospace';
@@ -94,9 +100,9 @@
     if (!(type.params || []).length) box.innerHTML = '<p class="mono dim">No parameters — reroll the seed.</p>';
   }
 
-  function schedule() {
+  function schedule(ms) {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { timer = null; draw(); }, 70);
+    timer = setTimeout(function () { timer = null; draw(); }, ms === undefined ? 70 : ms);
   }
 
   function draw() {
@@ -116,6 +122,9 @@
     el('a-id').textContent = type.id;
     el('a-desc').textContent = type.description;
     el('a-tags').innerHTML = type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    var hint = el('a-hint');
+    if (hint) hint.textContent = type.orbit ? 'Drag to orbit · scroll to zoom · sliders regenerate live' : 'Sliders regenerate live · seed drives every layout';
+    canvas.classList.toggle('is-orbit', !!type.orbit);
     paramsUI(type);
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
@@ -156,6 +165,7 @@
       if (!active) return;
       var v = values[active.id];
       (active.params || []).forEach(function (p) { v[p.key] = p.value; });
+      if (active.orbit) { var vw = viewFor(active); vw.yaw = 0.7; vw.pitch = 0.5; vw.zoom = 1; }
       paramsUI(active);
       draw();
     });
@@ -180,6 +190,34 @@
         renderTo(canvas, active, 1280, 720);
       }
     });
+
+    var dragging = false, lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', function (ev) {
+      if (!active || !active.orbit) return;
+      dragging = true; lx = ev.clientX; ly = ev.clientY;
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    canvas.addEventListener('pointermove', function (ev) {
+      if (!dragging || !active || !active.orbit) return;
+      var vw = viewFor(active);
+      vw.yaw -= (ev.clientX - lx) * 0.012;
+      vw.pitch = Math.max(0.08, Math.min(1.35, vw.pitch + (ev.clientY - ly) * 0.008));
+      lx = ev.clientX; ly = ev.clientY;
+      schedule(16);
+    });
+    var stopDrag = function (ev) {
+      dragging = false;
+      try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+    };
+    canvas.addEventListener('pointerup', stopDrag);
+    canvas.addEventListener('pointercancel', stopDrag);
+    canvas.addEventListener('wheel', function (ev) {
+      if (!active || !active.orbit) return;
+      ev.preventDefault();
+      var vw = viewFor(active);
+      vw.zoom = Math.max(0.5, Math.min(2.6, vw.zoom * (ev.deltaY > 0 ? 0.92 : 1.08)));
+      schedule(16);
+    }, { passive: false });
 
     document.addEventListener('keydown', function (ev) {
       if (!active) return;

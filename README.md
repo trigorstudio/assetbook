@@ -243,7 +243,7 @@ textures as the rest of the library:
 | Algorithm | Technique | Reference |
 | --- | --- | --- |
 | **Perlin 2D** | fBm heightmap + island falloff, 26×26 columns | classic Perlin / value noise |
-| **Perlin 3D** | 3D fBm volume, radial + vertical bias, exposed cubes only | 3D noise |
+| **Perlin 3D** | 3D fBm volume, radial + vertical bias, exposed cubes only — drag to orbit, scroll to zoom | 3D noise |
 | **Maze** | recursive backtracker, optional braiding to add loops | — |
 | **Dungeon** | graph of rooms + L-shaped corridors + doors, room types | [Edgar](https://github.com/OndrejNepozitek/Edgar-DotNet) |
 | **WFC** | 16 road modules with N/E/S/W connectors, min-entropy collapse, glass towers and parks | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |

@@ -39,11 +39,14 @@
     return { cells: visible, N: N, Y: Y };
   }
 
-  function render(ctx, W, H, p, seed) {
+  function render(ctx, W, H, p, seed, view) {
     var model = generate(p, seed);
-    var S = W / 27;
-    var ox = W / 2;
-    var oy = H * 0.26;
+    var yaw = view ? view.yaw : 0.7;
+    var pitch = view ? view.pitch : 0.5;
+    var zoom = view ? view.zoom : 1;
+    var S = (W / 22) * zoom;
+    var cy = Math.cos(yaw), sy = Math.sin(yaw);
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
     var stone = U.mat('stone', 'stone');
     var grass = U.mat('grass-block', 'dirt');
     var snow = U.mat('snow', 'stone');
@@ -55,25 +58,38 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    model.cells.sort(function (a, b) {
-      return (a.gx + a.gz) - (b.gx + b.gz) || a.gy - b.gy;
-    });
-
-    var minSy = Infinity, maxSy = -Infinity;
-    for (var k = 0; k < model.cells.length; k++) {
-      var cc = model.cells[k];
-      var base = (cc.gx + cc.gz) * S / 4 - cc.gy * S;
-      if (base < minSy) minSy = base;
-      if (base > maxSy) maxSy = base;
-    }
-    oy = H / 2 - (minSy + maxSy) / 2 + S * 0.4;
-
+    var pts = [];
+    var mid = (model.N - 1) / 2;
     for (var i = 0; i < model.cells.length; i++) {
       var c = model.cells[i];
-      var m = c.top ? (c.gy > model.Y * 0.86 ? snow : grass) : stone;
-      var sx = ox + (c.gx - c.gz) * S / 2;
-      var sy = oy + (c.gx + c.gz) * S / 4 - c.gy * S;
-      U.isoCube(ctx, sx, sy, S, m.top, m.left, m.right);
+      var wx = c.gx - mid, wy = c.gy, wz = c.gz - mid;
+      var x1 = wx * cy - wz * sy;
+      var z1 = wx * sy + wz * cy;
+      pts.push({
+        cell: c,
+        x: x1 * S,
+        y: (z1 * sp - wy * cp) * S,
+        depth: z1 * cp + wy * sp
+      });
+    }
+
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (var k = 0; k < pts.length; k++) {
+      if (pts[k].x < minX) minX = pts[k].x;
+      if (pts[k].x > maxX) maxX = pts[k].x;
+      if (pts[k].y < minY) minY = pts[k].y;
+      if (pts[k].y > maxY) maxY = pts[k].y;
+    }
+    var ox = W / 2 - (minX + maxX) / 2;
+    var oy = H / 2 - (minY + maxY) / 2 + S * 0.2;
+
+    pts.sort(function (a, b) { return a.depth - b.depth; });
+
+    for (var n = 0; n < pts.length; n++) {
+      var pt = pts[n];
+      var cc = pt.cell;
+      var m = cc.top ? (cc.gy > model.Y * 0.86 ? snow : grass) : stone;
+      U.isoCube(ctx, ox + pt.x, oy + pt.y, S, m.top, m.left, m.right);
     }
   }
 
@@ -83,7 +99,8 @@
     badge: 'NOISE',
     kind: 'noise',
     tags: ['perlin', 'volume', 'caves'],
-    description: '3D fBm sampled on a 14×14×9 volume, biased into a floating island. Only exposed cubes are drawn, grass on top and stone inside.',
+    description: '3D fBm sampled on a 14×14×9 volume, biased into a floating island. Only exposed cubes are drawn, grass on top and stone inside. Drag to orbit around it.',
+    orbit: true,
     params: [
       { key: 'scale', label: 'Scale', min: 1.2, max: 5, step: 0.2, value: 2.8 },
       { key: 'octaves', label: 'Octaves', min: 1, max: 5, step: 1, value: 3 },
