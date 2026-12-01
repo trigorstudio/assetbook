@@ -1123,6 +1123,10 @@
 
     var vcount = $('#nav-voxel-count');
     if (vcount && window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) vcount.textContent = VOXEL_MANIFEST.blocks.length;
+    var acount = $('#nav-algo-count');
+    if (acount && window.ALGO) acount.textContent = String(ALGO.types.length);
+    var pnav = $('#nav-3d-count');
+    if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
     else if (location.hash === '#/voxel') setView('voxel');

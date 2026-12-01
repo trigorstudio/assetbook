@@ -117,8 +117,8 @@ body.no-scroll { overflow: hidden; }
 .brand__text em {
   font: 400 9px/1.4 var(--mono);
   font-style: normal;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-transform: none;
   color: var(--dim);
 }
 
