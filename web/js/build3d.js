@@ -228,7 +228,7 @@
   /* --------------------------------------------------------------- house -- */
   function house(p, rnd) {
     var pal = PAL.house, m = mesh();
-    ground(m, rnd, pal);
+    if (!p.noGround) ground(m, rnd, pal);
     var w = p.width, d = p.depth, f = p.floors;
     var bodyH = 1.4 + f * 2.1;
     var wall = shade(pal.stone, 0.98 + rnd() * 0.05);
@@ -275,7 +275,7 @@
   /* -------------------------------------------------------------- castle -- */
   function castle(p, rnd) {
     var pal = PAL.castle, m = mesh();
-    ground(m, rnd, pal);
+    if (!p.noGround) ground(m, rnd, pal);
     var w = p.width, d = p.depth, f = p.floors;
     var wallH = 1.4 + f * 1.9;
     var tw = 2.2 + p.detail * 0.05, th = wallH + 1.6;
@@ -320,7 +320,7 @@
   /* -------------------------------------------------------------- temple -- */
   function temple(p, rnd) {
     var pal = PAL.temple, m = mesh();
-    ground(m, rnd, pal);
+    if (!p.noGround) ground(m, rnd, pal);
     var w = p.width, d = p.depth, f = p.floors;
 
     // stepped platform
@@ -370,7 +370,7 @@
   /* --------------------------------------------------------------- tower -- */
   function tower(p, rnd) {
     var pal = PAL.tower, m = mesh();
-    ground(m, rnd, pal);
+    if (!p.noGround) ground(m, rnd, pal);
     var w = p.width * 0.9, d = p.depth * 0.9, f = p.floors;
     var fh = 2.0;
 
@@ -627,221 +627,183 @@
       return { m: m, doorX: doorX, doorZ: doorZ, elements: counts, half: (Math.max(GX, GZ) * BC) / 2 };
     }
 
+  function miniHouse(m, x, z, y, size, rnd) {
+    var pal = PAL.house;
+    var w = size, d = size * 0.86, h = size * 0.78;
+    var wall = shade(pal.stone, 0.94 + rnd() * 0.12);
+    box(m, x - w / 2, y, z - d / 2, w, h, d, wall);
+    var roofCol = shade(pal.roof, 0.9 + rnd() * 0.25);
+    gable(m, x - w / 2 - 0.22, y + h, z - d / 2 - 0.18, w + 0.44, d + 0.36, size * 0.62, roofCol);
+    box(m, x - 0.28, y, z + d / 2 - 0.02, 0.56, 1.0, 0.08, '#6b4a2c');
+    box(m, x - w * 0.28, y + h * 0.45, z + d / 2 + 0.01, 0.34, 0.34, 0.06, '#b7d9e4');
+    if (rnd() < 0.55) box(m, x + w * 0.22, y + h + size * 0.3, z - d * 0.15, 0.3, size * 0.7, 0.3, pal.stone2);
+  }
+
   function buildLevel(type, opts) {
     var pal = PAL[type];
     var rnd = rng(opts.seed + 91);
-    var N = 18;
-    var cell = 1.25;
-    var wallH = 1.2;
+    var N = 17, cell = 2.2;
     var m = mesh();
-    var floorMap = [];
+    var noise = makePerlin(opts.seed + 29);
+    var cx = (N - 1) >> 1, cz = (N - 1) >> 1, R = 6;
+    var walled = type === 'castle' || type === 'temple';
+
+    var heights = [];
     for (var z0 = 0; z0 < N; z0++) {
-      var fr = [];
-      for (var x0 = 0; x0 < N; x0++) fr.push(false);
-      floorMap.push(fr);
-    }
-    var cx = (N - 1) >> 1, cz = (N - 1) >> 1;
-    var pillarSpots = [];
-
-    function carve(x, z) {
-      if (x > 0 && z > 0 && x < N - 1 && z < N - 1) floorMap[z][x] = true;
-    }
-    function cut(x, z) {
-      if (x > 0 && z > 0 && x < N - 1 && z < N - 1) floorMap[z][x] = false;
-    }
-    function rect(x, z, w, h) {
-      for (var zz = z; zz < z + h; zz++) for (var xx = x; xx < x + w; xx++) carve(xx, zz);
-    }
-    function ringRect(x, z, w, h, t) {
-      for (var zz = z; zz < z + h; zz++) {
-        for (var xx = x; xx < x + w; xx++) {
-          var edge = xx < x + t || xx >= x + w - t || zz < z + t || zz >= z + h - t;
-          if (edge) carve(xx, zz);
-        }
+      var hr = [];
+      for (var x0 = 0; x0 < N; x0++) {
+        var f = fbm2(noise, x0 * 0.24 + 4, z0 * 0.24 + 8);
+        var h = 1 + Math.round((f * 0.5 + 0.5) * 2.6);
+        hr.push(Math.max(1, Math.min(3, h)));
       }
-    }
-    function disk(ax, az, r) {
-      for (var zz = Math.floor(az - r); zz <= Math.ceil(az + r); zz++) {
-        for (var xx = Math.floor(ax - r); xx <= Math.ceil(ax + r); xx++) {
-          var dx = xx - ax, dz = zz - az;
-          if (dx * dx + dz * dz <= r * r) carve(xx, zz);
-        }
-      }
-    }
-    function ringDisk(ax, az, r, t) {
-      for (var zz = Math.floor(az - r - 1); zz <= Math.ceil(az + r + 1); zz++) {
-        for (var xx = Math.floor(ax - r - 1); xx <= Math.ceil(ax + r + 1); xx++) {
-          var d = Math.sqrt((xx - ax) * (xx - ax) + (zz - az) * (zz - az));
-          if (d <= r && d >= r - t) carve(xx, zz);
-        }
-      }
+      heights.push(hr);
     }
 
-    var rooms = 0;
-
-    if (type === 'temple') {
-      // sanctum + processional aisle + side chapels
-      rect(cx - 3, cz - 4, 7, 9);
-      ringRect(cx - 6, cz - 7, 13, 15, 2);
-      carve(cx, cz - 5); carve(cx, cz + 5); carve(cx - 4, cz); carve(cx + 4, cz);
-      rect(cx - 9, cz - 2, 3, 5);
-      rect(cx + 7, cz - 2, 3, 5);
-      for (var tz = cz - 1; tz <= cz + 1; tz++) { carve(cx - 7, tz); carve(cx + 7, tz); }
-      for (var ez = cz + 8; ez < N - 1; ez++) carve(cx, ez);
-      rooms = 4;
-      for (var pz = cz - 4; pz <= cz + 4; pz += 2) {
-        for (var px = cx - 3; px <= cx + 3; px += 3) {
-          if ((px === cx && pz === cz) || !floorMap[pz][px]) continue;
-          pillarSpots.push([px, pz]);
-        }
-      }
-    } else if (type === 'castle') {
-      // courtyard + walled keep + four corner towers
-      rect(2, 2, N - 4, N - 4);
-      for (var kz = 0; kz < 7; kz++) for (var kx = 0; kx < 7; kx++) cut(cx - 3 + kx, cz - 3 + kz);
-      rect(cx - 2, cz - 2, 5, 5);
-      carve(cx, cz + 3);
-      [[3, 3], [N - 6, 3], [3, N - 6], [N - 6, N - 6]].forEach(function (t) {
-        for (var bz = 0; bz < 5; bz++) for (var bx = 0; bx < 5; bx++) cut(t[0] - 1 + bx, t[1] - 1 + bz);
-        rect(t[0], t[1], 3, 3);
-        pillarSpots.push([t[0] + 1, t[1] + 1]);
-      });
-      for (var gz = cz + 6; gz < N - 1; gz++) carve(cx, gz);
-      rooms = 5;
-    } else if (type === 'tower') {
-      // central shaft, ring corridor, four chambers
-      disk(cx, cz, 3);
-      ringDisk(cx, cz, 6, 1.2);
-      [[0, -7], [0, 7], [-7, 0], [7, 0]].forEach(function (o) {
-        var ax = cx + o[0], az = cz + o[1];
-        rect(ax - 1, az - 1, 3, 3);
-        var steps = Math.max(Math.abs(o[0]), Math.abs(o[1]));
-        for (var s = 3; s <= steps; s++) {
-          var t = s / steps;
-          carve(Math.round(cx + o[0] * t), Math.round(cz + o[1] * t));
-        }
-      });
-      pillarSpots.push([cx, cz]);
-      for (var a = 0; a < 4; a++) {
-        pillarSpots.push([cx + [0, 2, 0, -2][a], cz + [-2, 0, 2, 0][a]]);
-      }
-      for (var tgz = cz + 7; tgz < N - 1; tgz++) carve(cx, tgz);
-      rooms = 5;
-    } else {
-      // house: BSP rooms linked by corridors
-      var centers = [];
-      (function split(x, z, w, h, depth) {
-        if (depth <= 0 || w < 5 || h < 5) {
-          rect(x + 1, z + 1, Math.max(2, w - 2), Math.max(2, h - 2));
-          centers.push([x + (w >> 1), z + (h >> 1)]);
-          rooms++;
-          return;
-        }
-        if (w >= h) {
-          var cutx = 2 + Math.floor(rnd() * (w - 4));
-          if (cutx < 2 || w - cutx < 2) { rect(x + 1, z + 1, w - 2, h - 2); centers.push([x + (w >> 1), z + (h >> 1)]); rooms++; return; }
-          split(x, z, cutx, h, depth - 1);
-          split(x + cutx, z, w - cutx, h, depth - 1);
-        } else {
-          var cutz = 2 + Math.floor(rnd() * (h - 4));
-          if (cutz < 2 || h - cutz < 2) { rect(x + 1, z + 1, w - 2, h - 2); centers.push([x + (w >> 1), z + (h >> 1)]); rooms++; return; }
-          split(x, z, w, cutz, depth - 1);
-          split(x, z + cutz, w, h - cutz, depth - 1);
-        }
-      })(3, 3, N - 6, N - 6, 2);
-
-      for (var ci = 1; ci < centers.length; ci++) {
-        var ax = centers[ci - 1][0], az = centers[ci - 1][1];
-        var bx = centers[ci][0], bz = centers[ci][1];
-        while (ax !== bx) { carve(ax, az); ax += ax < bx ? 1 : -1; }
-        while (az !== bz) { carve(ax, az); az += az < bz ? 1 : -1; }
-      }
-      for (var hz = cz + 6; hz < N - 1; hz++) carve(cx, hz);
-      var north = centers.length ? centers[0] : [cx, cz];
-      while (north[1] < N - 2) { carve(north[0], north[1]); north[1]++; }
-    }
-
-    // earth plate so the plan reads as carved into the ground
-    var size = N * cell;
-    box(m, -size / 2, -0.4, -size / 2, size, 0.4, size, '#3a3730', 'ground');
-
-    var floorCount = 0, torchCount = 0;
-    var floorCol = shade(pal.path, 1.04), wallCol = pal.stone2;
-
+    // flatten the town plateau, keep hills outside
+    var baseH = 4;
     for (var z1 = 0; z1 < N; z1++) {
       for (var x1 = 0; x1 < N; x1++) {
-        if (!floorMap[z1][x1]) continue;
-        var wx = (x1 - (N - 1) / 2) * cell;
-        var wz = (z1 - (N - 1) / 2) * cell;
-        var c = shade(floorCol, 0.92 + ((x1 * 3 + z1 * 5) % 4) * 0.04);
-        face(m, [
-          [wx - cell / 2, 0.04, wz + cell / 2],
-          [wx + cell / 2, 0.04, wz + cell / 2],
-          [wx + cell / 2, 0.04, wz - cell / 2],
-          [wx - cell / 2, 0.04, wz - cell / 2]
-        ], c);
-        floorCount++;
+        if (Math.max(Math.abs(x1 - cx), Math.abs(z1 - cz)) <= R) heights[z1][x1] = baseH;
       }
     }
+    // outside the walls stays lower, so the town reads as a raised mesa
+    for (var zo = 0; zo < N; zo++) {
+      for (var xo = 0; xo < N; xo++) {
+        if (Math.max(Math.abs(xo - cx), Math.abs(zo - cz)) > R) heights[zo][xo] = Math.min(heights[zo][xo], baseH - 1);
+      }
+    }
+    var plateauY = baseH * 0.55;
 
+    // terrain columns
     for (var z2 = 0; z2 < N; z2++) {
       for (var x2 = 0; x2 < N; x2++) {
-        if (!floorMap[z2][x2]) continue;
-        var wx2 = (x2 - (N - 1) / 2) * cell;
-        var wz2 = (z2 - (N - 1) / 2) * cell;
-        var wc = shade(wallCol, 0.95 + ((x2 + z2) % 3) * 0.03);
-        if (z2 === 0 || !floorMap[z2 - 1][x2]) box(m, wx2 - cell / 2, 0.04, wz2 - cell / 2 - 0.09, cell, wallH, 0.18, wc);
-        if (z2 === N - 1 || !floorMap[z2 + 1][x2]) box(m, wx2 - cell / 2, 0.04, wz2 + cell / 2 - 0.09, cell, wallH, 0.18, wc);
-        if (x2 === 0 || !floorMap[z2][x2 - 1]) box(m, wx2 - cell / 2 - 0.09, 0.04, wz2 - cell / 2, 0.18, wallH, cell, wc);
-        if (x2 === N - 1 || !floorMap[z2][x2 + 1]) box(m, wx2 + cell / 2 - 0.09, 0.04, wz2 - cell / 2, 0.18, wallH, cell, wc);
+        var wx = (x2 - (N - 1) / 2) * cell;
+        var wz = (z2 - (N - 1) / 2) * cell;
+        var top = heights[z2][x2] * 0.55;
+        box(m, wx - cell / 2, 0, wz - cell / 2, cell * 0.99, top, cell * 0.99, pal.stone2, 'ground');
+        face(m, [
+          [wx - cell / 2, top + 0.01, wz + cell / 2],
+          [wx + cell / 2, top + 0.01, wz + cell / 2],
+          [wx + cell / 2, top + 0.01, wz - cell / 2],
+          [wx - cell / 2, top + 0.01, wz - cell / 2]
+        ], pal.grass, 'ground');
       }
     }
 
-    // pillars + torches
-    var pillars = 0;
-    pillarSpots.forEach(function (pp) {
-      if (!floorMap[pp[1]] || !floorMap[pp[1]][pp[0]]) return;
-      var wx3 = (pp[0] - (N - 1) / 2) * cell;
-      var wz3 = (pp[1] - (N - 1) / 2) * cell;
-      box(m, wx3 - 0.17, 0.04, wz3 - 0.17, 0.34, wallH + 0.2, 0.34, pal.trim);
-      pillars++;
-    });
-
-    for (var z3 = 1; z3 < N - 1; z3 += 3) {
-      for (var x3 = 1; x3 < N - 1; x3 += 4) {
-        if (!floorMap[z3][x3]) continue;
-        if ((x3 * 5 + z3 * 3) % 7 !== 0) continue;
-        var wx4 = (x3 - (N - 1) / 2) * cell;
-        var wz4 = (z3 - (N - 1) / 2) * cell;
-        box(m, wx4 - 0.05, 0.04, wz4 - 0.05, 0.1, 1.1, 0.1, '#4a4238');
-        box(m, wx4 - 0.14, 1.14, wz4 - 0.14, 0.28, 0.22, 0.28, '#ffd48a');
-        torchCount++;
+    // streets on the plateau + approach outside the gate
+    function street(x, z) {
+      var wx = (x - (N - 1) / 2) * cell;
+      var wz = (z - (N - 1) / 2) * cell;
+      face(m, [
+        [wx - cell * 0.42, plateauY + 0.03, wz + cell * 0.42],
+        [wx + cell * 0.42, plateauY + 0.03, wz + cell * 0.42],
+        [wx + cell * 0.42, plateauY + 0.03, wz - cell * 0.42],
+        [wx - cell * 0.42, plateauY + 0.03, wz - cell * 0.42]
+      ], pal.path);
+    }
+    for (var sz = cz + 2; sz <= cz + R; sz++) street(cx, sz);
+    for (var sx = cx - R; sx <= cx + R; sx++) if (sx !== cx) street(sx, cz);
+    for (var rz = cz - R + 1; rz <= cz + R - 1; rz++) {
+      for (var rx = cx - R + 1; rx <= cx + R - 1; rx++) {
+        if (Math.max(Math.abs(rx - cx), Math.abs(rz - cz)) === R - 1 && (rx === cx || rz === cz)) street(rx, rz);
       }
     }
+    for (var az = cz + R + 1; az < N - 1; az++) {
+      var axw = (cx - (N - 1) / 2) * cell;
+      var azw = (az - (N - 1) / 2) * cell;
+      var ah = heights[az][cx] * 0.55;
+      face(m, [
+        [axw - cell * 0.35, ah + 0.03, azw + cell * 0.45],
+        [axw + cell * 0.35, ah + 0.03, azw + cell * 0.45],
+        [axw + cell * 0.35, ah + 0.03, azw - cell * 0.45],
+        [axw - cell * 0.35, ah + 0.03, azw - cell * 0.45]
+      ], pal.path);
+    }
 
-    // entrance on the south corridor
-    var entranceX = cx;
-    for (var ex = cx - 1; ex <= cx + 1; ex++) {
-      for (var ez = N - 2; ez > cz; ez--) {
-        if (floorMap[ez][ex]) {
-          var wx5 = (ex - (N - 1) / 2) * cell;
-          var wz5 = (ez - (N - 1) / 2) * cell + cell / 2;
-          box(m, wx5 - 0.7, 0.04, wz5 - 0.02, 1.4, 2.0, 0.12, '#5d4226');
-          box(m, wx5 - 1.0, 0, wz5 + 0.2, 2.0, 0.18, 0.8, pal.trim);
-          ez = -1;
+    // curtain wall + towers + gate
+    var wallSegments = 0, towers = 0;
+    if (walled) {
+      for (var gz = cz - R; gz <= cz + R; gz++) {
+        for (var gx = cx - R; gx <= cx + R; gx++) {
+          if (Math.max(Math.abs(gx - cx), Math.abs(gz - cz)) !== R) continue;
+          var isGate = gz === cz + R && gx >= cx - 1 && gx <= cx + 1;
+          if (isGate) continue;
+          var wx3 = (gx - (N - 1) / 2) * cell;
+          var wz3 = (gz - (N - 1) / 2) * cell;
+          var alongX = Math.abs(gz - cz) === R;
+          if (alongX) box(m, wx3 - cell / 2, plateauY, wz3 - 0.3, cell, 2.3, 0.6, pal.stone);
+          else box(m, wx3 - 0.3, plateauY, wz3 - cell / 2, 0.6, 2.3, cell, pal.stone);
+          wallSegments++;
         }
+      }
+      [[-R, -R], [R, -R], [-R, R], [R, R]].forEach(function (o) {
+        var tx = (cx + o[0] - (N - 1) / 2) * cell;
+        var tz = (cz + o[1] - (N - 1) / 2) * cell;
+        box(m, tx - 1.3, plateauY, tz - 1.3, 2.6, 5.0, 2.6, pal.stone);
+        pyramid(m, tx - 1.4, tz - 1.4, plateauY + 5.0, 2.8, 2.8, 2.0, pal.roof);
+        towers++;
+      });
+      var gateZ = (cz + R - (N - 1) / 2) * cell + cell / 2;
+      var gateX = (cx - (N - 1) / 2) * cell;
+      box(m, gateX - 1.6, plateauY, gateZ - 0.4, 0.7, 3.0, 0.8, pal.stone2);
+      box(m, gateX + 0.9, plateauY, gateZ - 0.4, 0.7, 3.0, 0.8, pal.stone2);
+      box(m, gateX - 1.6, plateauY + 3.0, gateZ - 0.4, 3.2, 0.6, 0.8, pal.trim);
+    }
+
+    // landmark building on the plateau
+    var landmark = GEN[type]({
+      seed: opts.seed, width: Math.min(opts.width, 11), depth: Math.min(opts.depth, 10),
+      floors: opts.floors + 1, detail: opts.detail, inLevel: true, noGround: true
+    }, rnd);
+    mergeModel(m, landmark.m, plateauY);
+
+    // town houses on free plateau cells
+    var occupied = {};
+    function key(x, z) { return x + ',' + z; }
+    function mark(x, z, r) {
+      for (var dz = -r; dz <= r; dz++) for (var dx = -r; dx <= r; dx++) occupied[key(x + dx, z + dz)] = 1;
+    }
+    mark(cx, cz, 2);
+    var houses = 0;
+    for (var hz = cz - R + 1; hz <= cz + R - 1; hz++) {
+      for (var hx = cx - R + 1; hx <= cx + R - 1; hx++) {
+        if (Math.max(Math.abs(hx - cx), Math.abs(hz - cz)) > R - 2) continue;
+        if (hx === cx || hz === cz) continue;
+        if (occupied[key(hx, hz)]) continue;
+        if (rnd() < 0.55) continue;
+        var hwx = (hx - (N - 1) / 2) * cell;
+        var hwz = (hz - (N - 1) / 2) * cell;
+        miniHouse(m, hwx, hwz, plateauY, cell * 0.8, rnd);
+        mark(hx, hz, 1);
+        houses++;
+      }
+    }
+
+    // trees outside the walls
+    var trees = 0;
+    for (var tz = 0; tz < N; tz++) {
+      for (var tx2 = 0; tx2 < N; tx2++) {
+        if (Math.max(Math.abs(tx2 - cx), Math.abs(tz - cz)) <= R + 1) continue;
+        if (rnd() > 0.12) continue;
+        var twx = (tx2 - (N - 1) / 2) * cell;
+        var twz = (tz - (N - 1) / 2) * cell;
+        var ty = heights[tz][tx2] * 0.55;
+        box(m, twx - 0.12, ty, twz - 0.12, 0.24, 1.1, 0.24, '#6b4a2f');
+        box(m, twx - 0.55, ty + 1.0, twz - 0.55, 1.1, 0.7, 1.1, '#4f7f45');
+        box(m, twx - 0.36, ty + 1.65, twz - 0.36, 0.72, 0.5, 0.72, '#5d9450');
+        trees++;
       }
     }
 
     var kindName = type === 'temple' ? 'Temple' : type === 'castle' ? 'Castle' : type === 'tower' ? 'Tower' : 'House';
     return {
       m: m,
-      fit: size * 0.72,
+      fit: N * cell * 0.78,
       level: true,
-      kind: 'carved',
+      kind: 'town',
       kindName: kindName,
-      viewPitch: 0.95,
-      elements: { rooms: rooms, floor: floorCount, pillars: pillars, torches: torchCount }
+      viewPitch: 0.44,
+      elements: { houses: houses, walls: wallSegments, towers: towers, trees: trees, landmark: 1 }
     };
   }
 
@@ -1138,7 +1100,7 @@
       f.textContent = parts.join(' · ');
     }
     var lay = el('t-layout');
-    if (lay) lay.textContent = params.mode === 'perlin' ? ((model.kindName || 'Carved') + ' carved level · WFC') : 'Simple';
+    if (lay) lay.textContent = params.mode === 'perlin' ? ((model.kindName || 'Town') + ' town · WFC') : 'Simple';
     renderer.render(model);
   }
 
