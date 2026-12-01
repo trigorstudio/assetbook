@@ -442,7 +442,7 @@ body.view-voxel .leveler { display: none !important; }
 .crow__del:hover { color: #ff6f5e; }
 .crow__ctl {
   display: grid;
-  grid-template-columns: 62px 1fr 24px;
+  grid-template-columns: 78px 1fr 24px;
   gap: 8px;
   align-items: center;
   margin-top: 7px;

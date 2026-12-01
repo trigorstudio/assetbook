@@ -171,8 +171,8 @@ by cycling texture frames. Clicking a block opens a drawer with a small **Perlin
 entirely from that block, with a reroll button.
 
 The **Composer** button (next to Animation) mixes several blocks into one biome: each block gets a
-*Presence* slider (how much of it appears) and an *Order* slider that bends its placement from
-organic noise (0) to human-made terraces, rings and grids (10). The mix is saved in localStorage.
+*Presence* slider (how much of it appears) and a *Low / High* slider that pushes it toward the
+bottom layers or the top of the terrain. The mix is saved in localStorage.
 
 Each block is one folder:
 

@@ -1015,8 +1015,8 @@
 
   function defaultComp() {
     return [
-      { id: 'grass-block', presence: 6, order: 5 },
-      { id: 'stone', presence: 5, order: 8 }
+      { id: 'grass-block', presence: 6, height: 8 },
+      { id: 'stone', presence: 5, height: 2 }
     ];
   }
 
@@ -1029,7 +1029,12 @@
       var keep = [];
       for (var i = 0; i < raw.length; i++) {
         var e = raw[i];
-        if (blockById(e.id)) keep.push({ id: e.id, presence: clamp10(e.presence), order: clamp10(e.order) });
+        if (!blockById(e.id)) continue;
+        keep.push({
+          id: e.id,
+          presence: clamp10(e.presence),
+          height: clamp10(e.height !== undefined ? e.height : 5)
+        });
       }
       if (keep.length) compEntries = keep;
     } catch (err) {}
@@ -1059,9 +1064,9 @@
       var entry = this.entries[q];
       var meta = blockById(entry.id);
       if (!meta || entry.presence <= 0) continue;
-      mats.push({ meta: meta, w: entry.presence / 10, mix: entry.order / 10, off: wrnd() * 10 });
+      mats.push({ meta: meta, w: entry.presence / 10, pref: entry.height / 10, off: wrnd() * 10 });
     }
-    if (!mats.length) mats.push({ meta: blockById('stone'), w: 1, mix: 0.5, off: 0 });
+    if (!mats.length) mats.push({ meta: blockById('stone'), w: 1, pref: 0, off: 0 });
 
     this.cells = [];
     for (var gy = 0; gy < n; gy++) {
@@ -1075,17 +1080,15 @@
 
         var layers = [];
         for (var l = 0; l < h; l++) {
-          var organic = fbm(noise, gx * 0.55 + l * 3.1, gy * 0.55 + 11) * 0.5 + 0.5;
-          var rings = 0.5 + 0.5 * Math.sin(Math.sqrt((gx - 6) * (gx - 6) + (gy - 6) * (gy - 6)) * 1.1 - l * 0.7);
-          var grid = (gx % 3 === 0 || gy % 3 === 0) ? 0.85 : 0.15;
-          var structure = rings * 0.55 + grid * 0.45;
+          var hn = h > 1 ? l / (h - 1) : 0.5;
 
           var chosen = mats[0];
           var best = -1;
           for (var m = 0; m < mats.length; m++) {
             var mat = mats[m];
-            var pattern = organic * (1 - mat.mix) + structure * mat.mix;
-            var score = mat.w * (0.15 + pattern) * (0.8 + 0.4 * Math.sin(gx * 0.9 + gy * 1.3 + mat.off + l));
+            var affinity = 1 - Math.abs(hn - mat.pref);
+            var grain = 0.85 + 0.3 * Math.sin(gx * 0.9 + gy * 1.3 + mat.off + l);
+            var score = mat.w * (0.12 + affinity * affinity) * grain;
             if (score > best) { best = score; chosen = mat; }
           }
           layers.push(chosen.meta.id);
@@ -1207,7 +1210,7 @@
         '<button class="crow__del" type="button" title="Remove">✕</button>' +
         '</div>' +
         '<label class="crow__ctl">Presence <input type="range" min="0" max="10" step="1" value="' + entry.presence + '"><b>' + entry.presence + '</b></label>' +
-        '<label class="crow__ctl">Order <input type="range" min="0" max="10" step="1" value="' + entry.order + '"><b>' + entry.order + '</b></label>';
+        '<label class="crow__ctl">Low / High <input type="range" min="0" max="10" step="1" value="' + entry.height + '"><b>' + entry.height + '</b></label>';
       wrap.appendChild(row);
       var sliders = row.querySelectorAll('input[type="range"]');
       sliders[0].addEventListener('input', function () {
@@ -1217,8 +1220,8 @@
         refreshComp();
       });
       sliders[1].addEventListener('input', function () {
-        entry.order = clamp10(this.value);
-        this.nextElementSibling.textContent = String(entry.order);
+        entry.height = clamp10(this.value);
+        this.nextElementSibling.textContent = String(entry.height);
         saveComp();
         refreshComp();
       });
@@ -1307,7 +1310,7 @@
     if (add) add.addEventListener('click', function () {
       var sel = document.getElementById('c-select');
       if (!sel || !sel.value) return;
-      compEntries.push({ id: sel.value, presence: 5, order: 5 });
+      compEntries.push({ id: sel.value, presence: 5, height: 5 });
       saveComp();
       renderCompList();
       fillCompSelect();
