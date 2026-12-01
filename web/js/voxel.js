@@ -991,24 +991,37 @@
     var extras = mats.slice(1);
 
     this.cells = [];
+
+    // first pass: sample broad + detail noise, then stretch the row to full height range
+    var raw = [], det = [], mn = 1e9, mx = -1e9;
     for (var x = 0; x < this.cols; x++) {
-      var v = fbm(noise, x * 0.16 + 3, 7.5);
-      var ridge = 1 - Math.abs(fbm(noise, x * 0.07 + 11, 3));
-      var h = 3 + Math.round(((v * 0.5 + 0.5) * 3.4 + ridge * 2.2));
-      h = Math.max(3, Math.min(9, h));
+      var rv = fbm(noise, x * 0.11 + 3, 7.5);
+      var dv = fbm(noise, x * 0.31 + 11, 2.5);
+      raw.push(rv);
+      det.push(dv);
+      if (rv < mn) mn = rv;
+      if (rv > mx) mx = rv;
+    }
+    var span = Math.max(0.0001, mx - mn);
+
+    for (var x2 = 0; x2 < this.cols; x2++) {
+      var n = (raw[x2] - mn) / span;
+      var dn = (det[x2] + 1) / 2;
+      var h = 2 + Math.round(Math.pow(n, 1.25) * 8 + dn * 3);
+      h = Math.max(3, Math.min(12, h));
 
       var layers = [];
       for (var l = 0; l < h; l++) layers.push(base.meta.id);
 
-      var hn = (h - 3) / 6;
+      var hn = (h - 3) / 9;
       for (var m = 0; m < extras.length; m++) {
         var mat = extras[m];
-        var mask = fbm(mat.fn, x * 0.4 + 4, 2.5) * 0.5 + 0.5;
+        var mask = fbm(mat.fn, x2 * 0.4 + 4, 2.5) * 0.5 + 0.5;
         var aff = 1 - Math.abs(hn - mat.pref);
         var chance = mat.w * (0.2 + 0.8 * aff);
         if (mask < chance) {
           layers.unshift(mat.meta.id);
-          if (mask < chance * 0.4 && layers.length < 12) layers.unshift(mat.meta.id);
+          if (mask < chance * 0.4 && layers.length < 16) layers.unshift(mat.meta.id);
         }
       }
       this.cells.push(layers);
