@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 
-const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
+const PROJECT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
+const ROOT = process.argv[3] ? path.resolve(PROJECT, process.argv[3]) : PROJECT;
 const PORT = Number(process.argv[2] || process.env.PORT || 5173);
 
 const MIME = {
@@ -30,7 +31,12 @@ const server = http.createServer((req, res) => {
   try {
     const parsed = new URL(req.url, 'http://localhost');
     let pathname = decodeURIComponent(parsed.pathname);
-    if (pathname === '/' || pathname === '/web') {
+    if (pathname === '/web') {
+      res.writeHead(302, { location: '/web/' });
+      res.end();
+      return;
+    }
+    if (pathname === '/' && fs.existsSync(path.join(ROOT, 'web', 'index.html'))) {
       res.writeHead(302, { location: '/web/' });
       res.end();
       return;

@@ -10,3 +10,6 @@ node_modules/
 # local captures & scratch
 captures/
 .hermes/
+
+# generated deploy bundle (npm run build)
+public/

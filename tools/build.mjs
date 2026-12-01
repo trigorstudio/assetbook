@@ -215,8 +215,40 @@ const tags = effects
 html = html.slice(0, i0 + START.length) + '\n    ' + tags + '\n    ' + html.slice(i1);
 fs.writeFileSync(INDEX, html);
 
+/* --------------------------- deploy bundle -------------------------------- */
+const PUBLIC = path.join(ROOT, 'public');
+fs.rmSync(PUBLIC, { recursive: true, force: true });
+fs.mkdirSync(PUBLIC, { recursive: true });
+
+const copyDir = (src, dest) => {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const from = path.join(src, entry.name);
+    const to = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDir(from, to);
+    else fs.copyFileSync(from, to);
+  }
+};
+
+// gallery at the root of the bundle, assets next to it: all ../assets links resolve
+copyDir(WEB, PUBLIC);
+copyDir(path.join(ROOT, 'assets'), path.join(PUBLIC, 'assets'));
+for (const file of ['README.md', 'llms.txt', 'LICENSE']) {
+  const src = path.join(ROOT, file);
+  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(PUBLIC, file));
+}
+let bundleFiles = 0;
+const countFiles = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) countFiles(path.join(dir, entry.name));
+    else bundleFiles++;
+  }
+};
+countFiles(PUBLIC);
+
 console.log(`✓ ${stats.effects} effets dans ${stats.categories} catégories — ${stats.totalDuration}s`);
 console.log(`  manifest : web/data/manifest.js`);
 console.log(`  catalogue: assets/effects/2d/CATALOG.md`);
 console.log(`  index    : ${effects.length} balises <script> injectées`);
+console.log(`  bundle   : public/ (${bundleFiles} fichiers, prêt pour Vercel)`);
 for (const w of warnings) console.log('  ! ' + w);

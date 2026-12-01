@@ -1,116 +1,170 @@
-# SPELLBOOK — assets & effets 2D pour jeux vibe-codés
+# SPELLBOOK
 
-![Aperçu du catalogue](docs/preview.png)
+**Canvas 2D VFX for vibe-coded games — and for the agents writing them.**
 
-Bibliothèque d'effets **Canvas 2D** pour RPG, consultable dans une web app locale et utilisable
-telle quelle par un humain ou un agent. Un effet = un dossier = un fichier JS autonome.
+![The catalogue](docs/preview.png)
 
-```
-gameasset/
-├─ assets/
-│  ├─ effects/2d/
-│  │  ├─ categories.json          # catégories, couleurs de filtre, ordre
-│  │  ├─ CATALOG.md               # catalogue généré (lisible par un agent)
-│  │  ├─ combat/  weapons/  fire/  ice/  lightning/  holy/  ...
-│  │  │  └─ <slug>/
-│  │  │     ├─ meta.json          # carte + paramètres (couleurs, impacts, son)
-│  │  │     └─ <slug>.js          # implémentation, stage 320×180
-│  └─ fonts/
-├─ web/                           # l'app (HTML/CSS/JS, zéro dépendance)
-│  ├─ index.html · css/app.css · js/{core,app,sfx}.js
-│  ├─ qa.html                     # planche de contrôle (3 frames par effet)
-│  └─ data/manifest.js            # généré par le build
-├─ tools/build.mjs                # validation + manifest + CATALOG + injection <script>
-└─ tools/serve.mjs                # serveur statique local
-```
+SPELLBOOK is a zero-dependency effects library plus a local gallery. Every effect is one folder,
+one `meta.json`, and one JS file that draws itself on a 320×180 stage. Browse them with live
+previews, retune the two colours, inspect the impact timeline, then drop the file into your game.
 
-## Lancer
+## Why
+
+- **38 effects, 9 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
+  dark, nature, chaos.
+- **Agent-readable** — a JSON manifest and an effect contract an LLM can follow without opening
+  a canvas.
+- **Playable parameters** — two hex colours per effect, hit count, random spread *and* starting
+  rotation, an optional damage-text preview, synthesized SFX.
+- **Engine-friendly events** — every effect publishes its impact times and positions
+  (`onImpact`, `impacts()`), so the game can spawn damage numbers, hitstop or audio on the exact
+  frame.
+
+## Quick start
 
 ```bash
-npm run build     # node tools/build.mjs
-npm start         # http://localhost:5173
-npm run dev       # build puis serve
+npm run build   # validate effects, write manifest + catalog, bundle public/
+npm start       # http://localhost:5173
 ```
 
-Le site fonctionne aussi en `file://` (aucun module ES, aucun fetch).
+There is no install step: no runtime dependencies. Any static server works, and the gallery also
+runs from `file://` as long as the folder layout is preserved.
 
-## Un effet, côté moteur
+## Gallery
 
-```js
-const meta = {
-  id: 'dagger-throw',
-  duration: 0.72,
-  blend: 'lighter',
-  colors: { primary: '#cfd8e6', secondary: '#ffe6b0' },
-  impact: { times: [0.62] },      // 0→1 dans la passe
-};
+- Search, category filters, sort, favourites (localStorage).
+- Live canvas previews driven by a single rAF; only visible cards animate.
+- Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
+  SFX toggle, integration snippet, deep link `#/fx/<id>`.
+- `web/qa.html?cat=combat&t=0.2,0.45,0.7` renders a contact sheet of every effect at three
+  frames — useful when tuning a batch.
 
-const fx = EffectLab.player(canvas, meta, {
-  colors: ['#cfd8e6', '#ffe6b0'], // 2 codes max, teinte tout l'effet
-  hits: 1,                        // répète l'effet N fois (multi-coups)
-  spread: 0,                      // dispersion des coups en px (stage)
-  damage: false,                  // le moteur gère son propre damage text
-  loop: true,
-});
+## Repository layout
 
-fx.onImpact(({ index, time, x, y }) => {
-  // time en secondes, x/y dans le stage 320×180
-  spawnDamageText(x, y, rollDamage());
-  playSfx('hit');
-});
-
-fx.play();
-fx.impacts();   // [{ index, time, x, y, value }] — planning complet
+```
+assets/effects/2d/
+  categories.json          # category order, labels, colours
+  CATALOG.md               # generated table: colours, impact times, sfx, file paths
+  <category>/<slug>/
+    meta.json              # card + parameters
+    <slug>.js              # implementation
+web/                       # the gallery (static, no framework)
+  js/core.js               # stage, palette, player, impact schedule
+  js/app.js                # UI
+  js/sfx.js                # WebAudio synth bank
+tools/build.mjs            # validate + manifest + catalog + public/ bundle
+tools/serve.mjs            # local server
 ```
 
-### Paramètres (humains + agents)
+## Effect contract
 
-| Champ `meta` | Type | Rôle |
-| --- | --- | --- |
-| `colors.primary` | hex | Couleur principale. Repeint toutes les couleurs chaudes/froides de l'effet en gardant les contrastes. |
-| `colors.secondary` | hex | Couleur des hautes lumières / accents. |
-| `impact.times` | `number[]` | Moments d'impact normalisés (0→1) dans une passe. Plusieurs valeurs = plusieurs impacts (ex. `[0.12, 0.28, 0.44]`). |
-| `impact.count` | 1–16 | Nombre de coups par défaut (le slider de la fiche). |
-| `impact.spread` | 0–120 | Dispersion max des positions **et de la rotation de départ** des coups (px du stage, ±37° à 70 px). |
-| `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `dark`, `nature`, `utility`, `ambient`. Synthétisé en WebAudio, aucun fichier audio. |
+`meta.json`:
 
-Les couleurs ne sont **pas** un filtre CSS : chaque appel de dessin est repeint dans la palette en
-conservant la luminance d'origine (`recolor()` dans `web/js/core.js`).
+```json
+{
+  "id": "slash-arc",
+  "name": "Slash Arc",
+  "category": "combat",
+  "tags": ["slash", "sword", "melee"],
+  "description": "…",
+  "duration": 0.45,
+  "blend": "lighter",
+  "colors": { "primary": "#ff7a2a", "secondary": "#ffe6c2" },
+  "impact": { "times": [0.34], "count": 1, "spread": 0 },
+  "sfx": "slash"
+}
+```
 
-### Format d'un effet
+`<slug>.js`:
 
 ```js
-window.EffectLab.register('mon-effet', function (w, h, fx) {
-  // build : rng seedé, particules, palette
+EffectLab.register('slash-arc', function (w, h, fx) {
+  var cx = w / 2, cy = h * 1.18;
   return {
-    draw: function (ctx, t /* 0→1 */, time) {
-      fx.bladeArc(ctx, 160, 210, 130, -2.3, -0.9, 14, 1.2, '#ff9a4a', 0.6);
+    draw: function (ctx, t) {
+      fx.bladeArc(ctx, cx, cy, 140, -2.3, -0.85, 14, 1.2, '#ff9c4a', 0.8);
     }
   };
 });
 ```
 
-Règles :
+Rules:
 
-- stage logique **320×180**, `t` normalisé, dessin **pur en `t`** (pas d'état intégré frame par frame) ;
-- la durée vit uniquement dans `meta.json` ;
-- helpers : `glow blob ring spark star shine crescent wedge poly bladeArc streak bolt motion` ;
-- les couleurs littérales passent par les helpers pour être thémables.
+- The stage is always 320×180; `w`/`h` are those values.
+- `t` is normalized 0→1 over `duration`.
+- `draw` is a pure function of `t` — no per-frame state — so previews can loop, scrub and freeze.
+- Colours go through the `fx.*` helpers so the palette can repaint them.
 
-## Ajouter un effet
+### Parameters
 
-1. `assets/effects/2d/<catégorie>/<slug>/meta.json` (id = nom du dossier).
-2. `<slug>.js` avec `EffectLab.register('<slug>', …)`.
-3. `npm run build` : validation, manifest, CATALOG, balises `<script>`.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `colors.primary` | hex | Main hue. Re-tints every drawing call while keeping relative luminance. |
+| `colors.secondary` | hex | Highlights and accents (brightest layers). |
+| `impact.times` | `number[]` | Normalized impact moments; several values = several hits. |
+| `impact.count` | 1–16 | Default number of repetitions ("hits"). |
+| `impact.spread` | 0–120 | Max positional scatter (px) and starting rotation of each hit. |
+| `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `dark`, `nature`, `utility`, `ambient`. |
 
-## Sons
+## Runtime
 
-`web/js/sfx.js` synthétise un bruitage par type via WebAudio (oscillateurs + bruit filtré).
-Toggle « ♪ Son » dans la fiche, **coupé par défaut** (pas d'autoplay). Désactivable globalement :
+```js
+const fx = EffectLab.player(canvas, meta, {
+  colors: ['#ff7a2a', '#ffe6c2'],
+  hits: 9,        // nine-hit flurry
+  spread: 62,     // scattered positions and rotation
+  damage: false,  // the engine owns damage numbers
+  loop: true,
+  bg: 'night'
+});
+
+fx.onImpact(({ index, time, x, y, angle, value }) => {
+  // time in seconds, x/y in stage coordinates
+  spawnDamageText(x, y, value);
+  playSfx('hit');
+  hitstop(40);
+});
+
+fx.play();
+fx.impacts(); // full schedule: [{ index, time, x, y, angle, value }]
+
+fx.setColors('#38ff7a', '#eaffd0');
+fx.setHits(3);
+fx.setSpread(40);
+```
+
+`damage: true` draws sample damage numbers at each impact (gallery preview only). For engine
+use, keep it `false` and react to `onImpact`.
+
+### Helper reference
+
+`glow`, `blob`, `ring`, `spark`, `star`, `shine`, `crescent`, `wedge`, `poly`, `bladeArc`,
+`streak`, `bolt`, `motion`, `streakPoint` — all take the canvas context first. They accept hex
+colours and are palette-aware.
+
+## Sounds
+
+`web/js/sfx.js` synthesizes one-shots with WebAudio (oscillators + filtered noise), so there are
+no audio files to ship. The gallery's "♪ Son" toggle is off by default. To mute everywhere:
 `EffectLabSFX.setMuted(true)`.
 
-## QA
+## Deploy
 
-`web/qa.html?cat=combat&t=0.15,0.35,0.55` rend une planche de contrôle (3 frames par effet).
-Les canvas figés ne sont pas composités par un navigateur headless : la page entretient un
-`requestAnimationFrame` de repaint, à garder pour toute capture automatisée.
+`vercel.json` sets `buildCommand: npm run build` and `outputDirectory: public`. The build
+assembles a self-contained bundle in `public/` (gallery at the root, assets next to it), so no
+rewrite rules are needed.
+
+Any static host works too: publish `public/`.
+
+## Adding an effect
+
+1. Create `assets/effects/2d/<category>/<slug>/meta.json` (the folder name is the id).
+2. Add `<slug>.js` calling `EffectLab.register('<slug>', …)`.
+3. Run `npm run build` — validation, manifest, catalog, script tags and the public bundle.
+
+The build fails on an unknown category or sfx, invalid hex colours, impact times outside 0–1,
+missing files, or a JS file that does not register its own id.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
