@@ -386,21 +386,40 @@
         break;
 
       case 'chest':
-        for (var cy2 = 0; cy2 < PX; cy2++) {
-          var crow = [base, shade(base, 0.94)][(cy2 / 4 | 0) % 2];
-          for (var cx2 = 0; cx2 < PX; cx2++) px(cx2, cy2, jitter(crow, rnd, 6));
-        }
         if (top) {
           flat(base);
         } else {
+          // three vertical boards
+          for (var cx2 = 0; cx2 < PX; cx2++) {
+            var board = (cx2 < 5 || cx2 > 10) ? base : shade(base, 0.97);
+            for (var cy2 = 0; cy2 < PX; cy2++) px(cx2, cy2, jitter(board, rnd, 6));
+          }
+          for (var seam = 0; seam < PX; seam++) {
+            px(5, seam, shade(dark, 0.9));
+            px(10, seam, shade(dark, 0.9));
+          }
+          // dark rim
+          g.fillStyle = shade(dark, 0.82);
+          g.fillRect(0, 0, PX, 1);
+          g.fillRect(0, 15, PX, 1);
+          g.fillRect(0, 0, 1, PX);
+          g.fillRect(15, 0, 1, PX);
+          // iron band across the lid seam
+          g.fillStyle = '#565a64';
+          g.fillRect(1, 3, 14, 2);
+          g.fillStyle = '#8b909c';
+          g.fillRect(1, 3, 14, 1);
+          g.fillStyle = shade(dark, 0.75);
+          g.fillRect(1, 5, 14, 1);
+          // brass latch
+          g.fillStyle = shade(accent, 0.85);
+          g.fillRect(7, 4, 2, 5);
           g.fillStyle = accent;
-          g.fillRect(0, 6, PX, 3);
-          g.fillStyle = shade(accent, 0.65);
-          g.fillRect(0, 6, PX, 1);
-          g.fillStyle = '#f2e2a0';
-          g.fillRect(7, 6, 2, 4);
-          g.fillStyle = shade(dark, 0.8);
-          g.fillRect(7, 7, 2, 1);
+          g.fillRect(7, 4, 2, 1);
+          g.fillStyle = '#3a2a12';
+          g.fillRect(7, 6, 2, 1);
+          g.fillStyle = shade(dark, 0.85);
+          g.fillRect(6, 8, 4, 1);
         }
         break;
 

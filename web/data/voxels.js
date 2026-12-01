@@ -253,10 +253,10 @@ window.VOXEL_MANIFEST = {
       ],
       "description": "Wooden chest with an iron band and latch.",
       "palette": {
-        "base": "#a5743f",
-        "shade": "#7f5528",
-        "light": "#c08a4d",
-        "accent": "#e0c060"
+        "base": "#b07b45",
+        "shade": "#7d5527",
+        "light": "#cf9a5e",
+        "accent": "#e8c860"
       },
       "stage": "320x180",
       "texture": "16x16",

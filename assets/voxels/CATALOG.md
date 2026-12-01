@@ -15,7 +15,7 @@
 | **Bookshelf** — Wood shelves packed with colourful spines. | `bookshelf` | books | `#b08a57` `#8a6a3f` `#c9a26a` | furniture, books, enchant | `assets/voxels/bookshelf/meta.json` |
 | **Bricks** — Fired clay courses, the village mason's choice. | `bricks` | bricks | `#a5583f` `#7f3f2d` `#c07a5a` | build, clay, village | `assets/voxels/bricks/meta.json` |
 | **Calcite** — Chalky white stone for bright builds. | `calcite` | noise | `#d9d9d4` `#b8b8b2` `#f0f0ea` | terrain, white, stone | `assets/voxels/calcite/meta.json` |
-| **Chest** — Wooden chest with an iron band and latch. | `chest` | chest | `#a5743f` `#7f5528` `#c08a4d` | furniture, storage, wood | `assets/voxels/chest/meta.json` |
+| **Chest** — Wooden chest with an iron band and latch. | `chest` | chest | `#b07b45` `#7d5527` `#cf9a5e` | furniture, storage, wood | `assets/voxels/chest/meta.json` |
 | **Chlorophyte Ore** — Living green ore that grows in the jungle. | `chlorophyte` | ore | `#3f7a4a` `#2a5a34` `#5fa86a` | terraria, ore, jungle | `assets/voxels/chlorophyte/meta.json` |
 | **Clay** — Smooth blue-grey clay dug from river beds. | `clay` | noise | `#a4a8b8` `#828695` `#c0c4d2` | terrain, river, clay | `assets/voxels/clay/meta.json` |
 | **Coal Ore** — Dark seams in stone, the first fuel of a new save. | `coal-ore` | ore | `#8f9499` `#6f7478` `#a9adb1` | ore, fuel, underground | `assets/voxels/coal-ore/meta.json` |
