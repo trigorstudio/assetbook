@@ -8,7 +8,7 @@ ASSET BOOK is a zero-dependency effects library plus a local gallery. Every effe
 one `meta.json`, and one JS file that draws itself on a 320×180 stage. Browse them with live
 previews, retune the two colours, inspect the impact timeline, then drop the file into your game.
 
-**[Open the live gallery →](https://vfxspellbook-iota.vercel.app/)** · **[Source on GitHub](https://github.com/trigortech/assetbook)**
+**[Open the live gallery →](https://vfxspellbook-iota.vercel.app/)** · **[Source on GitHub](https://github.com/trigorstudio/assetbook)**
 
 ## Why
 
