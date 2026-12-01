@@ -203,8 +203,9 @@ with sliders for **floors, width, depth and detail**, plus *New version* and *Re
 
 A **Simple / Complex layout** toggle switches the generator. *Simple* is one rectangular building.
 *Complex layout* grows the **same building** into several overlapping rectangles — wings with
-different floor counts, welded by a shared plinth, with windows, doors, crenellations, corner
-turrets (castle) or parapets and antennas (tower). No terrain, trees or voxel ground: just the
+different floor counts, welded by a shared plinth, with windows and doors. Castles add crenellations
+and corner turrets, towers add parapets and antennas, and temples get a full colonnade — stylobate,
+columns and entablature — on every wing. No terrain, trees or voxel ground: just the
 building unfolded into a bigger footprint.
 
 The generators assemble coherent module sets, so elements always belong together: castles place

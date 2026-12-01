@@ -669,7 +669,7 @@
       mods.push(cand);
     }
 
-    var windows = 0, turrets = 0;
+    var windows = 0, turrets = 0, columns = 0;
 
     function windowsOn(x, y, z, w, h, rows, cols, color) {
       var ww = w / (cols * 2.3), hh = h / (rows * 2.8);
@@ -687,8 +687,12 @@
       var H = mod.floors * floorH;
       var wall = shade(pal.stone, 0.96 + rnd() * 0.08);
 
-      // plinth welds the rectangles together
-      box(m, mod.x - 0.12, 0, mod.z - 0.12, mod.w + 0.24, 0.35, mod.d + 0.24, pal.stone2);
+      // plinth welds the rectangles together (wider stylobate for the temple)
+      if (type === 'temple') {
+        box(m, mod.x - 1.2, 0, mod.z - 1.2, mod.w + 2.4, 0.35, mod.d + 2.4, pal.stone2);
+      } else {
+        box(m, mod.x - 0.12, 0, mod.z - 0.12, mod.w + 0.24, 0.35, mod.d + 0.24, pal.stone2);
+      }
 
       // body
       box(m, mod.x, 0.35, mod.z, mod.w, H, mod.d, wall);
@@ -702,13 +706,36 @@
         box(m, mod.x - 0.09, 1.3, mod.z + 0.25, 0.08, 0.6, mod.d * 0.28, '#a3c9d6');
       }
 
+      // temple: colonnade dresses every wing
+      if (type === 'temple') {
+        var gap = 1.7;
+        var nxT = Math.max(2, Math.round((mod.w + 1.2) / gap));
+        var nzT = Math.max(2, Math.round((mod.d + 1.2) / gap));
+        for (var ci = 0; ci < nxT; ci++) {
+          var cxp = mod.x - 1.0 + (ci / Math.max(1, nxT - 1)) * (mod.w + 2.0);
+          [mod.z - 1.0, mod.z + mod.d + 1.0].forEach(function (czp) {
+            box(m, cxp - 0.15, 0.35, czp - 0.15, 0.3, H, 0.3, pal.stone);
+            box(m, cxp - 0.22, 0.35 + H - 0.16, czp - 0.22, 0.44, 0.18, 0.44, pal.trim);
+            columns++;
+          });
+        }
+        for (var cj = 1; cj < nzT - 1; cj++) {
+          var czp2 = mod.z - 1.0 + (cj / Math.max(1, nzT - 1)) * (mod.d + 2.0);
+          [mod.x - 1.0, mod.x + mod.w + 1.0].forEach(function (cxp2) {
+            box(m, cxp2 - 0.15, 0.35, czp2 - 0.15, 0.3, H, 0.3, pal.stone);
+            box(m, cxp2 - 0.22, 0.35 + H - 0.16, czp2 - 0.22, 0.44, 0.18, 0.44, pal.trim);
+            columns++;
+          });
+        }
+        box(m, mod.x - 1.1, 0.35 + H, mod.z - 1.1, mod.w + 2.2, 0.5, mod.d + 2.2, pal.trim);
+      }
+
       var topY = 0.35 + H;
 
       if (type === 'house') {
         gable(m, mod.x - 0.45, topY, mod.z - 0.4, mod.w + 0.9, mod.d + 0.8, 1.1 + mod.w * 0.08, pal.roof);
       } else if (type === 'temple') {
-        box(m, mod.x - 0.3, topY, mod.z - 0.3, mod.w + 0.6, 0.45, mod.d + 0.6, pal.trim);
-        gable(m, mod.x - 0.45, topY + 0.45, mod.z - 0.35, mod.w + 0.9, mod.d + 0.7, 1.0 + mod.w * 0.05, pal.roof);
+        gable(m, mod.x - 1.25, topY + 0.5, mod.z - 1.15, mod.w + 2.5, mod.d + 2.3, 1.2 + mod.w * 0.05, pal.roof);
       } else {
         box(m, mod.x - 0.15, topY, mod.z - 0.15, mod.w + 0.3, 0.28, mod.d + 0.3, pal.roof);
         // crenellations for the castle, parapet + antenna for the tower
@@ -734,7 +761,7 @@
     // door on the module that reaches furthest south
     var front = mods[0];
     mods.forEach(function (mod) { if (mod.z + mod.d > front.z + front.d) front = mod; });
-    var doorZ = front.z + front.d;
+    var doorZ = front.z + front.d + (type === 'temple' ? 1.15 : 0);
     var doorX = front.x + front.w / 2;
     box(m, doorX - 0.7, 0.35, doorZ + 0.01, 1.4, 2.2, 0.12, '#5d4226');
     box(m, doorX - 1.0, 0, doorZ + 0.2, 2.0, 0.18, 0.9, pal.trim);
@@ -750,7 +777,7 @@
       kind: 'complex',
       kindName: kindName,
       viewPitch: 0.4,
-      elements: { modules: mods.length, windows: windows, turrets: turrets, door: 1 }
+      elements: { modules: mods.length, windows: windows, columns: columns, turrets: turrets, door: 1 }
     };
   }
 
