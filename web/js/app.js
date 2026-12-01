@@ -45,7 +45,6 @@
   var catMap = new Map(CATS.map(function (c) { return [c.key, c]; }));
   var effectMap = new Map(EFFECTS.map(function (e) { return [e.id, e]; }));
 
-  var prefersStill = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LANG = store('assetbook:lang') || 'en';
   I18N.set(LANG);
 
@@ -57,7 +56,7 @@
 
   var state = {
     q: '',
-    motion: store('assetbook:motion') !== '0' && !prefersStill,
+    motion: true,
     favs: new Set(sessionGet('assetbook:favs', [])),
     bg: store('assetbook:bg') || 'night',
     damage: store('assetbook:damage') !== '0',
@@ -828,7 +827,6 @@
 
   function applyMotion() {
     motionBtn.setAttribute('aria-checked', String(state.motion));
-    store('assetbook:motion', state.motion ? '1' : '0');
     players.forEach(function (p, id) {
       if (state.motion) {
         if (inView.has(id) && !drawer.open) p.play();
