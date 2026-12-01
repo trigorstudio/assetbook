@@ -598,8 +598,12 @@
     var pt = this.phaseT;
     if (!this.started) {
       // preview mode: start -> 3 loops -> end, driven by t
+      var mode = this.opts.phaseMode || 'full';
       var p = this.t * this.meta.duration;
-      if (p < st.start) {
+      if (mode === 'start' || mode === 'loop' || mode === 'end') {
+        phase = mode;
+        pt = this.t;
+      } else if (p < st.start) {
         phase = 'start';
         pt = st.start ? p / st.start : 1;
       } else if (p < st.start + st.loop * 3) {

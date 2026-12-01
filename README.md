@@ -42,7 +42,8 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
-  SFX toggle, integration snippet, deep link `#/fx/<id>`.
+  SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
+  End preview picker.
 - `web/qa.html?cat=combat&t=0.2,0.45,0.7` renders a contact sheet of every effect at three
   frames — useful when tuning a batch.
 

@@ -76,7 +76,7 @@
   var players = new Map();
   var inView = new Set();
   var cards = new Map();
-  var drawer = { open: false, effect: null, player: null, lastFocus: null };
+  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full' };
 
   var grid = $('#grid');
   var emptyEl = $('#empty');
@@ -620,6 +620,13 @@
     $('#d-code').textContent = snippet(e);
     $('#d-path').textContent = e.path + '/';
 
+    var isStatus = !!e.status;
+    $('#d-phases-wrap').hidden = !isStatus;
+    drawer.phase = 'full';
+    $$('#d-phases button').forEach(function (b) {
+      b.classList.toggle('is-on', b.dataset.phase === 'full');
+    });
+
     var speed = $('#d-speed');
     speed.value = String(Number(store('assetbook:speed') || 1));
     $('#v-speed').textContent = speed.value + '×';
@@ -655,7 +662,8 @@
       colors: [colA, colB],
       hits: baseHits,
       spread: baseSpread,
-      damage: state.damage
+      damage: state.damage,
+      phaseMode: isStatus ? drawer.phase : undefined
     });
     drawer.player.onImpact(function () {
       if (state.sound && window.EffectLabSFX) window.EffectLabSFX.play(e.sfx || 'impact');
@@ -830,6 +838,20 @@
 
   $('#d-replay').addEventListener('click', function () {
     if (drawer.player) { drawer.player.play(); drawer.player.render(); }
+  });
+
+  $$('#d-phases button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!drawer.player || !drawer.player.status) return;
+      drawer.phase = b.dataset.phase;
+      $$('#d-phases button').forEach(function (x) {
+        x.classList.toggle('is-on', x === b);
+      });
+      drawer.player.opts.phaseMode = drawer.phase;
+      drawer.player.opts.gap = drawer.phase === 'full' ? 0.55 : 0;
+      drawer.player.play();
+      drawer.player.render();
+    });
   });
 
   $('#d-loop').addEventListener('click', function () {
