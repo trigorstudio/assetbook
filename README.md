@@ -171,7 +171,7 @@ in Voxel mode blocks render as isometric cubes with per-face shading; in Sprite 
 flat pixel sprites. Clicking a block opens a drawer with a small **Perlin-noise side-view biome**
 built entirely from that block, with a reroll button.
 
-The **Composer** button mixes several blocks into one scene. Each block gets a *Presence* slider
+The **Preview** button mixes several blocks into one scene. Each block gets a *Presence* slider
 (how much of it appears) and a *Low / High* slider that pushes it toward the bottom layers or the
 top of the terrain. The first row builds the terrain, the rows below **add patches on top of it**
 (drag rows to restack). In Voxel mode the scene is isometric; in Sprite mode it is a **2D side-view
