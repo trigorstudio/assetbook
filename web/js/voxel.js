@@ -801,7 +801,8 @@
         var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
         var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
         var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
-        var h = 1 + Math.round((v * 0.5 + 0.5) * 2.2 + ridge * 1.6 * edge);
+        // one solid base layer: the rim is always exactly 1 block tall
+        var h = 1 + Math.round(((v * 0.5 + 0.5) * 2.2 + ridge * 1.6) * edge);
         row.push(Math.max(1, Math.min(5, h)));
       }
       this.heights.push(row);
