@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T10:24:22.174Z",
+  "generatedAt": "2026-12-01T10:39:21.132Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -1641,8 +1641,8 @@ window.EFFECT_MANIFEST = {
         "times": [
           {
             "t": 0.42,
-            "x": 0.9,
-            "y": 0.68
+            "x": 0.6,
+            "y": 0.37
           }
         ],
         "count": 1,
