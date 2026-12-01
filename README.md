@@ -113,7 +113,7 @@ Rules:
 | `impact.count` | 1–16 | Default number of repetitions ("hits"). |
 | `impact.spread` | 0–120 | Max positional scatter (px) and starting rotation of each hit. |
 | `status` | `{start, loop, end}` | Status effects only: seconds for each state. `duration` must be ≥ start + 3 × loop + end. |
-| `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `dark`, `nature`, `utility`, `ambient`. |
+| `sfx` | enum | `slash`, `impact`, `weapon`, `fire`, `ice`, `thunder`, `holy`, `heal`, `dark`, `nature`, `utility`, `ambient`. |
 
 ## Runtime
 
@@ -197,7 +197,7 @@ colours and are palette-aware.
 
 ## Sounds
 
-`web/js/sfx.js` synthesizes one-shots with WebAudio (oscillators + filtered noise), so there are
+`web/js/sfx.js` synthesizes one-shots with WebAudio (oscillator chords, melodies, filtered noise and a generated reverb), so there are
 no audio files to ship. The gallery's "♪ Son" toggle is off by default. To mute everywhere:
 `EffectLabSFX.setMuted(true)`.
 

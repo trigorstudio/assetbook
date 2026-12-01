@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-01T11:39:05.287Z",
+  "generatedAt": "2026-12-01T11:41:51.621Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -783,7 +783,7 @@ window.EFFECT_MANIFEST = {
         "spread": 0
       },
       "status": null,
-      "sfx": "fire",
+      "sfx": "heal",
       "engine": "canvas2d",
       "stage": "320x180",
       "path": "assets/effects/2d/fire/phoenix-mend",
@@ -1687,7 +1687,7 @@ window.EFFECT_MANIFEST = {
         "spread": 0
       },
       "status": null,
-      "sfx": "nature",
+      "sfx": "heal",
       "engine": "canvas2d",
       "stage": "320x180",
       "path": "assets/effects/2d/nature/regrowth",

@@ -41,7 +41,7 @@ Boules de feu, explosions, braises
 | **Flame Ring** — Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol. | `flame-ring` | 0.95s | `#ff6a1a` `#ffcf6e` | 0.3 | fire | `assets/effects/2d/fire/flame-ring/flame-ring.js` |
 | **Explosion** — Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran. | `explosion` | 1.2s | `#ff5a14` `#ffd27a` | 0.04 | fire | `assets/effects/2d/fire/explosion/explosion.js` |
 | **Ember Storm** — Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact. | `ember-storm` | 2.4s | `#ff6a22` `#ffb45a` | — | ambient | `assets/effects/2d/fire/ember-storm/ember-storm.js` |
-| **Phoenix Mend** — A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame. | `phoenix-mend` | 1.25s | `#ff9a3c` `#ffe6b0` | 0.45 | fire | `assets/effects/2d/fire/phoenix-mend/phoenix-mend.js` |
+| **Phoenix Mend** — A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame. | `phoenix-mend` | 1.25s | `#ff9a3c` `#ffe6b0` | 0.45 | heal | `assets/effects/2d/fire/phoenix-mend/phoenix-mend.js` |
 
 ## Glace (4)
 
@@ -98,7 +98,7 @@ Poison, feuilles, lianes
 | **Leaf Swirl** — Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence. | `leaf-swirl` | 0.95s | `#8ad47e` `#eaffc0` | 0.42 | nature | `assets/effects/2d/nature/leaf-swirl/leaf-swirl.js` |
 | **Vine Burst** — Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines. | `vine-burst` | 0.95s | `#5fbf5a` `#d8ffb0` | 0.18 · 0.23 · 0.28 · 0.33 · 0.38 · 0.43 · 0.48 | nature | `assets/effects/2d/nature/vine-burst/vine-burst.js` |
 | **Thorn Whip** — Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature. | `thorn-whip` | 0.75s | `#7fae4a` `#e0ffb0` | 0.42 | nature | `assets/effects/2d/nature/thorn-whip/thorn-whip.js` |
-| **Regrowth** — A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence. | `regrowth` | 1.3s | `#6fe08a` `#eaffc0` | 0.45 | nature | `assets/effects/2d/nature/regrowth/regrowth.js` |
+| **Regrowth** — A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence. | `regrowth` | 1.3s | `#6fe08a` `#eaffc0` | 0.45 | heal | `assets/effects/2d/nature/regrowth/regrowth.js` |
 
 ## Chaos (3)
 

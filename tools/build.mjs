@@ -95,7 +95,7 @@ for (const cat of categories) {
       }
       if (typeof meta.duration !== 'number' || meta.duration <= 0) fail(`${where}: duration est requise pour un statut`);
     }
-    if (meta.sfx && !['slash', 'impact', 'weapon', 'fire', 'ice', 'thunder', 'holy', 'dark', 'nature', 'utility', 'ambient'].includes(meta.sfx)) {
+    if (meta.sfx && !['slash', 'impact', 'weapon', 'fire', 'ice', 'thunder', 'holy', 'heal', 'dark', 'nature', 'utility', 'ambient'].includes(meta.sfx)) {
       fail(`${where}: sfx inconnu "${meta.sfx}"`);
     }
     if (seen.has(meta.id)) fail(`${where}: id dupliqué`);
