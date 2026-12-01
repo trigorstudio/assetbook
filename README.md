@@ -195,46 +195,21 @@ generated at `web/data/voxels.js` (`window.VOXEL_MANIFEST`) and the human table 
 `streak`, `bolt`, `motion`, `streakPoint` — all take the canvas context first. They accept hex
 colours and are palette-aware.
 
-## 3D buildings
+## WFC world
 
-A third tab hosts four **procedural building generators**: Castle, Temple, House and Tower / Office.
-Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
-with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
+The 3D tab is a single card: **WFC City**. Clicking it opens a walkable viewer generated with wave
+function collapse, in the spirit of [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse).
 
-A **Simple / WFC city** toggle switches the generator. *Simple* is one rectangular building.
-*WFC city* runs a wave-function-collapse pass over **16 road module masks** (straight, corners, T,
-crossroads, dead ends) with connector matching, forces a main avenue, then builds a styled city:
+- **Infinite** mode streams chunks around the camera as you move; **Seed + size** pins a seed and
+  limits the world to an N×N chunk square.
+- Controls: **WASD / arrows** move, **drag** to orbit, **wheel** to zoom.
+- Each chunk collapses 16 road masks (straight, corner, T, cross, dead end) with N/E/S/W connector
+  matching; border cells are forced to through-roads so neighbouring chunks connect.
+- Blocks are filled with glass-banded towers, sidewalks, asphalt with lane dashes, curbs and
+  rooftop units.
 
-- raised sidewalks and curbs, asphalt with lane dashes, parked cars,
-- glass-banded towers with balconies, rooftop units and setbacks (tower),
-- crenellated stone blocks and turrets (castle), colonnades (temple), gabled cottages (house),
-- street lamps, planters, parks, and the occasional **footbridge** over a straight street.
-
-The generators assemble coherent module sets, so elements always belong together: castles place
-curtain walls between corner towers with a gate aligned to the approach path, temples stack platform
-tiers, a colonnade and a pediment roof, houses get a gable roof, chimney and garden path, towers
-stack window bands, balconies and a parapet. Paths, doors and props come from the same kit as the
-building they serve.
-
-
-### 3D source files
-
-Each generator also ships as an editable Blender scene and as per-portion GLB chunks:
-
-```
-3d/blend/<type>.blend          # castle, temple, house, tower
-2d/glb/<type>/<portion>.glb    # foundation, walls, roof, windows, towers, props, path
-tools/build3d_blend.py         # rebuilds both sets headlessly
-```
-
-Regenerate with:
-
-```
-blender --background --python tools/build3d_blend.py
-```
-
-Rendering lives in `web/js/build3d.js`: a painter's-algorithm Canvas 2D renderer with near-plane
-clipping, per-face lighting and a generated sky — no WebGL, no dependencies.
+Renderer: `web/js/world3d.js` — painter's-algorithm Canvas 2D with near-plane clipping, chunk cache
+and a 30 fps timer loop. No WebGL, no dependencies.
 
 ## Sounds
 

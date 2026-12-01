@@ -1089,3 +1089,15 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.seedrow { display: flex; gap: 8px; align-items: center; }
+.seedrow input {
+  flex: 1;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #111319;
+  color: var(--ink);
+  font: 500 12px var(--mono);
+}

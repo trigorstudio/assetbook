@@ -325,9 +325,9 @@
       if (window.BuildLab) window.BuildLab.setActive(false);
       if (window.VoxelLab) window.VoxelLab.setActive(true);
     } else if (three) {
-      $('#view-title').textContent = '3D buildings';
-      $('#view-sub').textContent = 'Procedural castles, temples, houses and towers — modular generators you can reroll and reshape.';
-      $('#rail-note').textContent = '4 generators · infinite variations';
+      $('#view-title').textContent = 'WFC world';
+      $('#view-sub').textContent = 'Walk an infinite city generated with wave function collapse — or pin a seed and a size.';
+      $('#rail-note').textContent = '1 world · infinite city';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.BuildLab) window.BuildLab.setActive(true);
