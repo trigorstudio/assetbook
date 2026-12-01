@@ -73,6 +73,14 @@
         }
       }
     }
+    // clean material: one flat surface with barely-visible grain
+    function flat(col) {
+      for (var y = 0; y < PX; y++) {
+        for (var x = 0; x < PX; x++) {
+          px(x, y, jitter(col, rnd, 4));
+        }
+      }
+    }
 
     g.clearRect(0, 0, PX, PX);
 
@@ -133,19 +141,7 @@
 
       case 'planks':
         if (top) {
-          // cut boards seen from above: perpendicular joints + frame
-          for (var vx = 0; vx < PX; vx++) {
-            var vtone = [base, shade(base, 0.95), shade(base, 1.04)][((vx / 4) | 0) % 3];
-            for (var vy = 0; vy < PX; vy++) px(vx, vy, jitter(vtone, rnd, 7));
-          }
-          for (var vx2 = 3; vx2 < PX; vx2 += 4) {
-            for (var vy2 = 0; vy2 < PX; vy2++) px(vx2, vy2, shade(dark, 0.92));
-          }
-          g.fillStyle = shade(dark, 0.82);
-          g.fillRect(0, 0, PX, 1);
-          g.fillRect(0, 15, PX, 1);
-          g.fillRect(0, 0, 1, PX);
-          g.fillRect(15, 0, 1, PX);
+          flat(base);
         } else {
           for (var py = 0; py < PX; py++) {
             var row = (py / 4) | 0;
@@ -322,16 +318,7 @@
 
       case 'books':
         if (top) {
-          for (var bty = 0; bty < PX; bty++) {
-            var btone = [base, shade(base, 0.94)][((bty / 4) | 0) % 2];
-            for (var btx = 0; btx < PX; btx++) px(btx, bty, jitter(btone, rnd, 7));
-          }
-          for (var bty2 = 3; bty2 < PX; bty2 += 4) {
-            for (var btx2 = 0; btx2 < PX; btx2++) px(btx2, bty2, shade(dark, 0.9));
-          }
-          g.fillStyle = shade(dark, 0.82);
-          g.fillRect(0, 0, PX, 1);
-          g.fillRect(0, 15, PX, 1);
+          flat(base);
         } else {
           g.fillStyle = shade(base, 0.9);
           g.fillRect(0, 0, PX, PX);
@@ -359,20 +346,7 @@
           for (var tx2 = 0; tx2 < PX; tx2++) px(tx2, ty2, jitter(trow, rnd, 6));
         }
         if (top) {
-          g.strokeStyle = shade(dark, 0.85);
-          g.lineWidth = 1;
-          g.strokeRect(2.5, 2.5, 11, 11);
-          g.beginPath();
-          g.moveTo(6.5, 2); g.lineTo(6.5, 13.5);
-          g.moveTo(10.5, 2); g.lineTo(10.5, 13.5);
-          g.moveTo(2.5, 6.5); g.lineTo(13.5, 6.5);
-          g.moveTo(2.5, 10.5); g.lineTo(13.5, 10.5);
-          g.stroke();
-          g.fillStyle = light;
-          px(3, 3, shade(light, 1.05));
-          px(12, 3, shade(light, 1.05));
-          px(3, 12, shade(light, 1.05));
-          px(12, 12, shade(light, 1.05));
+          flat(base);
         } else {
           // legs and cross-brace on the sides
           g.fillStyle = shade(dark, 0.82);
@@ -417,16 +391,7 @@
           for (var cx2 = 0; cx2 < PX; cx2++) px(cx2, cy2, jitter(crow, rnd, 6));
         }
         if (top) {
-          g.fillStyle = accent;
-          g.fillRect(0, 0, PX, 2);
-          g.fillRect(0, 14, PX, 2);
-          g.fillRect(0, 0, 2, PX);
-          g.fillRect(14, 0, 2, PX);
-          g.fillStyle = shade(accent, 0.65);
-          g.fillRect(7, 2, 2, 12);
-          g.fillStyle = shade(dark, 0.8);
-          g.fillRect(0, 0, PX, 1);
-          g.fillRect(7, 7, 2, 2);
+          flat(base);
         } else {
           g.fillStyle = accent;
           g.fillRect(0, 6, PX, 3);
