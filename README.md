@@ -201,13 +201,16 @@ A third tab hosts four **procedural building generators**: Castle, Temple, House
 Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
 with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
 
-A **Simple / Perlin + WFC** toggle switches the generator. *Simple* shows the building alone on a
-flat plate. *Perlin + WFC* turns the card into a **procedural level**, with no terrain heightmap:
+A **Simple / Carved level** toggle switches the generator. *Simple* shows the building alone on a
+flat plate. *Carved level* excavates a floor plan into a stone plate, with one template per building:
 
-- **Room level** (castle, temple) — BSP rooms and corridors, walls, pillars, torches and a south
-  entrance, laid out on a flat plan.
-- **Biome level** (house, tower) — Perlin-driven grass / sand / water / rock tiles, a path to the
-  map edge, trees, rocks, reeds and a central stone plaza.
+- **Temple** — sanctum, processional aisle, side chapels and column rows.
+- **Castle** — courtyard, walled keep, four corner towers and a gate corridor.
+- **House** — BSP rooms linked by corridors.
+- **Tower** — central shaft, ring corridor and four radial chambers.
+
+Walls, pillars, torches and a south entrance are generated automatically, and the camera switches to
+a top-down view.
 
 The generators assemble coherent module sets, so elements always belong together: castles place
 curtain walls between corner towers with a gate aligned to the approach path, temples stack platform
