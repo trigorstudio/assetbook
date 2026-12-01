@@ -201,13 +201,11 @@ A third tab hosts four **procedural building generators**: Castle, Temple, House
 Each card is a seeded variation; clicking it opens a live orbit view (drag to rotate, scroll to zoom)
 with sliders for **floors, width, depth and detail**, plus *New version* and *Reset*.
 
-A **Simple / Town level** toggle switches the generator. *Simple* shows the building alone on a
-flat plate. *Town level* grows a whole settlement on a raised Perlin plateau:
-
-- curtain wall with four corner towers and a south gate,
-- streets and 8–12 procedural houses with pitched roofs,
-- the selected landmark (castle keep, temple, house or tower) at the centre,
-- trees and a heightfield apron outside the walls.
+A **Simple / Complex layout** toggle switches the generator. *Simple* is one rectangular building.
+*Complex layout* grows the **same building** into several overlapping rectangles — wings with
+different floor counts, welded by a shared plinth, with windows, doors, crenellations, corner
+turrets (castle) or parapets and antennas (tower). No terrain, trees or voxel ground: just the
+building unfolded into a bigger footprint.
 
 The generators assemble coherent module sets, so elements always belong together: castles place
 curtain walls between corner towers with a gate aligned to the approach path, temples stack platform
