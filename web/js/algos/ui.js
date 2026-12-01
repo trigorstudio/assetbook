@@ -7,7 +7,9 @@
   var drawer = null, canvas = null;
   var active = null;
   var seed = 1337;
+  var seeds = {};
   var values = {};
+  var cards = {};
   var timer = null;
 
   function defaults(type) {
@@ -19,13 +21,18 @@
     return values[type.id];
   }
 
-  function renderTo(cv, type, w, h) {
+  function seedFor(type) {
+    if (seeds[type.id] === undefined) seeds[type.id] = 1337;
+    return seeds[type.id];
+  }
+
+  function renderTo(cv, type, w, h, useSeed) {
     cv.width = w;
     cv.height = h;
     var ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
-    try { type.render(ctx, w, h, defaults(type), seed); }
+    try { type.render(ctx, w, h, defaults(type), useSeed === undefined ? seedFor(type) : useSeed); }
     catch (err) {
       ctx.fillStyle = '#e05a4a';
       ctx.font = '12px monospace';
@@ -45,7 +52,9 @@
       '</div>' +
       '<div class="card__body"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
       '<p class="card__tags">' + type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p></div>';
-    renderTo(art.querySelector('canvas'), type, 320, 180);
+    var cv = art.querySelector('canvas');
+    cards[type.id] = cv;
+    renderTo(cv, type, 320, 180);
     art.addEventListener('click', function () { open(type); });
     art.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(type); }
@@ -100,7 +109,9 @@
   function open(type) {
     if (!drawer) return;
     active = type;
-    seed = Number((el('a-seed-input') || {}).value) || seed;
+    seed = seedFor(type);
+    var seedField = el('a-seed-input');
+    if (seedField) seedField.value = seed;
     el('a-name').textContent = type.name;
     el('a-id').textContent = type.id;
     el('a-desc').textContent = type.description;
@@ -123,17 +134,14 @@
   }
 
   function reroll() {
+    if (!active) return;
     seed = Math.floor(Math.random() * 1e6);
+    seeds[active.id] = seed;
     var input = el('a-seed-input');
     if (input) input.value = seed;
     draw();
-    // refresh card previews of the active algorithm
-    var current = values[active ? active.id : ''];
-    if (current) {
-      var grid = el('algo-grid');
-      if (grid) grid.innerHTML = '' ;
-      buildGrid();
-    }
+    var cv = cards[active.id];
+    if (cv) renderTo(cv, active, 320, 180);
   }
 
   function wire() {
@@ -153,8 +161,12 @@
     });
     var seedInput = el('a-seed-input');
     if (seedInput) seedInput.addEventListener('change', function () {
+      if (!active) return;
       seed = Number(seedInput.value) || 1337;
+      seeds[active.id] = seed;
       draw();
+      var cv = cards[active.id];
+      if (cv) renderTo(cv, active, 320, 180);
     });
 
     var full = el('a-full');
