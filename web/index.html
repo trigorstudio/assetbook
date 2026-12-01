@@ -243,6 +243,50 @@
   </div>
 </aside>
 
+<div class="scrim" id="vscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="vdrawer" aria-hidden="true" aria-labelledby="v-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="v-cat">VOXEL BIOME</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="v-prev" type="button" aria-label="Previous block" title="Previous block">←</button>
+      <button class="icon-btn" id="v-next" type="button" aria-label="Next block" title="Next block">→</button>
+      <button class="icon-btn" id="v-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="v-canvas" width="960" height="540" aria-label="Voxel biome preview"></canvas>
+    <div class="drawer__hud"><span>Perlin biome</span></div>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading">
+      <h2 id="v-name">—</h2>
+    </div>
+    <p class="mono dim" id="v-id">—</p>
+    <p class="drawer__desc" id="v-desc"></p>
+
+    <dl class="specs">
+      <div><dt>Texture</dt><dd>16 × 16</dd></div>
+      <div><dt>Pattern</dt><dd id="v-pattern">—</dd></div>
+      <div><dt>Tags</dt><dd id="v-tags">—</dd></div>
+      <div><dt>Palette</dt><dd class="mono" id="v-palette">—</dd></div>
+    </dl>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="v-reroll" type="button">New biome</button>
+      <a class="btn" id="v-meta" href="#" target="_blank" rel="noopener">Open meta.json</a>
+      <button class="btn" id="v-copy" type="button">Copy path</button>
+    </div>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="v-code"></code></pre>
+    </details>
+  </div>
+</aside>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/core.js"></script>

@@ -10,6 +10,9 @@
   var active = false;
   var raf = null;
   var last = 0;
+  var vopen = false;
+  var scene = null;
+  var vlastFocus = null;
 
   function hash(str) {
     var h = 2166136261;
@@ -398,6 +401,13 @@
       var p = new VPlayer(el.querySelector('canvas'), meta);
       p.render();
       cards.push(p);
+      el.addEventListener('click', function () { openVoxel(meta.id); });
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'Open ' + meta.name + ' biome preview');
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openVoxel(meta.id); }
+      });
     });
     var count = document.getElementById('voxel-count');
     if (count) count.textContent = blocks.length + ' blocks';
@@ -415,6 +425,10 @@
       for (var i = 0; i < cards.length; i++) {
         cards[i].time += dt;
         cards[i].render();
+      }
+      if (vopen && scene) {
+        scene.time += dt;
+        scene.render();
       }
     }
     raf = requestAnimationFrame(loop);
@@ -436,9 +450,283 @@
     }
   }
 
+  /* --------------------------------------------------------- biome scene -- */
+  function perlin(seed) {
+    var perm = [];
+    for (var i = 0; i < 256; i++) perm[i] = i;
+    var rnd = rng(seed);
+    for (var j = 255; j > 0; j--) {
+      var k = (rnd() * (j + 1)) | 0;
+      var tmp = perm[j]; perm[j] = perm[k]; perm[k] = tmp;
+    }
+    var p = new Uint8Array(512);
+    for (var m = 0; m < 512; m++) p[m] = perm[m & 255];
+
+    function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+    function lerp2(a, b, t) { return a + (b - a) * t; }
+    function grad(h, x, y) {
+      switch (h & 3) {
+        case 0: return x + y;
+        case 1: return -x + y;
+        case 2: return x - y;
+        default: return -x - y;
+      }
+    }
+
+    return function (x, y) {
+      var X = Math.floor(x) & 255, Y = Math.floor(y) & 255;
+      var xf = x - Math.floor(x), yf = y - Math.floor(y);
+      var u = fade(xf), v = fade(yf);
+      var aa = p[p[X] + Y], ab = p[p[X] + Y + 1], ba = p[p[X + 1] + Y], bb = p[p[X + 1] + Y + 1];
+      var x1 = lerp2(grad(aa, xf, yf), grad(ba, xf - 1, yf), u);
+      var x2 = lerp2(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u);
+      return lerp2(x1, x2, v);
+    };
+  }
+
+  function fbm(noise, x, y) {
+    var v = 0, amp = 0.5, f = 1;
+    for (var o = 0; o < 3; o++) {
+      v += noise(x * f, y * f) * amp;
+      f *= 2;
+      amp *= 0.5;
+    }
+    return v;
+  }
+
+  function Scene(canvas, meta, seed) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.meta = meta;
+    this.seed = seed;
+    this.scale = canvas.width / W;
+    this.time = 0;
+    this.n = 13;
+    this.faces = {
+      top: makeFace(meta, 'top'),
+      left: makeFace(meta, 'left'),
+      right: makeFace(meta, 'right')
+    };
+    if (meta.pattern === 'liquid') {
+      this.frames = { top: [], left: [], right: [] };
+      for (var f = 0; f < 4; f++) {
+        this.frames.top.push(makeFace(meta, 'top', f));
+        this.frames.left.push(makeFace(meta, 'left', f));
+        this.frames.right.push(makeFace(meta, 'right', f));
+      }
+    }
+    this.buildWorld();
+  }
+
+  Scene.prototype.buildWorld = function () {
+    var n = this.n;
+    var noise = perlin(this.seed);
+    this.heights = [];
+    for (var gy = 0; gy < n; gy++) {
+      var row = [];
+      for (var gx = 0; gx < n; gx++) {
+        var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
+        var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
+        var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
+        var h = 1 + Math.round((v * 0.5 + 0.5) * 2.2 + ridge * 1.6 * edge);
+        row.push(Math.max(1, Math.min(5, h)));
+      }
+      this.heights.push(row);
+    }
+  };
+
+  Scene.prototype.render = function () {
+    var ctx = this.ctx;
+    var s = this.scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+
+    // sky
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#131c2d');
+    sky.addColorStop(0.55, '#0d1420');
+    sky.addColorStop(1, '#070a10');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // sun
+    var sx = 246, sy = 42;
+    var sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 54);
+    sg.addColorStop(0, 'rgba(255,225,170,0.75)');
+    sg.addColorStop(0.25, 'rgba(255,200,130,0.25)');
+    sg.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,235,200,0.9)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 7, 0, TAU);
+    ctx.fill();
+
+    // horizon haze
+    var haze = ctx.createLinearGradient(0, 70, 0, 130);
+    haze.addColorStop(0, 'rgba(120,150,200,0)');
+    haze.addColorStop(1, 'rgba(90,120,170,0.14)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 70, W, 70);
+
+    var e = 13; // vertical block edge
+    var tw = 24, th = 12;
+    var ox = W / 2, oy = 34;
+    var n = this.n;
+    var f = this.faces;
+    if (this.frames) {
+      var fi = Math.floor(this.time * 5) % 4;
+      f = { top: this.frames.top[fi], left: this.frames.left[fi], right: this.frames.right[fi] };
+    }
+
+    // island shadow
+    ctx.beginPath();
+    ctx.ellipse(ox, 158, 118, 16, 0, 0, TAU);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fill();
+
+    for (var d = 0; d < n * 2 - 1; d++) {
+      for (var gy = 0; gy < n; gy++) {
+        var gx = d - gy;
+        if (gx < 0 || gx >= n) continue;
+        var h = this.heights[gy][gx];
+        var x = ox + (gx - gy) * tw / 2;
+        var y = oy + (gx + gy) * th / 2 - h * e;
+
+        var hR = gx + 1 < n ? this.heights[gy][gx + 1] : 0;
+        var hL = gy + 1 < n ? this.heights[gy + 1][gx] : 0;
+        var layersR = Math.max(0, h - hR);
+        var layersL = Math.max(0, h - hL);
+
+        // left side, layer by layer
+        for (var l = 0; l < layersL; l++) {
+          drawFace(ctx, f.left, x - tw / 2, y + l * e, tw / 2, th / 2, 0, e);
+        }
+        // right side
+        for (var r = 0; r < layersR; r++) {
+          drawFace(ctx, f.right, x, y + th / 2 + r * e, tw / 2, -th / 2, 0, e);
+        }
+        // top
+        drawFace(ctx, f.top, x, y - th / 2, tw / 2, th / 2, -tw / 2, th / 2);
+      }
+    }
+
+    // floating dust
+    for (var i = 0; i < 20; i++) {
+      var a = this.time * 0.25 + i * 1.7;
+      var dx = ox + Math.cos(a + i) * (70 + (i % 5) * 18);
+      var dy = 40 + (i * 37 % 90) + Math.sin(a * 1.3 + i) * 8;
+      ctx.fillStyle = 'rgba(255,240,210,' + (0.12 + 0.12 * Math.sin(this.time + i)) + ')';
+      ctx.fillRect(dx, dy, 1.2, 1.2);
+    }
+
+    // vignette
+    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.95);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  };
+
+  /* --------------------------------------------------------- voxel drawer -- */
+  function blockById(id) {
+    for (var i = 0; i < blocks.length; i++) if (blocks[i].id === id) return blocks[i];
+    return null;
+  }
+
+  function fillVoxelDrawer(meta) {
+    var text = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    text('v-name', meta.name);
+    text('v-id', meta.id);
+    text('v-desc', meta.description);
+    text('v-pattern', meta.pattern);
+    text('v-tags', (meta.tags || []).join(' · '));
+    text('v-palette', [meta.palette.base, meta.palette.shade, meta.palette.light, meta.palette.accent].filter(Boolean).join(' · '));
+    var metaLink = document.getElementById('v-meta');
+    if (metaLink) metaLink.href = '../' + meta.metaFile;
+    var code = document.getElementById('v-code');
+    if (code) {
+      code.textContent = '// ASSET BOOK · ' + meta.name + '\n' +
+        '// assets/voxels/' + meta.id + '/meta.json\n' +
+        'const block = ' + JSON.stringify({
+          id: meta.id,
+          name: meta.name,
+          pattern: meta.pattern,
+          palette: meta.palette
+        }, null, 2) + ';';
+    }
+  }
+
+  function openVoxel(id) {
+    var meta = blockById(id);
+    if (!meta) return;
+    if (!vopen) vlastFocus = document.activeElement;
+    vopen = true;
+    fillVoxelDrawer(meta);
+    var el = document.getElementById('vdrawer');
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+    document.getElementById('vscrim').hidden = false;
+    document.body.classList.add('no-scroll');
+    scene = new Scene(document.getElementById('v-canvas'), meta, Math.floor(Math.random() * 1e9));
+    scene.render();
+    el.focus({ preventScroll: true });
+  }
+
+  function closeVoxel() {
+    if (!vopen) return;
+    vopen = false;
+    scene = null;
+    var el = document.getElementById('vdrawer');
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    var scrimEl = document.getElementById('vscrim');
+    if (scrimEl) scrimEl.hidden = true;
+    document.body.classList.remove('no-scroll');
+    if (vlastFocus && vlastFocus.focus) vlastFocus.focus({ preventScroll: true });
+  }
+
+  function stepVoxel(dir) {
+    if (!scene) return;
+    var idx = 0;
+    for (var i = 0; i < blocks.length; i++) if (blocks[i].id === scene.meta.id) idx = i;
+    var next = (idx + dir + blocks.length) % blocks.length;
+    openVoxel(blocks[next].id);
+  }
+
+  function wireVoxelDrawer() {
+    var scrimEl = document.getElementById('vscrim');
+    if (scrimEl) scrimEl.addEventListener('click', closeVoxel);
+    var closeBtn = document.getElementById('v-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeVoxel);
+    var prev = document.getElementById('v-prev');
+    if (prev) prev.addEventListener('click', function () { stepVoxel(-1); });
+    var next = document.getElementById('v-next');
+    if (next) next.addEventListener('click', function () { stepVoxel(1); });
+    var reroll = document.getElementById('v-reroll');
+    if (reroll) reroll.addEventListener('click', function () {
+      if (!scene) return;
+      scene.seed = Math.floor(Math.random() * 1e9);
+      scene.buildWorld();
+      scene.render();
+    });
+    var copy = document.getElementById('v-copy');
+    if (copy) copy.addEventListener('click', function () {
+      if (!scene) return;
+      var p = 'assets/voxels/' + scene.meta.id + '/';
+      if (navigator.clipboard) navigator.clipboard.writeText(p);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && vopen) closeVoxel();
+    });
+  }
+
   window.VoxelLab = { mount: mount, setActive: setActive, blocks: function () { return blocks; } };
 
   document.addEventListener('DOMContentLoaded', function () {
+    wireVoxelDrawer();
     if (location.hash === '#/voxel' && window.ASSETBOOK && window.ASSETBOOK.setView) {
       window.ASSETBOOK.setView('voxel');
     }

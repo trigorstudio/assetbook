@@ -316,9 +316,9 @@ window.VOXEL_MANIFEST = {
       ],
       "description": "Old cobble with moss creeping through the seams.",
       "palette": {
-        "base": "#7f8a6e",
-        "shade": "#5f6a52",
-        "light": "#93a37f",
+        "base": "#8a8f94",
+        "shade": "#63686d",
+        "light": "#a2a7ac",
         "accent": "#5f8a3f"
       },
       "stage": "320x180",

@@ -368,6 +368,8 @@ button.nav__item:hover { background: #151821; color: var(--ink); }
   gap: 18px 16px;
 }
 .voxel-card .card__stage { cursor: default; }
+.voxel-card { cursor: pointer; }
+.voxel-card:hover .card__stage { transform: none; }
 
 body.view-voxel .resultbar,
 body.view-voxel #grid,

@@ -167,7 +167,8 @@ functions of a 0→1 progress.
 
 A second tab in the gallery shows **24 Minecraft-style blocks**. Textures are generated procedurally
 at 16×16 (no images at all) and rendered as isometric cubes with per-face shading; liquids animate
-by cycling texture frames. Each block is one folder:
+by cycling texture frames. Clicking a block opens a drawer with a small **Perlin-noise biome** built
+entirely from that block, with a reroll button. Each block is one folder:
 
 ```
 assets/voxels/<slug>/meta.json   # id, name, pattern, palette, tags

@@ -18,7 +18,7 @@
 | **Ice** — Frozen blue panes, slick to walk on. | `ice` | ice | `#a9dcf0` `#7fbfd9` `#dff4ff` | terrain, winter, slippery | `assets/voxels/ice/meta.json` |
 | **Iron Ore** — Pinkish nuggets that become tools and rails. | `iron-ore` | ore | `#8f9499` `#6f7478` `#a9adb1` | ore, metal, underground | `assets/voxels/iron-ore/meta.json` |
 | **Lava** — Molten rock that lights caves and ends runs. | `lava` | liquid | `#e8621f` `#b93f10` `#ffb13d` | fluid, danger, nether | `assets/voxels/lava/meta.json` |
-| **Mossy Cobblestone** — Old cobble with moss creeping through the seams. | `mossy-cobblestone` | mossy | `#7f8a6e` `#5f6a52` `#93a37f` | build, ruins, stone | `assets/voxels/mossy-cobblestone/meta.json` |
+| **Mossy Cobblestone** — Old cobble with moss creeping through the seams. | `mossy-cobblestone` | mossy | `#8a8f94` `#63686d` `#a2a7ac` | build, ruins, stone | `assets/voxels/mossy-cobblestone/meta.json` |
 | **Oak Log** — Bark outside, growth rings on the cut face. | `oak-log` | log | `#6f5233` `#543d25` `#8a6a45` | wood, oak, nature | `assets/voxels/oak-log/meta.json` |
 | **Oak Planks** — Sawn boards, the warm wall of every starter cabin. | `oak-planks` | planks | `#b08a57` `#8a6a3f` `#c9a26a` | build, wood, oak | `assets/voxels/oak-planks/meta.json` |
 | **Obsidian** — Black glass cooled from lava, portal-grade. | `obsidian` | obsidian | `#241c33` `#171122` `#413263` | terrain, volcanic, portal | `assets/voxels/obsidian/meta.json` |
