@@ -1004,25 +1004,61 @@
     }
     var span = Math.max(0.0001, mx - mn);
 
-    for (var x2 = 0; x2 < this.cols; x2++) {
-      var n = (raw[x2] - mn) / span;
-      var dn = (det[x2] + 1) / 2;
-      var h = 2 + Math.round(Math.pow(n, 1.25) * 8 + dn * 3);
-      h = Math.max(3, Math.min(12, h));
+    var heights = [];
+    for (var hx = 0; hx < this.cols; hx++) {
+      var hn0 = (raw[hx] - mn) / span;
+      var dn0 = (det[hx] + 1) / 2;
+      var hv = 2 + Math.round(Math.pow(hn0, 1.25) * 8 + dn0 * 3);
+      heights.push(Math.max(3, Math.min(12, hv)));
+    }
 
+    // each extra material claims a fixed share of columns (its Presence), picking the
+    // lowest mask scores so the patches stay grouped, and stacks 2–3 blocks high
+    var extraMasks = [];
+    for (var em0 = 0; em0 < extras.length; em0++) {
+      var mv = [], emn = 1e9, emx = -1e9;
+      for (var mx2 = 0; mx2 < this.cols; mx2++) {
+        var val = fbm(extras[em0].fn, mx2 * 0.4 + 4, 2.5);
+        mv.push(val);
+        if (val < emn) emn = val;
+        if (val > emx) emx = val;
+      }
+      extraMasks.push({ v: mv, mn: emn, span: Math.max(0.0001, emx - emn) });
+    }
+
+    var extraSel = [];
+    for (var em = 0; em < extras.length; em++) {
+      var mm = extraMasks[em];
+      var mat0 = extras[em];
+      var ranked = [];
+      for (var rx = 0; rx < this.cols; rx++) {
+        var rmask = (mm.v[rx] - mm.mn) / mm.span;
+        var raff = 1 - Math.abs(((heights[rx] - 3) / 9) - mat0.pref);
+        ranked.push({ x: rx, s: rmask + 0.3 * (1 - raff) });
+      }
+      ranked.sort(function (a, b) { return a.s - b.s; });
+      var count = Math.max(1, Math.round(this.cols * (0.05 + 0.34 * mat0.w)));
+      var sel = {};
+      for (var r = 0; r < count; r++) sel[ranked[r].x] = r < count * 0.35 ? 3 : 2;
+      // widen the patches so stone reads as mounds, never one-block spires
+      var keys = Object.keys(sel);
+      for (var ki = 0; ki < keys.length; ki++) {
+        var kx = Number(keys[ki]);
+        if (kx > 0 && !sel[kx - 1]) sel[kx - 1] = 2;
+        if (kx < this.cols - 1 && !sel[kx + 1]) sel[kx + 1] = 2;
+      }
+      extraSel.push(sel);
+    }
+
+    for (var x2 = 0; x2 < this.cols; x2++) {
+      var h = heights[x2];
       var layers = [];
       for (var l = 0; l < h; l++) layers.push(base.meta.id);
 
-      var hn = (h - 3) / 9;
       for (var m = 0; m < extras.length; m++) {
-        var mat = extras[m];
-        var mask = fbm(mat.fn, x2 * 0.4 + 4, 2.5) * 0.5 + 0.5;
-        var aff = 1 - Math.abs(hn - mat.pref);
-        var chance = mat.w * (0.2 + 0.8 * aff);
-        if (mask < chance) {
-          layers.unshift(mat.meta.id);
-          if (mask < chance * 0.4 && layers.length < 16) layers.unshift(mat.meta.id);
-        }
+        var depth = extraSel[m][x2];
+        if (!depth) continue;
+        for (var t = 0; t < depth && layers.length < 18; t++) layers.unshift(extras[m].meta.id);
       }
       this.cells.push(layers);
     }
@@ -1315,10 +1351,11 @@
           var mat = extras[m];
           var mask = fbm(mat.fn, gx * 0.55 + 4, gy * 0.55 + 4) * 0.5 + 0.5;
           var affinity = 1 - Math.abs(hn - mat.pref);
-          var chance = mat.w * (0.2 + 0.8 * affinity);
+          var chance = mat.w * (0.15 + 0.45 * affinity);
           if (mask < chance) {
-            layers.push(mat.meta.id);
-            if (mask < chance * 0.45 && layers.length < 6) layers.push(mat.meta.id);
+            var depth = 2 + Math.round((1 - mask / Math.max(0.0001, chance)) * 1.6);
+            depth = Math.max(2, Math.min(3, depth));
+            for (var t = 0; t < depth && layers.length < 16; t++) layers.push(mat.meta.id);
           }
         }
         row.push({ h: layers.length, layers: layers });
