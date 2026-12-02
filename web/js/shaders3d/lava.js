@@ -28,20 +28,20 @@ varying vec3 vW;
 varying vec3 vLocal;
 ${NOISE_GLSL}
 void main() {
-  vec3 n = normalize(vLocal * uScale * 1.6 + vec3(0.0, uTime * 0.04, 0.0));
-  float base = fbm3(n);
-  float detail = fbm3(n * 3.1 + 4.0);
-  float ridge = abs(base * 0.7 + detail * 0.3);
-  float crack = 1.0 - smoothstep(0.0, 0.06 + (1.0 - uHeat) * 0.04, ridge);
-  float glow = crack * crack * uHeat;
+  vec3 q = vLocal * uScale * 1.2 + vec3(0.0, uTime * 0.05, 0.0);
+  float base = fbm3(q);
+  float detail = fbm3(q * 3.1 + 13.0);
+  float field = base * 0.62 + detail * 0.38;
+  float vein = 1.0 - smoothstep(0.015, 0.14 - (1.0 - uHeat) * 0.05, abs(field - 0.5));
+  float glow = pow(vein, 1.5) * uHeat;
 
-  vec3 rock = vec3(0.05, 0.03, 0.028) * (0.7 + base * 0.9);
-  vec3 hot = mix(vec3(0.55, 0.08, 0.02), vec3(1.0, 0.42, 0.05), glow);
-  hot = mix(hot, vec3(1.0, 0.85, 0.35), smoothstep(0.65, 1.0, glow));
+  vec3 rock = vec3(0.2, 0.1, 0.075) * (0.5 + base * 0.9);
+  vec3 hot = mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.6, 0.12), glow);
+  hot = mix(hot, vec3(1.0, 0.92, 0.55), smoothstep(0.7, 1.0, glow));
 
   vec3 N = normalize(vN);
-  float diff = max(dot(N, normalize(vec3(-0.5, 0.8, 0.6))), 0.0);
-  vec3 col = rock * (0.4 + diff * 0.6) + hot * glow * 2.2;
+  float diff = max(dot(N, normalize(vec3(-0.45, 0.8, 0.6))), 0.0);
+  vec3 col = rock * (0.35 + diff * 0.8) + hot * glow * 2.6;
   gl_FragColor = vec4(col, 1.0);
 }
 `;
