@@ -6,7 +6,7 @@ import terrain from './terrain.js';
 import toon from './toon.js';
 import cel from './cel.js';
 import pbr from './pbr.js';
-import lava from './lava.js';
+import lava from './lava.js?v=2';
 import hologram from './hologram.js';
 
 const TYPES = [water, clouds, terrain, toon, cel, pbr, lava, hologram];
