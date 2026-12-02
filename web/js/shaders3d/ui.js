@@ -1,0 +1,265 @@
+/* ASSET BOOK · Shaders tab (three.js, WebGL) */
+import { THREE, Viewer } from './core3d.js';
+import water from './water.js';
+import clouds from './clouds.js';
+import terrain from './terrain.js';
+import toon from './toon.js';
+import cel from './cel.js';
+import pbr from './pbr.js';
+import lava from './lava.js';
+import hologram from './hologram.js';
+
+const TYPES = [water, clouds, terrain, toon, cel, pbr, lava, hologram];
+
+const el = function (id) { return document.getElementById(id); };
+let mounted = false;
+let drawer = null;
+let canvas = null;
+let viewer = null;
+let active = null;
+let values = {};
+let cards = {};
+let timer = null;
+let time = 0;
+let playing = true;
+let last = 0;
+let renderTimer = null;
+
+function defaults(type) {
+  if (!values[type.id]) {
+    const v = {};
+    (type.params || []).forEach(p => { v[p.key] = p.value; });
+    values[type.id] = v;
+  }
+  return values[type.id];
+}
+
+function cardThumb(type) {
+  const inst = type.create();
+  if (inst.resize) inst.resize(320, 180);
+  viewer.setInstance(inst, defaults(type));
+  viewer.render(1.4);
+  const out = document.createElement('canvas');
+  out.width = 320;
+  out.height = 180;
+  out.getContext('2d').drawImage(viewer.canvas, 0, 0, 320, 180);
+  inst.dispose();
+  viewer.inst = null;
+  return out;
+}
+
+function card(type) {
+  const art = document.createElement('article');
+  art.className = 'card algo-card shader-card';
+  art.tabIndex = 0;
+  art.setAttribute('role', 'button');
+  art.setAttribute('aria-label', 'Open ' + type.name);
+  art.innerHTML =
+    '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
+      '<div class="card__badges"><span class="badge badge--cat" style="--c:#8fd6ff"><i class="dot" style="--c:#8fd6ff"></i>' + type.badge + '</span><span class="badge badge--dur">' + type.kind + '</span></div>' +
+    '</div>' +
+    '<div class="card__body"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
+    '<p class="card__tags">' + type.tags.map(t => '<span>' + t + '</span>').join('') + '</p></div>';
+
+  const cv = art.querySelector('canvas');
+  cards[type.id] = cv;
+  try {
+    const thumb = cardThumb(type);
+    cv.getContext('2d').drawImage(thumb, 0, 0);
+  } catch (e) {
+    const g = cv.getContext('2d');
+    g.fillStyle = '#111823';
+    g.fillRect(0, 0, 320, 180);
+    g.fillStyle = '#e05a4a';
+    g.font = '12px monospace';
+    g.fillText('WebGL unavailable: ' + e.message, 10, 20);
+  }
+
+  art.addEventListener('click', () => open(type));
+  art.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(type); }
+  });
+  return art;
+}
+
+function buildGrid() {
+  const grid = el('shader-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const tmp = document.createElement('canvas');
+  tmp.width = 320;
+  tmp.height = 180;
+  viewer = new Viewer(tmp, false);
+  TYPES.forEach(t => grid.appendChild(card(t)));
+  viewer.inst = null;
+  viewer.dispose();
+  viewer = null;
+
+  const count = el('shader-count');
+  if (count) count.textContent = TYPES.length + ' shaders · three.js';
+  const rail = el('nav-shaders-count');
+  if (rail) rail.textContent = String(TYPES.length);
+}
+
+function paramsUI(type) {
+  const box = el('s-params');
+  box.innerHTML = '';
+  const v = defaults(type);
+  (type.params || []).forEach(p => {
+    const row = document.createElement('label');
+    row.className = 'ctl';
+    row.innerHTML = '<span><span>' + p.label + '</span> <b>' + v[p.key] + '</b></span>' +
+      '<input type="range" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + v[p.key] + '">';
+    const input = row.querySelector('input');
+    const out = row.querySelector('b');
+    input.addEventListener('input', () => {
+      v[p.key] = Number(input.value);
+      out.textContent = input.value;
+      if (playing) draw();
+    });
+    box.appendChild(row);
+  });
+}
+
+function draw() {
+  if (!active || !viewer) return;
+  viewer.render(time);
+  const hud = el('s-time');
+  if (hud) hud.textContent = time.toFixed(2) + ' s';
+}
+
+function open(type) {
+  if (!drawer) return;
+  active = type;
+  time = 0;
+  playing = true;
+  const play = el('s-play');
+  if (play) { play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true'); }
+
+  el('s-name').textContent = type.name;
+  el('s-id').textContent = type.id;
+  el('s-desc').textContent = type.description;
+  el('s-tags').innerHTML = type.tags.map(t => '<span>' + t + '</span>').join('');
+  const openLink = el('s-open');
+  const dlLink = el('s-dl');
+  if (openLink && type.file) openLink.href = type.file;
+  if (dlLink && type.file) dlLink.href = type.file;
+  paramsUI(type);
+
+  if (!viewer) viewer = new Viewer(canvas, true);
+  else if (viewer.inst) viewer.inst.dispose();
+  const inst = type.create();
+  if (inst.resize) inst.resize(canvas.width, canvas.height);
+  viewer.setInstance(inst, defaults(type));
+  viewer.resize(canvas.width, canvas.height);
+  viewer.resetOrbit();
+
+  drawer.classList.add('is-open');
+  drawer.setAttribute('aria-hidden', 'false');
+  el('sscrim').hidden = false;
+  document.body.classList.add('no-scroll');
+  draw();
+
+  if (timer) clearInterval(timer);
+  last = performance.now();
+  timer = setInterval(loop, 33);
+}
+
+function loop() {
+  if (!active || !viewer) return;
+  const now = performance.now();
+  const dt = Math.min(0.06, (now - last) / 1000 || 0);
+  last = now;
+  if (playing) { time += dt; draw(); }
+}
+
+function close() {
+  if (!drawer) return;
+  drawer.classList.remove('is-open');
+  drawer.setAttribute('aria-hidden', 'true');
+  el('sscrim').hidden = true;
+  document.body.classList.remove('no-scroll');
+  active = null;
+  if (timer) { clearInterval(timer); timer = null; }
+  if (viewer && viewer.inst) { viewer.inst.dispose(); viewer.inst = null; }
+}
+
+function wire() {
+  drawer = el('sdrawer');
+  canvas = el('s-canvas');
+  if (!drawer || !canvas) return;
+
+  el('s-close').addEventListener('click', close);
+  el('sscrim').addEventListener('click', close);
+
+  el('s-play').addEventListener('click', function () {
+    playing = !playing;
+    this.textContent = playing ? 'Pause' : 'Play';
+    this.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    last = performance.now();
+  });
+
+  el('s-reset').addEventListener('click', function () {
+    if (!active) return;
+    const v = values[active.id];
+    (active.params || []).forEach(p => { v[p.key] = p.value; });
+    paramsUI(active);
+    if (viewer) viewer.resetOrbit();
+    time = 0;
+    draw();
+  });
+
+  const seedRow = el('s-seed-input');
+  if (seedRow) {
+    const ctl = seedRow.closest('.ctl');
+    if (ctl) ctl.style.display = 'none';
+  }
+
+  const full = el('s-full');
+  if (full) full.addEventListener('click', () => {
+    const prev = document.querySelector('#sdrawer .drawer__preview');
+    if (!viewer) return;
+    if (prev.classList.contains('is-fullscreen')) {
+      prev.classList.remove('is-fullscreen');
+      viewer.resize(800, 450);
+    } else {
+      prev.classList.add('is-fullscreen');
+      viewer.resize(1280, 720);
+    }
+    draw();
+  });
+
+  document.addEventListener('keydown', ev => {
+    if (!active) return;
+    if (ev.key === 'Escape') {
+      const prev = document.querySelector('#sdrawer .drawer__preview');
+      if (prev && prev.classList.contains('is-fullscreen')) {
+        prev.classList.remove('is-fullscreen');
+        if (viewer) viewer.resize(800, 450);
+        draw();
+        return;
+      }
+      close();
+    }
+  });
+}
+
+function mount() {
+  if (mounted) return;
+  mounted = true;
+  buildGrid();
+  wire();
+}
+
+function setActive(on) {
+  if (on) mount();
+  else close();
+}
+
+window.ShaderLab = {
+  mount,
+  setActive,
+  open,
+  count: () => TYPES.length,
+  list: () => TYPES.map(t => t.id)
+};

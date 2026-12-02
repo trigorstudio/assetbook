@@ -58,17 +58,17 @@ Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`
 - `web/js/algos/core.js` — bruit 2D/3D, helpers iso, textures.
 - `web/js/algos/ui.js` — cartes, drawer, paramètres live + seed/reroll.
 
-## Shaders
+## Shaders (three.js / WebGL)
 
-Onglet `#/shaders`, rendu Canvas 2D animé (aucun WebGL).
+Onglet `#/shaders`, rendu WebGL avec three.js vendorisé (`web/vendor/three.module.js`).
 
-- `web/js/shaders/water.js` — vagues, reflet du soleil, caustiques.
-- `web/js/shaders/clouds.js` — fBm de nuages, upscale doux.
-- `web/js/shaders/terrain.js` — heightmap + lumière directionnelle + biomes.
-- `web/js/shaders/toon.js` — collines cartoon, contours épais.
-- `web/js/shaders/cel.js` — bands de lumière, spéculaire dur, rim, contour.
-- `web/js/shaders/pbr.js` — GGX + Fresnel + métal, tone mapping.
-- `web/js/shaders/lava.js` — fissures fBm émettrices.
-- `web/js/shaders/hologram.js` — globe filaire, scanlines, HUD.
-- `web/js/shaders/core.js` — bruit 2D, palette, buffers.
-- `web/js/shaders/ui.js` — cartes, drawer animé, play/pause, seed/reroll.
+- `web/js/shaders3d/water.js` — vagues vertex, fresnel, spéculaire soleil.
+- `web/js/shaders3d/clouds.js` — raymarch fBm volumétrique (quad plein écran).
+- `web/js/shaders3d/terrain.js` — mesh déplacé, normales, biomes, brouillard.
+- `web/js/shaders3d/toon.js` — torus knot toon + contour back-face.
+- `web/js/shaders3d/cel.js` — sphère cel-shading, rim, contour.
+- `web/js/shaders3d/pbr.js` — GGX/Fresnel/métal sur trois sphères.
+- `web/js/shaders3d/lava.js` — sphère bruitée, veines émettrices.
+- `web/js/shaders3d/hologram.js` — fresnel additif, scanlines, wireframe.
+- `web/js/shaders3d/core3d.js` — viewer, orbite, bruit GLSL.
+- `web/js/shaders3d/ui.js` — cartes (un renderer hors écran), drawer WebGL, play/pause.

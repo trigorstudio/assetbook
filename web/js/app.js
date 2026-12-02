@@ -361,7 +361,7 @@
     } else if (shaders) {
       $('#view-title').textContent = 'Shaders';
       $('#view-sub').textContent = 'Animated Canvas 2D shaders — water, clouds, terrain, toon, cel, PBR, lava and hologram.';
-      $('#rail-note').textContent = (window.SHADER ? SHADER.types.length : 0) + ' shaders · animated';
+      $('#rail-note').textContent = (window.ShaderLab ? ShaderLab.count() : 0) + ' shaders · three.js';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -1150,7 +1150,7 @@
     var pnav = $('#nav-3d-count');
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
     var shcount = $('#nav-shaders-count');
-    if (shcount && window.SHADER) shcount.textContent = String(SHADER.types.length);
+    if (shcount && window.ShaderLab) shcount.textContent = String(ShaderLab.count());
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
     else if (location.hash === '#/voxel') setView('voxel');

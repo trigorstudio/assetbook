@@ -79,6 +79,19 @@
     });
 
     var doors = {};
+    var corridorW = Math.max(1, Math.round(p.corridor || 1));
+    var cOff = Math.floor(corridorW / 2);
+
+    function carveCorridor(x, y) {
+      for (var oy = -cOff; oy <= corridorW - 1 - cOff; oy++) {
+        for (var ox = -cOff; ox <= corridorW - 1 - cOff; ox++) {
+          var xx = x + ox, yy = y + oy;
+          if (xx < 0 || yy < 0 || xx >= cols || yy >= rows) continue;
+          grid[yy][xx] = 1;
+          if (type[yy * cols + xx] === undefined) type[yy * cols + xx] = 'corridor';
+        }
+      }
+    }
 
     links.forEach(function (l) {
       var A = rooms[l[0]], B = rooms[l[1]];
@@ -88,13 +101,11 @@
       var x = ax, y = ay;
       while (x !== bx) {
         x += x < bx ? 1 : -1;
-        grid[y][x] = 1;
-        if (grid[y][x] === 1 && type[y * cols + x] === undefined) type[y * cols + x] = 'corridor';
+        carveCorridor(x, y);
       }
       while (y !== by) {
         y += y < by ? 1 : -1;
-        grid[y][x] = 1;
-        if (type[y * cols + x] === undefined) type[y * cols + x] = 'corridor';
+        carveCorridor(x, y);
       }
     });
 
@@ -178,7 +189,8 @@
     tags: ['edgar', 'rooms', 'corridors'],
     description: 'Graph-based dungeon: rectangular room templates are placed node by node, linked by a room graph, then carved with L-shaped corridors and doors. Inspired by Edgar.',
     params: [
-      { key: 'rooms', label: 'Rooms', min: 5, max: 14, step: 1, value: 9 }
+      { key: 'rooms', label: 'Rooms', min: 5, max: 14, step: 1, value: 9 },
+      { key: 'corridor', label: 'Corridor width', min: 1, max: 3, step: 1, value: 1 }
     ],
     render: render
   });

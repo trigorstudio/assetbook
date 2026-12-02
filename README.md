@@ -261,22 +261,23 @@ the cards and the drawer. Algorithms read the voxel textures through
 
 ## Shaders
 
-Eight animated shader studies, all Canvas 2D software shading (no WebGL, no shader language):
+Eight **real 3D shaders** running on WebGL with a vendored three.js (`web/vendor/three.module.js`,
+MIT). Each card opens an animated drawer you can orbit, with live uniforms, play/pause,
+fullscreen and **Open .js / Download** links.
 
 | Shader | Technique |
 | --- | --- |
-| **Water** | layered sine wave bands, sun reflection column, caustic rings, foam |
-| **Clouds** | domain-warped fBm density, per-pixel at low res, soft upscale |
-| **Terrain** | heightmap normals + directional light + biome palette |
-| **Toon** | flat cartoon hills, ink outlines, drifting cloud puffs |
-| **Cel shading** | quantised lighting bands, hard specular, rim light, ink outline |
-| **PBR** | GGX specular, Smith geometry, Fresnel, metallic albedo, env term |
-| **Lava** | ridged fBm cracks with animated emissive heat |
-| **Hologram** | wireframe globe, scan band, CRT scanlines, HUD brackets |
+| **Water** | displaced vertex waves, analytic normals, fresnel, sun specular, crest foam |
+| **Clouds** | raymarched fBm volume, 40 steps, sun shadowing, fullscreen quad |
+| **Terrain** | displaced mesh, normals in the vertex shader, biome colours, fog |
+| **Toon** | quantised diffuse on a torus knot, back-face outline shell |
+| **Cel shading** | banded sphere lighting, hard specular, rim light, ink outline |
+| **PBR** | GGX + Smith + Schlick fresnel, metallic albedo, fake env reflection, tone mapping |
+| **Lava** | displaced noise sphere with emissive cracked veins |
+| **Hologram** | additive fresnel sphere, latitude bands, scanlines, wireframe overlay |
 
-Each card opens an animated drawer with play/pause, live parameters, per-shader seed + reroll,
-fullscreen, and **Open .js / Download** links. Files live in `web/js/shaders/` with a shared
-noise core (`core.js`) and one file per shader.
+Files: `web/js/shaders3d/` — `core3d.js` (viewer, orbit, GLSL noise) plus one module per shader
+and `ui.js` (cards use one offscreen renderer; the drawer owns a single WebGL context).
 
 ## Sounds
 
