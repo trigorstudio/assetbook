@@ -57,3 +57,18 @@ Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`
 - `web/js/algos/wfc3d.js` — WFC Terrain 3D isométrique (herbe, terre, pierre).
 - `web/js/algos/core.js` — bruit 2D/3D, helpers iso, textures.
 - `web/js/algos/ui.js` — cartes, drawer, paramètres live + seed/reroll.
+
+## Shaders
+
+Onglet `#/shaders`, rendu Canvas 2D animé (aucun WebGL).
+
+- `web/js/shaders/water.js` — vagues, reflet du soleil, caustiques.
+- `web/js/shaders/clouds.js` — fBm de nuages, upscale doux.
+- `web/js/shaders/terrain.js` — heightmap + lumière directionnelle + biomes.
+- `web/js/shaders/toon.js` — collines cartoon, contours épais.
+- `web/js/shaders/cel.js` — bands de lumière, spéculaire dur, rim, contour.
+- `web/js/shaders/pbr.js` — GGX + Fresnel + métal, tone mapping.
+- `web/js/shaders/lava.js` — fissures fBm émettrices.
+- `web/js/shaders/hologram.js` — globe filaire, scanlines, HUD.
+- `web/js/shaders/core.js` — bruit 2D, palette, buffers.
+- `web/js/shaders/ui.js` — cartes, drawer animé, play/pause, seed/reroll.

@@ -259,6 +259,25 @@ algorithm (`perlin2d.js`, `perlin3d.js`, `maze.js`, `dungeon.js`, `wfc.js`); `ui
 the cards and the drawer. Algorithms read the voxel textures through
 `window.VoxelLab.face(id, side)`, so they render the same blocks as the Voxels & sprites tab.
 
+## Shaders
+
+Eight animated shader studies, all Canvas 2D software shading (no WebGL, no shader language):
+
+| Shader | Technique |
+| --- | --- |
+| **Water** | layered sine wave bands, sun reflection column, caustic rings, foam |
+| **Clouds** | domain-warped fBm density, per-pixel at low res, soft upscale |
+| **Terrain** | heightmap normals + directional light + biome palette |
+| **Toon** | flat cartoon hills, ink outlines, drifting cloud puffs |
+| **Cel shading** | quantised lighting bands, hard specular, rim light, ink outline |
+| **PBR** | GGX specular, Smith geometry, Fresnel, metallic albedo, env term |
+| **Lava** | ridged fBm cracks with animated emissive heat |
+| **Hologram** | wireframe globe, scan band, CRT scanlines, HUD brackets |
+
+Each card opens an animated drawer with play/pause, live parameters, per-shader seed + reroll,
+fullscreen, and **Open .js / Download** links. Files live in `web/js/shaders/` with a shared
+noise core (`core.js`) and one file per shader.
+
 ## Sounds
 
 `web/js/sfx.js` synthesizes one-shots with WebAudio (oscillator chords, melodies, filtered noise and a generated reverb), so there are

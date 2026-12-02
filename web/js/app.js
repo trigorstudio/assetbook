@@ -296,31 +296,38 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : '2d';
+    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : '2d';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
     var algo = state.view === 'algo';
+    var shaders = state.view === 'shaders';
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-algo', algo);
+    document.body.classList.toggle('view-shaders', shaders);
+
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
     var propsView = $('#props-view');
     if (propsView) propsView.hidden = !three;
     var algoView = $('#algo-view');
     if (algoView) algoView.hidden = !algo;
+    var shaderView = $('#shader-view');
+    if (shaderView) shaderView.hidden = !shaders;
 
     var nav2d = $('#nav-2d');
     var navVox = $('#nav-voxel');
     var nav3d = $('#nav-3d');
     var navAlgo = $('#nav-algo');
+    var navShaders = $('#nav-shaders');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !voxel && !three && !algo);
-      if (voxel || three || algo) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !voxel && !three && !algo && !shaders);
+      if (voxel || three || algo || shaders) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
+    if (navShaders) navShaders.classList.toggle('is-active', shaders);
 
     if (voxel) {
       $('#view-title').textContent = t('voxel.title');
@@ -330,6 +337,7 @@
       players.forEach(function (p) { p.pause(); });
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.VoxelLab) window.VoxelLab.setActive(true);
     } else if (three) {
       $('#view-title').textContent = '3D props';
@@ -339,24 +347,36 @@
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(true);
     } else if (algo) {
       $('#view-title').textContent = 'Algorithms';
       $('#view-sub').textContent = 'Generative building blocks for games — noise, mazes, dungeon graphs and wave function collapse, drawn with the voxel tiles.';
-      $('#rail-note').textContent = '5 algorithms · live params';
+      $('#rail-note').textContent = '6 algorithms · live params';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(true);
+    } else if (shaders) {
+      $('#view-title').textContent = 'Shaders';
+      $('#view-sub').textContent = 'Animated Canvas 2D shaders — water, clouds, terrain, toon, cel, PBR, lava and hologram.';
+      $('#rail-note').textContent = (window.SHADER ? SHADER.types.length : 0) + ' shaders · animated';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(true);
     } else {
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
       players.forEach(function (p, id) { if (inView.has(id) && state.motion) p.play(); });
       applyFilter();
       applyStaticLang();
     }
-    var hash = voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : '#/';
+    var hash = voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -947,6 +967,8 @@
   if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
   var navAlgoBtn = $('#nav-algo');
   if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo'); });
+  var navShadersBtn = $('#nav-shaders');
+  if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders'); });
 
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
@@ -1127,10 +1149,13 @@
     if (acount && window.ALGO) acount.textContent = String(ALGO.types.length);
     var pnav = $('#nav-3d-count');
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
+    var shcount = $('#nav-shaders-count');
+    if (shcount && window.SHADER) shcount.textContent = String(SHADER.types.length);
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');
+    else if (location.hash === '#/shaders') setView('shaders');
     requestAnimationFrame(frame);
 
     window.ASSETBOOK = {

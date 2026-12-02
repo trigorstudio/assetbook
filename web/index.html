@@ -44,7 +44,10 @@
         <span class="nav__name"><i class="dot" style="--c:#9db8ff"></i><span data-i18n="nav.algo">Algorithms</span></span>
         <span class="nav__count" id="nav-algo-count">0</span>
       </button>
-      <span class="nav__item is-soon"><span class="nav__name" data-i18n="nav.shaders">Shaders</span><span class="soon" data-i18n="nav.soon">soon</span></span>
+      <button class="nav__item" type="button" id="nav-shaders">
+        <span class="nav__name"><i class="dot" style="--c:#8fd6ff"></i><span data-i18n="nav.shaders">Shaders</span></span>
+        <span class="nav__count" id="nav-shaders-count">0</span>
+      </button>
     </nav>
 
     <div class="rail__foot">
@@ -139,6 +142,13 @@
     </section>
 
 
+
+    <section class="props" id="shader-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="shader-count">—</p>
+      </div>
+      <div class="algo-grid" id="shader-grid"></div>
+    </section>
 
     <section class="props" id="algo-view" hidden>
       <div class="props__bar">
@@ -416,6 +426,49 @@
   </div>
 </aside>
 
+<div class="scrim" id="sscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="sdrawer" aria-hidden="true" aria-labelledby="s-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">SHADER</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="s-reset" type="button" aria-label="Reset" title="Reset">↺</button>
+      <button class="icon-btn" id="s-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="s-canvas" width="800" height="450" aria-label="Shader preview"></canvas>
+    <div class="drawer__hud"><span id="s-time">0.00 s</span></div>
+    <button class="icon-btn fullbtn" id="s-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="s-name">—</h2></div>
+    <p class="mono dim" id="s-id">—</p>
+    <p class="drawer__desc" id="s-desc"></p>
+    <p class="card__tags" id="s-tags"></p>
+
+    <div id="s-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="s-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="s-reroll" type="button">Reroll</button>
+      </div>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="s-play" type="button" aria-pressed="true">Pause</button>
+      <a class="btn" id="s-open" href="#" target="_blank" rel="noopener">Open .js</a>
+      <a class="btn" id="s-dl" href="#" download>Download</a>
+    </div>
+
+    <p class="mono dim">Animated preview · params regenerate instantly</p>
+  </div>
+</aside>
+
 <div class="scrim" id="ascrim" hidden></div>
 
 <aside class="drawer voxel-drawer" id="adrawer" aria-hidden="true" aria-labelledby="a-name" tabindex="-1">
@@ -568,6 +621,49 @@
   </div>
 </aside>
 
+<div class="scrim" id="sscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="sdrawer" aria-hidden="true" aria-labelledby="s-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">SHADER</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="s-reset" type="button" aria-label="Reset" title="Reset">↺</button>
+      <button class="icon-btn" id="s-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="s-canvas" width="800" height="450" aria-label="Shader preview"></canvas>
+    <div class="drawer__hud"><span id="s-time">0.00 s</span></div>
+    <button class="icon-btn fullbtn" id="s-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="s-name">—</h2></div>
+    <p class="mono dim" id="s-id">—</p>
+    <p class="drawer__desc" id="s-desc"></p>
+    <p class="card__tags" id="s-tags"></p>
+
+    <div id="s-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="s-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="s-reroll" type="button">Reroll</button>
+      </div>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="s-play" type="button" aria-pressed="true">Pause</button>
+      <a class="btn" id="s-open" href="#" target="_blank" rel="noopener">Open .js</a>
+      <a class="btn" id="s-dl" href="#" download>Download</a>
+    </div>
+
+    <p class="mono dim">Animated preview · params regenerate instantly</p>
+  </div>
+</aside>
+
 <div class="scrim" id="ascrim" hidden></div>
 
 <aside class="drawer voxel-drawer" id="adrawer" aria-hidden="true" aria-labelledby="a-name" tabindex="-1">
@@ -626,6 +722,16 @@
 <script src="js/algos/wfc2d.js"></script>
 <script src="js/algos/wfc3d.js"></script>
 <script src="js/algos/ui.js"></script>
+<script src="js/shaders/core.js"></script>
+<script src="js/shaders/water.js"></script>
+<script src="js/shaders/clouds.js"></script>
+<script src="js/shaders/terrain.js"></script>
+<script src="js/shaders/toon.js"></script>
+<script src="js/shaders/cel.js"></script>
+<script src="js/shaders/pbr.js"></script>
+<script src="js/shaders/lava.js"></script>
+<script src="js/shaders/hologram.js"></script>
+<script src="js/shaders/ui.js"></script>
 <script src="js/glb.js"></script>
 <script src="js/props3d.js"></script>
 </body>

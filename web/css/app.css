@@ -1204,3 +1204,14 @@ body.view-algo #composer-btn { display: none !important; }
 #a-canvas.is-orbit:active { cursor: grabbing; }
 
 #p-path { font-size: 10px; opacity: 0.75; align-self: center; }
+
+/* Shaders tab */
+.shader-card .card__stage { background: #0a0e14; }
+body.view-shaders .resultbar,
+body.view-shaders #grid,
+body.view-shaders #empty,
+body.view-shaders .search,
+body.view-shaders .leveler,
+body.view-shaders #motion,
+body.view-shaders .modeswitch,
+body.view-shaders #composer-btn { display: none !important; }
