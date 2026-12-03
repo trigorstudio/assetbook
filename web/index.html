@@ -26,6 +26,8 @@
       </span>
     </a>
 
+    <select id="lang" class="lang lang--rail" aria-label="Language"></select>
+
     <nav class="nav" aria-label="Library">
       <p class="rail__label" data-i18n="nav.library">Library</p>
       <a class="nav__item is-active" href="#/" id="nav-2d" aria-current="page">
@@ -78,7 +80,6 @@
         <p id="view-sub" data-i18n="top.subtitle">Canvas effects for RPGs — one file per effect, one card per effect, zero dependencies.</p>
       </div>
       <div class="topbar__tools">
-        <select id="lang" class="lang" aria-label="Language"></select>
         <label class="search" for="search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           <input id="search" type="search" placeholder="Search an effect, a tag…" data-i18n-placeholder="search.placeholder" autocomplete="off" spellcheck="false" aria-label="Search an effect">
@@ -92,13 +93,6 @@
           <button type="button" data-mode="voxel">Voxel</button>
           <button type="button" data-mode="sprite">Sprite</button>
         </div>
-        <button class="toolbtn" id="composer-btn" type="button" title="Preview a composed scene">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 1.5l5.5 3.2v6.6L8 14.5 2.5 11.3V4.7z" fill="none" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M2.5 4.7L8 8l5.5-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.1"/>
-          </svg>
-          <span>Preview</span>
-        </button>
         <div class="leveler" id="leveler" data-i18n-title="levels.title">
           <span class="mono leveler__tag" data-i18n="levels.tag">LV</span>
           <input id="levels" type="range" min="0" max="12" step="1" value="0" aria-label="Skills per level">
@@ -137,6 +131,13 @@
     <section class="voxel" id="voxel-view" hidden>
       <div class="voxel__bar">
         <p class="mono dim" id="voxel-count">—</p>
+        <button class="toolbtn" id="composer-btn" type="button" title="Preview a composed scene">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1.5l5.5 3.2v6.6L8 14.5 2.5 11.3V4.7z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M2.5 4.7L8 8l5.5-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          </svg>
+          <span>Preview</span>
+        </button>
       </div>
       <div class="voxel__grid" id="voxel-grid"></div>
     </section>
